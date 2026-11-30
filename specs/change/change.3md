@@ -872,3 +872,7 @@ Adoption preview traverses the same active and canonical inputs through the same
 
 @plane z=86 label="Archiving the last change leaves a branch to check (#1105)"
 When the active roster is empty, audit compares the branch with its default reference. Strict drift checking on an SDD-enabled project uses that same read-only comparison. It follows approved removals when an ID is missing and leaves general archive validation to the lifecycle commands.
+
+@plane z=2 label="Archive history after tree-identical merges"
+
+Git's default path-limited log can discard a genuine archive introduction on a merged side branch when the first parent already carries identical archive bytes from a squash. Request full history for the existing one-walk archive index. Retain ordinary immutable receipt, ancestry, tamper and introduction checks; never repair this lookup failure by restating old acceptance. A native finalize refusal in Site649/651 was reproduced with identical archived bytes but a scope base that is ancestor only of the original introduction. The focused regression fails before the flag and passes after it.

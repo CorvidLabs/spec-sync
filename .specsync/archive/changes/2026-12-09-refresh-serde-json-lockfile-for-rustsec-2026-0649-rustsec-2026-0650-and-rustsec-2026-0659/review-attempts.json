@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "refresh-serde-json-lockfile-for-rustsec-2026-0649-rustsec-2026-0650-and-rustsec-2026-0659",
+      "reviewer": "grok",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "f780d3170da572b993efb654d9104893d681d9a0",
+      "contract_digest": "767653c95789a146601bd685916bfdea030798d728aba4d325364426116f6554",
+      "execution_digest": "b69b1366a5f8d960b9280d17a2339d762766ab89740534fdf031ef191686d41c",
+      "workspace_digest": "b3f55615131d8a834c600c231a5b4c0d8de25360e93134f2f92208d3ea0db6ed",
+      "timestamp": 1796837071,
+      "relayed_by": {
+        "decided_by": "grok",
+        "words": "cargo audit 0.22.2 exits 0 after serde_json 1.0.157. RUSTSEC-2026-0649, RUSTSEC-2026-0650, and RUSTSEC-2026-0659 are gone. The two previously allowed warnings remain.",
+        "where": "local cargo audit on this lockfile change, 2026-12-09",
+        "recorded_by": "grok"
+      }
+    }
+  ]
+}

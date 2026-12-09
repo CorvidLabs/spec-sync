@@ -1,6 +1,6 @@
 ---
 id: refresh-serde-json-lockfile-for-rustsec-2026-0649-rustsec-2026-0650-and-rustsec-2026-0659
-state: verifying
+state: archived
 type: bug_fix
 base_commit: d92bb9a32802cf34b16f3814fd3504529abb2063
 ---

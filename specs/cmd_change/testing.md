@@ -73,6 +73,8 @@ REQ-cmd-change-044 uses the shallow checkout cases in `tests/integration/git_env
 
 REQ-cmd-change-045 (#1113) is covered by the archived and active records on one branch in `tests/integration/vanished_requirements.rs` and the retired-record check in `src/change_tests/vanished_requirements.rs`.
 
+REQ-cmd-change-046 (#1164): `ship_status_names_the_change_ship_would_archive_first` in `tests/integration/ship_status_archive_order.rs` opens two documentation changes and checks the later one last. Before its review, and again after the review that would otherwise make it ready to finalize, `change ship-status <later>` exits 1, a blocker equals the sentence `change ship <later> --dry-run` prints, and `Next:` names the earlier change. The earlier change's ship-status does not list that sentence. On the unfixed binary the later change's ship-status exits 0. Run `cargo test --test integration ship_status_names_the_change_ship_would_archive_first`.
+
 ## Invalid archive coverage
 
 `a_present_invalid_archive_coverage_receipt_is_reported_without_changing_authentication` exercises the status projection and archive audit with a missing receipt, invalid JSON, a mismatched ID, an unsupported schema, unsafe and empty paths, and an oversized receipt. The diagnostic names the archive, path, and restore operation. The JSON projection retains the authenticated terminal state and the read commands make no project writes. `an_archive_coverage_restore_uses_only_the_literal_receipt_path` executes the displayed recovery for an archive directory with bracket and wildcard characters and checks that the neighboring receipt stays untouched.

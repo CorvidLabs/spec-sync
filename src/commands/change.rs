@@ -1785,6 +1785,15 @@ fn ship_status_report_with_lost_requirements(
         None => (None, None),
     };
 
+    // #1164: `ship` refuses this change, before it looks at readiness, when another open change
+    // has to be archived first. The same sentence is a blocker here, so a review is not recorded
+    // for a change that cannot ship yet. A listing error stays a report rather than a failed
+    // inspection: `archive_order_hold` returns `None` and the blockers above still render.
+    let archive_order = archive_order_hold(root, record);
+    if let Some((sentence, _)) = &archive_order {
+        blockers.push(sentence.clone());
+    }
+
     // #689: readiness is a CONTENT question, not a history one. The rest of this module settled
     // that (see `verification_is_current`); ship-status was the caller that never got the change,
     // so a squash-merged repo could never reach `ready_to_finalize`.
@@ -1829,6 +1838,7 @@ fn ship_status_report_with_lost_requirements(
         ready_to_finalize,
         own_evidence.as_ref(),
         own_evidence_step.as_deref(),
+        archive_order.as_ref().map(|(_, next)| next.as_str()),
     );
 
     let current_stage = stages
@@ -1855,6 +1865,9 @@ fn ship_status_report_with_lost_requirements(
     {
         // The first blocker names its own way out (REQ-change-166).
         refusal.clone()
+    } else if let Some((_, next)) = &archive_order {
+        // The sentence's command, not `change review` or `change ship` of this change (#1164).
+        next.clone()
     } else if let Some(step) = own_evidence_step
         .as_ref()
         .filter(|_| open_tasks_step.is_none())
@@ -2133,14 +2146,30 @@ struct ArchiveCandidate {
     ship: bool,
 }
 
-fn ordered_archive_id(open: &[ArchiveCandidate]) -> Option<String> {
+fn ordered_open(open: &[ArchiveCandidate]) -> Vec<ArchiveCandidate> {
     let mut ordered = open.to_vec();
     ordered.sort_by(|left, right| {
         archive_rank(&left.state)
             .cmp(&archive_rank(&right.state))
             .then(left.id.cmp(&right.id))
     });
-    ordered.into_iter().next().map(|candidate| candidate.id)
+    ordered
+}
+
+fn ordered_archive_id(open: &[ArchiveCandidate]) -> Option<String> {
+    ordered_open(open)
+        .into_iter()
+        .next()
+        .map(|candidate| candidate.id)
+}
+
+/// The one command the Archive sentence names for this candidate.
+fn archive_command(candidate: &ArchiveCandidate) -> String {
+    if candidate.ship {
+        format!("specsync change ship {}", candidate.id)
+    } else {
+        format!("specsync change status {}", candidate.id)
+    }
 }
 
 fn archive_rank(state: &str) -> u8 {
@@ -2181,18 +2210,9 @@ fn pull_request_archive_sentence(open: &[ArchiveCandidate]) -> String {
         return "All changes are archived. Ready to merge when the other checks are green."
             .to_string();
     }
-    let mut ordered = open.to_vec();
-    ordered.sort_by(|left, right| {
-        archive_rank(&left.state)
-            .cmp(&archive_rank(&right.state))
-            .then(left.id.cmp(&right.id))
-    });
+    let ordered = ordered_open(open);
     let first = &ordered[0];
-    let command = if first.ship {
-        format!("specsync change ship {}", first.id)
-    } else {
-        format!("specsync change status {}", first.id)
-    };
+    let command = archive_command(first);
     if ordered.len() == 1 {
         format!(
             "This pull request is not finished. `{}` is still open. Run `{command}`.",
@@ -2209,6 +2229,31 @@ fn pull_request_archive_sentence(open: &[ArchiveCandidate]) -> String {
             first.id
         )
     }
+}
+
+/// The sentence `change ship` prints when another open change has to be archived first,
+/// and the `Next:` line that points at that change (#1164).
+///
+/// `None` when this change is the one `ordered_archive_id` names, or it is archived or
+/// retired. `ship` does not refuse those with the archive sentence.
+fn archive_order_hold(root: &Path, record: &ChangeRecord) -> Option<(String, String)> {
+    if matches!(record.state, ChangeState::Archived | ChangeState::Retired) {
+        return None;
+    }
+    let open = open_archive_candidates(root).ok()?;
+    if open.is_empty() {
+        return None;
+    }
+    let ordered = ordered_open(&open);
+    let first = ordered.first()?;
+    if first.id == record.id {
+        return None;
+    }
+    let command = archive_command(first);
+    Some((
+        pull_request_archive_sentence(&open),
+        format!("run `{command}`"),
+    ))
 }
 
 fn open_archive_candidates(root: &Path) -> Result<Vec<ArchiveCandidate>, String> {
@@ -2488,6 +2533,7 @@ fn ship_stages(
     ready_to_finalize: bool,
     own_evidence: Option<&change::OwnAcceptedEvidence>,
     own_evidence_step: Option<&str>,
+    archive_order_next: Option<&str>,
 ) -> Vec<serde_json::Value> {
     let id = record.id.as_str();
     let verified = verification_present && verification_current && verification_commit.is_some();
@@ -2547,6 +2593,10 @@ fn ship_stages(
             "no scoped review to record: this change is archived, and its archive holds no review bound by `change finalize` (a change closed by `change accept` and `change archive` has none)".to_string()
         } else if review.current() {
             "scoped review is recorded and current".to_string()
+        } else if let Some(next) = archive_order_next.filter(|_| product_done) {
+            // Do not name `change review` for a change `ship` will refuse until an earlier
+            // change is archived (#1164).
+            next.to_string()
         } else if product_done && review.present() {
             format!(
                 "re-record the scoped review: `specsync change review {id} --reviewer <human>` — the recorded review is `{}` against this tree, and finalize requires a current one",
@@ -2563,7 +2613,7 @@ fn ship_stages(
 
     let archive_status = if record.state == ChangeState::Archived || retired {
         "done"
-    } else if ready_to_finalize {
+    } else if ready_to_finalize || (archive_order_next.is_some() && review.current()) {
         "current"
     } else {
         "pending"
@@ -2577,6 +2627,8 @@ fn ship_stages(
         } else if record.state == ChangeState::Archived {
             "change is archived; commit and push the archive tip, wait for CI (Archive, then the full lane), then merge when it is green"
                 .to_string()
+        } else if let Some(next) = archive_order_next {
+            next.to_string()
         } else if ready_to_finalize {
             format!("run `specsync change ship {id}`")
         } else {
@@ -4261,6 +4313,7 @@ if the floor call is removed from this function"
                 false,
                 ShipReviewStatus::Missing,
                 false,
+                None,
                 None,
                 None,
             );

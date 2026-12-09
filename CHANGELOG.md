@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `change ship-status` names the open change that has to be archived first, with the same sentence `change ship` prints, and exits 1. Its Next line points at that change, including before a review is recorded for a change that cannot ship yet (#1164).
+
 - `change audit`, and every command that validates delta files, no longer refuses an unchanged `## ADDED` requirement as "cannot add existing block" when a `##` section follows it in the living `requirements.md`: validation reads the requirement's block as the materializer does (#1071).
 
 - A requirement wrapped so that `SHALL` ends one line or starts the next counts as a normative statement. Every command that validates delta files used to refuse it with "must contain a normative SHALL statement", because it looked for `SHALL` with a space on both sides (#1076).

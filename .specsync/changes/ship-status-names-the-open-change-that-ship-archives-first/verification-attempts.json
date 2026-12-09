@@ -18,6 +18,24 @@
       "requirement_ids": [
         "REQ-cmd-change-046"
       ]
+    },
+    {
+      "timestamp": 1796836031,
+      "commit": "304fd059c05278f8dc2ceb2e7a0128075659d5c9",
+      "contract_digest": "9ea9f161df437cd7991dc5e9ea1721e97475e18d9048ac6e8aef7029d6f550fc",
+      "execution_digest": "778c014ad91e9abad4724baa4ca00e5a61c2599abd205a66cd12c475774fc33a",
+      "workspace_digest": "8aa2c61cd8040c2d8cd4b090046fb7a3ee966323c7702be8215afc7d755fef80",
+      "passed": true,
+      "commands": [
+        {
+          "command": "specsync check --spec cmd_change",
+          "success": true,
+          "exit_code": 0
+        }
+      ],
+      "requirement_ids": [
+        "REQ-cmd-change-046"
+      ]
     }
   ]
 }

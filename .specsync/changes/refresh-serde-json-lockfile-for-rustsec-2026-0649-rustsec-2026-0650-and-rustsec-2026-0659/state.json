@@ -11,7 +11,7 @@
   "canonical_applied": true,
   "base_commit": "d92bb9a32802cf34b16f3814fd3504529abb2063",
   "created_at": 1796836899,
-  "updated_at": 1796837002,
+  "updated_at": 1796837008,
   "affected_specs": [],
   "affected_paths": [
     "Cargo.lock"

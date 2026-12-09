@@ -1,6 +1,6 @@
 ---
 id: ship-status-names-the-open-change-that-ship-archives-first
-state: draft
+state: verifying
 type: bug_fix
 base_commit: 778a111a7caccd31e0f9fb52f61601828d84f006
 ---

@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "workflow_version": 2,
+  "workflow_version": 3,
   "workflow_origin_version": 2,
   "id": "ship-status-names-the-open-change-that-ship-archives-first",
   "slug": "ship-status-names-the-open-change-that-ship-archives-first",
   "title": "Ship-status names the open change that ship archives first",
   "description": "Ship-status names the open change that ship archives first",
   "kind": "bug_fix",
-  "state": "verifying",
+  "state": "accepted",
   "canonical_applied": true,
   "base_commit": "778a111a7caccd31e0f9fb52f61601828d84f006",
   "created_at": 1796833052,
-  "updated_at": 1796836032,
+  "updated_at": 1796836054,
   "affected_specs": [
     "cmd_change"
   ],

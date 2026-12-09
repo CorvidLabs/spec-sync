@@ -10,3 +10,5 @@ artifact: testing
 On the unfixed binary the later change's ship-status exits 0. After the review it also says ready to finalize and names `change ship <later>`.
 
 Run `cargo test --test integration ship_status_names_the_change_ship_would_archive_first`.
+
+Re-run on this tree after the implementing turn stopped: 1 passed, 0 failed, 829 filtered out, exit 0, 29.92s. The other 829 integration tests were not run.

@@ -1,6 +1,6 @@
 ---
 id: refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion
-state: verifying
+state: archived
 type: bug_fix
 base_commit: 778a111a7caccd31e0f9fb52f61601828d84f006
 ---

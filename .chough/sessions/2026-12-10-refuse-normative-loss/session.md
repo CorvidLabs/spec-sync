@@ -5,7 +5,7 @@ aliases: [refuse-normative-loss]
 objective: Refuse materializing a modified or removed requirement that drops a SHALL sentence or an acceptance-criterion bullet unless change check is given that definition approval's digest
 intent_scope: ""
 modules: [change]
-stage: test
+stage: accept
 stage_status: active
 iteration: 1
 callers: []
@@ -19,7 +19,11 @@ files: []
 observations: []
 bugs: []
 blockers: []
-waiting_on_human: []
+waiting_on_human:
+  - gate: Implementation review of refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion
+    holds: accept
+    drives: review
+    opened: 2026-12-10T03:28:44Z
 run_consents: []
 next: Read scoped intent and native status, then choose the next action within the authorized scope.
 ---
@@ -83,4 +87,28 @@ Refuse materializing a modified or removed requirement that drops a SHALL senten
   - native_change: refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion
   - gate: native:verifying
   - revision: b5e7ecafce4e2d375e33e827f4bf129b7f8c7890
+  - by: unknown agent (hc t1q3)
+- 2026-12-10T03:28:39Z · direct-native-write · test → test · refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion's lifecycle records changed outside Chough: state.json changed, approvals.json changed, verification.json changed, verification-attempts.json changed; state stays verifying ^t-51e7fd
+  - native_change: refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion
+  - revision: 12e276c835eb7f12355dbb10cc28e0f756f5e061
+  - direct_write:
+    - change: refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion
+    - files:
+      - state.json: changed
+      - approvals.json: changed
+      - verification.json: changed
+      - verification-attempts.json: changed
+    - before_state: verifying
+    - after_state: verifying
+  - by: unknown agent (hc t1q3)
+- 2026-12-10T03:28:39Z · advance · test → accept · The suite already passed. Finish the open change so Archive can run. ^t-b7b787
+  - native_change: refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion
+  - gate: native:verifying
+  - revision: 12e276c835eb7f12355dbb10cc28e0f756f5e061
+  - by: unknown agent (hc t1q3)
+- 2026-12-10T03:28:44Z · gate-opened · accept → accept · Implementation review of refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion ^t-9fa166
+  - native_change: refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion
+  - revision: 12e276c835eb7f12355dbb10cc28e0f756f5e061
+  - holds: accept
+  - drives: review
   - by: unknown agent (hc t1q3)

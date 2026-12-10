@@ -3,26 +3,16 @@ kind: session
 id: 2026-12-09-1164-ship-status-archive-order
 aliases: [1164-ship-status-archive-order]
 objective: change ship-status names the change that has to be archived first, with the same sentence change ship prints, as a blocker that exits 1, before a review is recorded for a change that cannot ship yet (#1164)
-intent_scope: ""
 modules: [cmd_change]
 stage: plan
-stage_status: active
+stage_status: archived
 iteration: 1
-callers: []
 native_change: ship-status-names-the-open-change-that-ship-archives-first
-pr: ""
 criteria: [SHIP-4.a, SHIP-9.a, SHIP-10]
-requirements: []
-cases: []
-design: []
-files: []
-observations: []
-bugs: []
 blockers:
   - Build, test, and accept were not walked. The change was archived before this session left intent, and chough stage advance refuses build for an archived change.
-waiting_on_human: []
-run_consents: []
-next: "Human gate: Leif approves ship-status-names-the-open-change-that-ship-archives-first in his own words. Do not record that approval for him. Then chough change ready."
+closed: 2026-12-10
+outcome: done
 ---
 # change ship-status names the change that has to be archived first, with the same sentence change ship prints, as a blocker that exits 1, before a review is recorded for a change that cannot ship yet (#1164)
 
@@ -32,7 +22,7 @@ change ship-status names the change that has to be archived first, with the same
 
 ## Where it stands
 
-The fix is on `fix/ship-status-archive-order`. `change ship-status` lists `pull_request_archive_sentence` as a blocker and points Next at the earlier change, before and after review. The change package is still draft. No approval was recorded.
+The change is archived and the pull request is merged. This session reached plan. Build, test, and accept were not walked, because reaching build is refused once the change is archived.
 - Walked intent, skipped design, and stopped at plan. Reaching build is refused because the change is already archived.
 
 ## Decisions and why
@@ -43,9 +33,13 @@ Authority for the edit is Leif's 2026-12-09 request to fix #1164. That is not a 
 
 `cargo test --test integration ship_status -- --test-threads=8` exited 0: 15 passed, 0 failed, 815 filtered out. `cargo test --bin specsync ship_ -- --test-threads=8` exited 0: 58 passed, 0 failed, 3302 filtered out. A temp-repo dogfood of the debug binary showed `change ship zebra-guide-note --dry-run` and `change ship-status zebra-guide-note` both exit 1, before review and after, with the same sentence naming `alpha-guide-note`.
 
+## Bugs
+
+None.
+
 ## Open threads
 
-Archive of this SpecSync change waits on Leif. `chough change ready` cannot pass while the change is unapproved.
+None. The change was already archived when this session was closed.
 
 ## Timeline
 
@@ -60,3 +54,11 @@ Archive of this SpecSync change waits on Leif. `chough change ready` cannot pass
   - native_change: ship-status-names-the-open-change-that-ship-archives-first
   - revision: 7d9d34dbda496fcb0b696b5b4296f6b93452670b
   - by: unknown agent (hc t1q3)
+
+Closed 2026-12-10: done.
+
+## Receipts
+
+```yaml
+receipts: []
+```

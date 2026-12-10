@@ -7,10 +7,11 @@
   "title": "Refuse materializing a modified or removed requirement that drops a SHALL sentence or an acceptance criterion",
   "description": "Refuse materializing a modified or removed requirement that drops a SHALL sentence or an acceptance criterion",
   "kind": "bug_fix",
-  "state": "approved",
+  "state": "verifying",
+  "canonical_applied": true,
   "base_commit": "778a111a7caccd31e0f9fb52f61601828d84f006",
   "created_at": 1796864849,
-  "updated_at": 1796870595,
+  "updated_at": 1796872279,
   "affected_specs": [
     "change",
     "cli_args",

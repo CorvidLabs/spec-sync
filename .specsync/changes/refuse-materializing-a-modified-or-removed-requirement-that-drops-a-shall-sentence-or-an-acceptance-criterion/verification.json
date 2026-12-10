@@ -1,0 +1,20 @@
+{
+  "timestamp": 1796872278,
+  "commit": "28f4128acbabfd96fba1a7f01d53db36d74dc352",
+  "contract_digest": "9e90b2e1af2d8bbdd996aa8ea7f758190a663ce3ba1ca11556cc141ada8d1cd4",
+  "execution_digest": "3c07625896a1721f1db7d4b5feffe62876b6f608f09e9dd13907f68176c751ea",
+  "workspace_digest": "60bc797568f51c70209dcdec5f7526c349dfad5560b571c27233016dc6e8eedb",
+  "passed": true,
+  "commands": [
+    {
+      "command": "specsync check --spec change --spec cli_args --spec cmd_change",
+      "success": true,
+      "exit_code": 0
+    }
+  ],
+  "requirement_ids": [
+    "REQ-change-normative-loss-001",
+    "REQ-cli-args-028",
+    "REQ-cmd-change-047"
+  ]
+}

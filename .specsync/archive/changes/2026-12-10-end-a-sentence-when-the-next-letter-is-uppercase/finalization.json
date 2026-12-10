@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "end-a-sentence-when-the-next-letter-is-uppercase",
+  "implementation_commit": "38340ef139c51d2c6632bdba3defd632787d5b19",
+  "implementation_tree": "a32186107332f3df76be9cf1cbf76dc24f3b2071",
+  "contract_digest": "94d43e4a14566ec88022d9f15fd83d2e476bb62369c59349f95179ef77b54826",
+  "workspace_digest": "7680e4ef62e866b631847a4537af29091a5afef3132f2f1f49dd1baf50d6ff4a",
+  "closing_digest": "3158744a9d70bf16bedba193e879700947cca461fb706b9e549b9450d15b5094",
+  "review_digest": "3d48adf3ac75e7ef9db14976bcfce40bac299cf7555e2870477859dde36137f7",
+  "finalization_digest": "023bd969709fd414b3113a463d92cbd76cf730600a2df88c26faee01dec73742",
+  "timestamp": 1796920841
+}

@@ -39,6 +39,13 @@
       "approved_delta_bases": {
         "change: REQUIREMENT REQ-change-normative-loss-001": "cdc8874f36f85d62fd917f1e03439296adfa32f3cfa7a829f85c403b97efa612"
       }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1796920841,
+      "digest": "3158744a9d70bf16bedba193e879700947cca461fb706b9e549b9450d15b5094",
+      "note": "Same-PR finalization closing digest"
     }
   ],
   "reopenings": []

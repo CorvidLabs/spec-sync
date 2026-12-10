@@ -1,6 +1,6 @@
 ---
 id: end-a-sentence-when-the-next-letter-is-uppercase
-state: verifying
+state: archived
 type: bug_fix
 base_commit: ba5333bb0f9333d90a6d425b82b54208f3c95163
 ---

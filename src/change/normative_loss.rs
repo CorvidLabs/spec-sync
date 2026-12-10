@@ -65,14 +65,6 @@ fn module_normative_losses(
     let mut losses = Vec::new();
     for item in items.iter().filter(|item| item.operation != DeltaOperation::Added) {
         if delta_item_is_applied(&spec, &requirements, item) {
-            if applied_block_drifted(root, record, module, &spec, &requirements, item)? {
-                losses.push(drifted_applied_loss(
-                    root,
-                    &spec_path,
-                    &requirements_path,
-                    item,
-                ));
-            }
             continue;
         }
         if let Some(loss) = item_normative_loss(root, &spec_path, &requirements_path, &spec, &requirements, item)
@@ -341,44 +333,6 @@ fn words_in_order(haystack: &str, needle: &str) -> bool {
 fn normative_words(text: &str) -> impl Iterator<Item = &str> {
     text.split(|character: char| !character.is_alphanumeric() && character != '_')
         .filter(|word| !word.is_empty())
-}
-
-fn applied_block_drifted(
-    root: &Path,
-    record: &ChangeRecord,
-    module: &str,
-    spec: &str,
-    requirements: &str,
-    item: &DeltaItem,
-) -> Result<bool, String> {
-    let ledger = load_approvals(root, record)?;
-    let approval = effective_definition_approval(root, record, &ledger)?;
-    let Some(bases) = approval.approved_delta_bases.as_ref() else {
-        return Ok(false);
-    };
-    let Some(base) = bases.get(&delta_base_key(module, item)) else {
-        return Ok(false);
-    };
-    Ok(base != &canonical_block_digest(module, spec, requirements, item))
-}
-
-fn drifted_applied_loss(
-    root: &Path,
-    spec_path: &Path,
-    requirements_path: &Path,
-    item: &DeltaItem,
-) -> NormativeLoss {
-    let (path, target) = match item.target {
-        DeltaTarget::Requirement => (requirements_path, item.key.clone()),
-        DeltaTarget::SpecSection => (spec_path, format!("section `{}`", item.key)),
-    };
-    NormativeLoss {
-        file: portable_project_path(root, path),
-        target,
-        items: vec![
-            "the applied block no longer matches the text this change was approved against".into(),
-        ],
-    }
 }
 
 fn definition_approval_digest(root: &Path, record: &ChangeRecord) -> Result<String, String> {

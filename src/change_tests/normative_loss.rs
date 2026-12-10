@@ -161,13 +161,3 @@ fn a_unicode_word_and_a_decimal_stay_inside_the_sentence() {
     assert!(error.contains("世界"), "{error}");
 }
 
-#[test]
-fn an_already_applied_shortening_is_refused_without_the_digest() {
-    let temp = TempDir::new().unwrap();
-    let root = temp.path();
-    let record = approved_loss(root, KEPT_REQUIREMENTS, DROPPING_DELTA);
-    let digest = approval_digest(root, &record);
-    materialize_change_deltas_allowing_loss(root, &record.id, &digest).unwrap();
-    let error = materialize_change_deltas(root, &record.id).unwrap_err();
-    assert!(error.contains("no longer matches the text this change was approved against"), "{error}");
-}

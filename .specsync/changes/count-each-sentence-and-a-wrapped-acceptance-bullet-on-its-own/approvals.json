@@ -1,0 +1,45 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "grok",
+      "timestamp": 1796916213,
+      "digest": "ec0337066545f6e17c9871ff8b90412936f9cc46e8a1845631f2b3ba4d54ca40",
+      "note": "Approved under Leif's request to finish the open workstreams (Cursor chat, 2026-12-10): the guard must catch a colon heading, a wrapped bullet, and a sentence whose words only survive in a different sentence. Recorded by grok. Ship stays with that same request.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "count-each-sentence-and-a-wrapped-acceptance-bullet-on-its-own",
+        "title": "Count each sentence and a wrapped acceptance bullet on its own",
+        "description": "Count each sentence and a wrapped acceptance bullet on its own",
+        "kind": "bug_fix",
+        "affected_specs": [
+          "change"
+        ],
+        "affected_paths": [
+          "specs/change/requirements.md",
+          "src/change/normative_loss.rs",
+          "src/change_tests/normative_loss.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "A heading written Acceptance Criteria: still protects its bullets, including a wrapped continuation. A SHALL sentence is kept only when its words survive inside one sentence or one bullet. A decimal and a non-ASCII word stay part of that sentence. An already-applied shortening whose approved base differs is refused until the digest is given."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "yes"
+        }
+      },
+      "approved_delta_digests": {
+        "change": "790c83b50edb1e40e40e198bcdd3f7e7988984f352c875e3ba1f841bdea80473"
+      },
+      "approved_delta_bases": {
+        "change: REQUIREMENT REQ-change-normative-loss-001": "03e10dfa070c09245f55da93b844c6795516c36256c6db4c31e9b6ebc1dc86a7"
+      }
+    }
+  ],
+  "reopenings": []
+}

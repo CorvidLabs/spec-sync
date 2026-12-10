@@ -65,6 +65,14 @@ fn module_normative_losses(
     let mut losses = Vec::new();
     for item in items.iter().filter(|item| item.operation != DeltaOperation::Added) {
         if delta_item_is_applied(&spec, &requirements, item) {
+            if applied_block_drifted(root, record, module, &spec, &requirements, item)? {
+                losses.push(drifted_applied_loss(
+                    root,
+                    &spec_path,
+                    &requirements_path,
+                    item,
+                ));
+            }
             continue;
         }
         if let Some(loss) = item_normative_loss(root, &spec_path, &requirements_path, &spec, &requirements, item)
@@ -116,14 +124,45 @@ fn lost_normative_items(item: &DeltaItem, body: &str) -> Vec<String> {
         return present;
     }
     let written = if item.operation == DeltaOperation::Removed {
-        String::new()
+        Vec::new()
     } else {
-        normalize_wording(&item.content)
+        written_units(&item.content)
     };
     present
         .into_iter()
-        .filter(|display| !words_in_order(&written, display))
+        .filter(|display| !written.iter().any(|unit| words_in_order(unit, display)))
         .collect()
+}
+
+/// Sentences and acceptance bullets of the body about to be written, each compared on its own.
+///
+/// A canonical sentence must survive inside one of these units. Words gathered from two
+/// sentences do not keep it.
+fn written_units(content: &str) -> Vec<String> {
+    let normalized = normalize_wording(content);
+    let mut units = sentence_pieces(&normalized);
+    units.extend(acceptance_bullet_displays(content));
+    units
+}
+
+fn sentence_pieces(normalized: &str) -> Vec<String> {
+    let mut pieces = Vec::new();
+    let mut start = 0;
+    for (index, character) in normalized.char_indices() {
+        if is_sentence_boundary(normalized, index, character) {
+            push_piece(&mut pieces, &normalized[start..=index]);
+            start = index + character.len_utf8();
+        }
+    }
+    push_piece(&mut pieces, &normalized[start..]);
+    pieces
+}
+
+fn push_piece(pieces: &mut Vec<String>, sentence: &str) {
+    let sentence = sentence.trim();
+    if !sentence.is_empty() {
+        pieces.push(sentence.to_string());
+    }
 }
 
 fn normative_displays(body: &str) -> Vec<String> {
@@ -136,13 +175,45 @@ fn shall_sentence_displays(normalized: &str) -> Vec<String> {
     let mut displays = Vec::new();
     let mut start = 0;
     for (index, character) in normalized.char_indices() {
-        if character == '.' || character == '!' || character == '?' {
+        if is_sentence_boundary(normalized, index, character) {
             push_shall_sentence(&mut displays, &normalized[start..=index]);
             start = index + character.len_utf8();
         }
     }
     push_shall_sentence(&mut displays, &normalized[start..]);
     displays
+}
+
+fn is_sentence_boundary(text: &str, index: usize, character: char) -> bool {
+    if character != '.' && character != '!' && character != '?' {
+        return false;
+    }
+    let after = index + character.len_utf8();
+    let rest = &text[after..];
+    if !rest.is_empty() && !rest.starts_with(' ') {
+        return false;
+    }
+    if character == '.' && text[..index].chars().next_back().is_some_and(|c| c.is_ascii_digit()) {
+        return false;
+    }
+    if character == '.' && short_word_before(text, index) {
+        return false;
+    }
+    true
+}
+
+fn short_word_before(text: &str, index: usize) -> bool {
+    let mut count = 0;
+    for character in text[..index].chars().rev() {
+        if !character.is_ascii_alphabetic() {
+            break;
+        }
+        count += 1;
+        if count > 2 {
+            return false;
+        }
+    }
+    count > 0
 }
 
 fn push_shall_sentence(displays: &mut Vec<String>, sentence: &str) {
@@ -176,13 +247,20 @@ fn acceptance_bullet_displays(body: &str) -> Vec<String> {
         }
         if let Some(text) = bullet_text(trimmed) {
             bullets.push(text);
+        } else if !trimmed.is_empty() && line.starts_with(|c: char| c == ' ' || c == '\t') {
+            if let Some(last) = bullets.last_mut() {
+                last.push(' ');
+                last.push_str(trimmed);
+            }
         }
     }
     bullets
 }
 
 fn is_acceptance_heading(trimmed: &str) -> bool {
-    trimmed.trim_start_matches('#').trim() == "Acceptance Criteria"
+    let text = trimmed.trim_start_matches('#').trim().trim_matches('*').trim();
+    let text = text.strip_suffix(':').unwrap_or(text).trim_matches('*').trim();
+    text.eq_ignore_ascii_case("acceptance criteria")
 }
 
 fn is_atx_heading(trimmed: &str) -> bool {
@@ -261,8 +339,46 @@ fn words_in_order(haystack: &str, needle: &str) -> bool {
 }
 
 fn normative_words(text: &str) -> impl Iterator<Item = &str> {
-    text.split(|character: char| !character.is_ascii_alphanumeric() && character != '_')
+    text.split(|character: char| !character.is_alphanumeric() && character != '_')
         .filter(|word| !word.is_empty())
+}
+
+fn applied_block_drifted(
+    root: &Path,
+    record: &ChangeRecord,
+    module: &str,
+    spec: &str,
+    requirements: &str,
+    item: &DeltaItem,
+) -> Result<bool, String> {
+    let ledger = load_approvals(root, record)?;
+    let approval = effective_definition_approval(root, record, &ledger)?;
+    let Some(bases) = approval.approved_delta_bases.as_ref() else {
+        return Ok(false);
+    };
+    let Some(base) = bases.get(&delta_base_key(module, item)) else {
+        return Ok(false);
+    };
+    Ok(base != &canonical_block_digest(module, spec, requirements, item))
+}
+
+fn drifted_applied_loss(
+    root: &Path,
+    spec_path: &Path,
+    requirements_path: &Path,
+    item: &DeltaItem,
+) -> NormativeLoss {
+    let (path, target) = match item.target {
+        DeltaTarget::Requirement => (requirements_path, item.key.clone()),
+        DeltaTarget::SpecSection => (spec_path, format!("section `{}`", item.key)),
+    };
+    NormativeLoss {
+        file: portable_project_path(root, path),
+        target,
+        items: vec![
+            "the applied block no longer matches the text this change was approved against".into(),
+        ],
+    }
 }
 
 fn definition_approval_digest(root: &Path, record: &ChangeRecord) -> Result<String, String> {

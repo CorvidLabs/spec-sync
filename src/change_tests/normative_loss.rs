@@ -127,3 +127,47 @@ fn a_block_that_grew_after_approval_keeps_the_base_guard_refusal() {
     assert!(!error.contains("--allow-loss"), "{error}");
     assert_eq!(fs::read_to_string(requirements_path(root)).unwrap(), merged);
 }
+
+#[test]
+fn a_colon_heading_and_a_wrapped_bullet_still_count() {
+    let requirements = "---\nspec: auth.spec.md\n---\n\n# Requirements\n\n### REQ-auth-001\n\nThe system SHALL keep one session per user.\n\nAcceptance Criteria:\n- A session expires after one day\n  and its token is revoked.\n";
+    let delta = "## MODIFIED\n\n### REQUIREMENT REQ-auth-001\n\nThe system SHALL keep one session per user.\n\nAcceptance Criteria:\n- A session expires after one day.\n";
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    let record = approved_loss(root, requirements, delta);
+    let error = materialize_change_deltas(root, &record.id).unwrap_err();
+    assert!(error.contains("and its token is revoked"), "{error}");
+}
+
+#[test]
+fn a_dropped_shall_is_not_kept_by_words_from_another_sentence() {
+    let requirements = "---\nspec: auth.spec.md\n---\n\n# Requirements\n\n### REQ-auth-001\n\nThe tool SHALL NOT write the file. Dry-run SHALL NOT write the file.\n\nAcceptance Criteria\n- The file stays unwritten.\n";
+    let delta = "## MODIFIED\n\n### REQUIREMENT REQ-auth-001\n\nThe tool SHALL write the file. Dry-run SHALL NOT write the file.\n\nAcceptance Criteria\n- The file stays unwritten.\n";
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    let record = approved_loss(root, requirements, delta);
+    let error = materialize_change_deltas(root, &record.id).unwrap_err();
+    assert!(error.contains("SHALL NOT write the file"), "{error}");
+}
+
+#[test]
+fn a_unicode_word_and_a_decimal_stay_inside_the_sentence() {
+    let requirements = "---\nspec: auth.spec.md\n---\n\n# Requirements\n\n### REQ-auth-001\n\nThe system SHALL keep 2.0 sessions for 世界.\n\nAcceptance Criteria\n- 2.0 sessions remain.\n";
+    let delta = "## MODIFIED\n\n### REQUIREMENT REQ-auth-001\n\nThe system SHALL keep 2.0 sessions.\n\nAcceptance Criteria\n- 2.0 sessions remain.\n";
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    let record = approved_loss(root, requirements, delta);
+    let error = materialize_change_deltas(root, &record.id).unwrap_err();
+    assert!(error.contains("世界"), "{error}");
+}
+
+#[test]
+fn an_already_applied_shortening_is_refused_without_the_digest() {
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    let record = approved_loss(root, KEPT_REQUIREMENTS, DROPPING_DELTA);
+    let digest = approval_digest(root, &record);
+    materialize_change_deltas_allowing_loss(root, &record.id, &digest).unwrap();
+    let error = materialize_change_deltas(root, &record.id).unwrap_err();
+    assert!(error.contains("no longer matches the text this change was approved against"), "{error}");
+}

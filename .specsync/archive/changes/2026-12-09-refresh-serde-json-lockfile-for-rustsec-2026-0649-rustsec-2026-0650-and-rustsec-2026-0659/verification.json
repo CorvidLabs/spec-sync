@@ -1,0 +1,32 @@
+{
+  "timestamp": 1796837006,
+  "commit": "f780d3170da572b993efb654d9104893d681d9a0",
+  "contract_digest": "767653c95789a146601bd685916bfdea030798d728aba4d325364426116f6554",
+  "execution_digest": "b69b1366a5f8d960b9280d17a2339d762766ab89740534fdf031ef191686d41c",
+  "workspace_digest": "b3f55615131d8a834c600c231a5b4c0d8de25360e93134f2f92208d3ea0db6ed",
+  "acceptance_input_digest": "7d4fb0b14bca4eff6019e0e2f5d8260c05e26af53c580871684f1b9dfb9b36db",
+  "acceptance_manifest": {
+    "schema_version": 1,
+    "entries": [
+      {
+        "path": "Cargo.lock",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "6652e8b31f860388b12f6c03563b443eec807bb6e3068861492889cc010555f2",
+        "entry_digest": "6c041ea47e83b3b8bba8d7daddede4d77f36c152b5d70e2ff58a2c0f5380b128",
+        "owners": [
+          "@exact:delivery"
+        ]
+      }
+    ]
+  },
+  "passed": true,
+  "commands": [
+    {
+      "command": "specsync check (no spec in scope)",
+      "success": true,
+      "exit_code": 0
+    }
+  ],
+  "requirement_ids": []
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "ship-status-names-the-open-change-that-ship-archives-first",
+      "reviewer": "grok",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "94c12b7608cf0746eea4ff7e9d689092ec1e6c75",
+      "contract_digest": "9ea9f161df437cd7991dc5e9ea1721e97475e18d9048ac6e8aef7029d6f550fc",
+      "execution_digest": "778c014ad91e9abad4724baa4ca00e5a61c2599abd205a66cd12c475774fc33a",
+      "workspace_digest": "8aa2c61cd8040c2d8cd4b090046fb7a3ee966323c7702be8215afc7d755fef80",
+      "timestamp": 1796836036,
+      "relayed_by": {
+        "decided_by": "grok",
+        "words": "make sure you address all of those PR change requests and all",
+        "where": "Cursor chat, 2026-12-09",
+        "recorded_by": "grok"
+      }
+    }
+  ]
+}

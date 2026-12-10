@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "workflow_version": 3,
+  "workflow_origin_version": 2,
+  "id": "ship-status-names-the-open-change-that-ship-archives-first",
+  "slug": "ship-status-names-the-open-change-that-ship-archives-first",
+  "title": "Ship-status names the open change that ship archives first",
+  "description": "Ship-status names the open change that ship archives first",
+  "kind": "bug_fix",
+  "state": "accepted",
+  "canonical_applied": true,
+  "base_commit": "778a111a7caccd31e0f9fb52f61601828d84f006",
+  "created_at": 1796833052,
+  "updated_at": 1796836054,
+  "affected_specs": [
+    "cmd_change"
+  ],
+  "affected_paths": [
+    "src/commands/change.rs",
+    "tests/integration/ship_status_archive_order.rs",
+    "tests/integration.rs",
+    "CHANGELOG.md",
+    "specs/cmd_change/cmd_change.3md",
+    "specs/cmd_change/testing.md"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "With two open changes, ship-status on the one ship refuses exits 1 and names the earlier change with the same sentence ship prints, and its Next line points at that earlier change.",
+    "That blocker is reported before a review is recorded for the change that cannot ship yet.",
+    "The change that has to be archived first does not get that sentence as a blocker."
+  ],
+  "selected_artifacts": [
+    "context",
+    "testing",
+    "tasks",
+    "design",
+    "requirements",
+    "docs"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "specs/cmd_change/cmd_change.3md z=10: ship-status may only say ready when ship would finalize, and it must use the predicate ship refuses on. z=8: every surface that names the next step uses the same sentence.",
+    "public_contract": "yes"
+  }
+}

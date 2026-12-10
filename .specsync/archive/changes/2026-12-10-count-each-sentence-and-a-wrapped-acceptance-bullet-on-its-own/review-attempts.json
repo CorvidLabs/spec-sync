@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "count-each-sentence-and-a-wrapped-acceptance-bullet-on-its-own",
+      "reviewer": "0xLeif",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "cb63dc6b13a59cdacf63e878f3d09b15b166da44",
+      "contract_digest": "ec0337066545f6e17c9871ff8b90412936f9cc46e8a1845631f2b3ba4d54ca40",
+      "execution_digest": "a6208a4036781ee9756c90425177e18081926a89631dec15b08a012ada187a51",
+      "workspace_digest": "40c5c288d9f0ad3a1bdb8ea58f2c614ef0f456b5f14258ed7412e8c556ea394d",
+      "timestamp": 1796916266,
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "anything you can continue or finish? you are about to move projects so i need all these workstreams to be done",
+        "where": "Cursor chat, 2026-12-10",
+        "recorded_by": "grok"
+      }
+    }
+  ]
+}

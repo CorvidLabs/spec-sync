@@ -1,6 +1,6 @@
 ---
 id: count-each-sentence-and-a-wrapped-acceptance-bullet-on-its-own
-state: verifying
+state: archived
 type: bug_fix
 base_commit: aef76a69eed0488e06383410c9a79c82a5c32cb2
 ---

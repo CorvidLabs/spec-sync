@@ -18,6 +18,24 @@
       "requirement_ids": [
         "REQ-change-normative-loss-001"
       ]
+    },
+    {
+      "timestamp": 1796923838,
+      "commit": "a37f3d06ee76a317c5f6881ff0940e1df237fedb",
+      "contract_digest": "374ab78a3aa92141f66575df8af8e830908b8a3265b8314b6a388bdce9e90f39",
+      "execution_digest": "ab10d76f039c8cd3b4ef58907aa997e1a20f7243dcdb60f223a20012cbeb6f35",
+      "workspace_digest": "b8e8034ae7303483c1300039fbadc8e50a911f07e329f8ae3ad26004fabcd8b9",
+      "passed": true,
+      "commands": [
+        {
+          "command": "specsync check --spec change",
+          "success": true,
+          "exit_code": 0
+        }
+      ],
+      "requirement_ids": [
+        "REQ-change-normative-loss-001"
+      ]
     }
   ]
 }

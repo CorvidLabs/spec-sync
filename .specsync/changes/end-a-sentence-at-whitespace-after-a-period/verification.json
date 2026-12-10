@@ -1,0 +1,18 @@
+{
+  "timestamp": 1796923830,
+  "commit": "6e1df1daf7a9896c56902a3fe55fce33401da80b",
+  "contract_digest": "374ab78a3aa92141f66575df8af8e830908b8a3265b8314b6a388bdce9e90f39",
+  "execution_digest": "ab10d76f039c8cd3b4ef58907aa997e1a20f7243dcdb60f223a20012cbeb6f35",
+  "workspace_digest": "91e12dfaabc34f0d3d04d1be202b0f420649b46ec23df0c380668e9f16e648e9",
+  "passed": true,
+  "commands": [
+    {
+      "command": "specsync check --spec change",
+      "success": true,
+      "exit_code": 0
+    }
+  ],
+  "requirement_ids": [
+    "REQ-change-normative-loss-001"
+  ]
+}

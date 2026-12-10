@@ -181,12 +181,11 @@ fn is_sentence_boundary(text: &str, index: usize, character: char) -> bool {
         return false;
     }
     let after = index + character.len_utf8();
-    let rest = text[after..].trim_start();
-    if character == '.' {
-        // `2.0` and `e.g. the` continue. `it. Dry-run` ends, because the next letter is uppercase.
-        return rest.is_empty() || rest.chars().next().is_some_and(|next| next.is_uppercase());
-    }
-    rest.is_empty() || text[after..].starts_with(char::is_whitespace)
+    let rest = &text[after..];
+    // `2.0` has no space, so it stays one sentence. Whitespace after the mark
+    // ends the sentence, including when the next sentence starts with a
+    // backtick or a lowercase letter.
+    rest.is_empty() || rest.starts_with(char::is_whitespace)
 }
 
 fn push_shall_sentence(displays: &mut Vec<String>, sentence: &str) {

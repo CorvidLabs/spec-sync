@@ -162,6 +162,22 @@ fn a_short_word_before_a_period_does_not_hide_a_dropped_shall_not() {
 }
 
 #[test]
+fn a_backtick_or_a_lowercase_letter_does_not_hide_a_dropped_shall_not() {
+    let requirements = "---\nspec: auth.spec.md\n---\n\n# Requirements\n\n### REQ-auth-001\n\nThe tool SHALL NOT write the file.\n\nAcceptance Criteria\n- The file stays unwritten.\n";
+    for sentence in [
+        "The tool SHALL write to it. `Dry-run` SHALL NOT write the file.",
+        "The tool SHALL write to it. dry-run SHALL NOT write the file.",
+    ] {
+        let delta = format!("## MODIFIED\n\n### REQUIREMENT REQ-auth-001\n\n{sentence}\n\nAcceptance Criteria\n- The file stays unwritten.\n");
+        let temp = TempDir::new().unwrap();
+        let root = temp.path();
+        let record = approved_loss(root, requirements, &delta);
+        let error = materialize_change_deltas(root, &record.id).unwrap_err();
+        assert!(error.contains("SHALL NOT write the file"), "{sentence}: {error}");
+    }
+}
+
+#[test]
 fn a_unicode_word_and_a_decimal_stay_inside_the_sentence() {
     let requirements = "---\nspec: auth.spec.md\n---\n\n# Requirements\n\n### REQ-auth-001\n\nThe system SHALL keep 2.0 sessions for 世界.\n\nAcceptance Criteria\n- 2.0 sessions remain.\n";
     let delta = "## MODIFIED\n\n### REQUIREMENT REQ-auth-001\n\nThe system SHALL keep 2.0 sessions.\n\nAcceptance Criteria\n- 2.0 sessions remain.\n";

@@ -181,31 +181,12 @@ fn is_sentence_boundary(text: &str, index: usize, character: char) -> bool {
         return false;
     }
     let after = index + character.len_utf8();
-    let rest = &text[after..];
-    if !rest.is_empty() && !rest.starts_with(' ') {
-        return false;
+    let rest = text[after..].trim_start();
+    if character == '.' {
+        // `2.0` and `e.g. the` continue. `it. Dry-run` ends, because the next letter is uppercase.
+        return rest.is_empty() || rest.chars().next().is_some_and(|next| next.is_uppercase());
     }
-    if character == '.' && text[..index].chars().next_back().is_some_and(|c| c.is_ascii_digit()) {
-        return false;
-    }
-    if character == '.' && short_word_before(text, index) {
-        return false;
-    }
-    true
-}
-
-fn short_word_before(text: &str, index: usize) -> bool {
-    let mut count = 0;
-    for character in text[..index].chars().rev() {
-        if !character.is_ascii_alphabetic() {
-            break;
-        }
-        count += 1;
-        if count > 2 {
-            return false;
-        }
-    }
-    count > 0
+    rest.is_empty() || text[after..].starts_with(char::is_whitespace)
 }
 
 fn push_shall_sentence(displays: &mut Vec<String>, sentence: &str) {

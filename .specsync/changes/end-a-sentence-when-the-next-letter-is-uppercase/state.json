@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "workflow_version": 2,
+  "workflow_origin_version": 2,
+  "id": "end-a-sentence-when-the-next-letter-is-uppercase",
+  "slug": "end-a-sentence-when-the-next-letter-is-uppercase",
+  "title": "End a sentence when the next letter is uppercase",
+  "description": "End a sentence when the next letter is uppercase",
+  "kind": "bug_fix",
+  "state": "verifying",
+  "canonical_applied": true,
+  "base_commit": "ba5333bb0f9333d90a6d425b82b54208f3c95163",
+  "created_at": 1796920751,
+  "updated_at": 1796920787,
+  "affected_specs": [
+    "change"
+  ],
+  "affected_paths": [
+    "src/change/normative_loss.rs",
+    "src/change_tests/normative_loss.rs",
+    "specs/change/requirements.md"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "Changing The tool SHALL NOT write the file. into The tool SHALL write to it. Dry-run SHALL NOT write the file. is refused. A decimal such as 2.0 still stays inside one sentence."
+  ],
+  "selected_artifacts": [
+    "context",
+    "testing",
+    "tasks",
+    "requirements",
+    "docs"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "none",
+    "public_contract": "yes"
+  }
+}

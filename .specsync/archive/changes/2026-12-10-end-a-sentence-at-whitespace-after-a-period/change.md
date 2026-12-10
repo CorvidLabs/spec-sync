@@ -1,6 +1,6 @@
 ---
 id: end-a-sentence-at-whitespace-after-a-period
-state: verifying
+state: archived
 type: bug_fix
 base_commit: 6e1df1daf7a9896c56902a3fe55fce33401da80b
 ---

@@ -1,0 +1,211 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "grok",
+      "timestamp": 1796865011,
+      "digest": "78cc3d33ff50a7122f60dbad4e500196a43aca78931d79052f6f6ba9c7e005e2",
+      "note": "Approved under the implementation task (Cursor, 2026-12-09): refuse materializing a MODIFIED or REMOVED requirement that drops a SHALL sentence or an acceptance-criterion bullet unless change check is given the definition approval digest. Covered scope: that guard, the --allow-loss flag, and its tests. Limits: no version bump, no push, no pull request; Leif gates the ship. Recorded by grok.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion",
+        "title": "Refuse materializing a modified or removed requirement that drops a SHALL sentence or an acceptance criterion",
+        "description": "Refuse materializing a modified or removed requirement that drops a SHALL sentence or an acceptance criterion",
+        "kind": "bug_fix",
+        "affected_specs": [
+          "change",
+          "cli_args",
+          "cmd_change"
+        ],
+        "affected_paths": [
+          "specs/change/change.spec.md",
+          "src/change.rs",
+          "src/change/historical_definition_digest_matches.rs",
+          "src/change/normative_loss.rs",
+          "src/change/sdd_version.rs",
+          "src/change_tests.rs",
+          "src/change_tests/normative_loss.rs",
+          "src/change_tests/open_task_gate.rs",
+          "src/change_tests/stale_modified_delta.rs",
+          "src/cli.rs",
+          "src/commands/change.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "A modified requirement that drops a SHALL sentence or an acceptance-criterion bullet is refused by name, and the canonical file is unchanged. The same check with --allow-loss set to the definition approval digest, or its first 12 hex characters, writes the block. Additions, reordering, a heading rename, and whitespace or line-ending-only differences are written. Removing a requirement is refused until that flag matches. When the canonical block changed after approval, the existing changed-since-approval refusal still wins."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "yes",
+          "constraints": "A MODIFIED block is the whole new text of that block. The approved-base guard refuses only when the canonical block changed after approval. CRLF is not wording; a bare CR is.",
+          "public_contract": "yes"
+        }
+      },
+      "approved_delta_digests": {
+        "change": "9f4668ac2d5b015b1340200283e6cec2f2a14ff6b8b1c3ed4333315042c0cdf3",
+        "cli_args": "0faa98e6d22329a89e96731ac4a537e3a2d8890afade9250c2c416814b436b7c",
+        "cmd_change": "11888d33e3a7a367afaacc366031a8b6259b0ad4ad64121ad9af4738009772b4"
+      },
+      "approved_delta_bases": {}
+    },
+    {
+      "gate": "definition",
+      "actor": "grok",
+      "timestamp": 1796866897,
+      "digest": "78cc3d33ff50a7122f60dbad4e500196a43aca78931d79052f6f6ba9c7e005e2",
+      "note": "Re-approved after the kept-sentence rule was stated as words in order, so an added word is kept and a deleted or replaced word is not. Same scope and limits as the first approval. Recorded by grok.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion",
+        "title": "Refuse materializing a modified or removed requirement that drops a SHALL sentence or an acceptance criterion",
+        "description": "Refuse materializing a modified or removed requirement that drops a SHALL sentence or an acceptance criterion",
+        "kind": "bug_fix",
+        "affected_specs": [
+          "change",
+          "cli_args",
+          "cmd_change"
+        ],
+        "affected_paths": [
+          "specs/change/change.spec.md",
+          "src/change.rs",
+          "src/change/historical_definition_digest_matches.rs",
+          "src/change/normative_loss.rs",
+          "src/change/sdd_version.rs",
+          "src/change_tests.rs",
+          "src/change_tests/normative_loss.rs",
+          "src/change_tests/open_task_gate.rs",
+          "src/change_tests/stale_modified_delta.rs",
+          "src/cli.rs",
+          "src/commands/change.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "A modified requirement that drops a SHALL sentence or an acceptance-criterion bullet is refused by name, and the canonical file is unchanged. The same check with --allow-loss set to the definition approval digest, or its first 12 hex characters, writes the block. Additions, reordering, a heading rename, and whitespace or line-ending-only differences are written. Removing a requirement is refused until that flag matches. When the canonical block changed after approval, the existing changed-since-approval refusal still wins."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "yes",
+          "constraints": "A MODIFIED block is the whole new text of that block. The approved-base guard refuses only when the canonical block changed after approval. CRLF is not wording; a bare CR is.",
+          "public_contract": "yes"
+        }
+      },
+      "approved_delta_digests": {
+        "change": "8e7e539600dd1f71f5f8d0fbb6b09cd53a72ac394217686dcdee85333c165596",
+        "cli_args": "0faa98e6d22329a89e96731ac4a537e3a2d8890afade9250c2c416814b436b7c",
+        "cmd_change": "11888d33e3a7a367afaacc366031a8b6259b0ad4ad64121ad9af4738009772b4"
+      },
+      "approved_delta_bases": {}
+    },
+    {
+      "gate": "definition",
+      "actor": "grok",
+      "timestamp": 1796867103,
+      "digest": "6030dcd2adbca43e0c231a08e67d3de8a69a6659e3795d0203c941d96b22c7a7",
+      "note": "Re-approved after the affected paths grew by the two existing removal tests that now pass the definition digest. Same scope and limits. Recorded by grok.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion",
+        "title": "Refuse materializing a modified or removed requirement that drops a SHALL sentence or an acceptance criterion",
+        "description": "Refuse materializing a modified or removed requirement that drops a SHALL sentence or an acceptance criterion",
+        "kind": "bug_fix",
+        "affected_specs": [
+          "change",
+          "cli_args",
+          "cmd_change"
+        ],
+        "affected_paths": [
+          "specs/change/change.spec.md",
+          "src/change.rs",
+          "src/change/historical_definition_digest_matches.rs",
+          "src/change/normative_loss.rs",
+          "src/change/sdd_version.rs",
+          "src/change_tests.rs",
+          "src/change_tests/normative_loss.rs",
+          "src/change_tests/open_task_gate.rs",
+          "src/change_tests/semantic_application_resolves_registry_backed_canonical_paths.rs",
+          "src/change_tests/stale_modified_delta.rs",
+          "src/change_tests/vanished_requirements.rs",
+          "src/cli.rs",
+          "src/commands/change.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "A modified requirement that drops a SHALL sentence or an acceptance-criterion bullet is refused by name, and the canonical file is unchanged. The same check with --allow-loss set to the definition approval digest, or its first 12 hex characters, writes the block. Additions, reordering, a heading rename, and whitespace or line-ending-only differences are written. Removing a requirement is refused until that flag matches. When the canonical block changed after approval, the existing changed-since-approval refusal still wins."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "yes",
+          "constraints": "A MODIFIED block is the whole new text of that block. The approved-base guard refuses only when the canonical block changed after approval. CRLF is not wording; a bare CR is.",
+          "public_contract": "yes"
+        }
+      },
+      "approved_delta_digests": {
+        "change": "8e7e539600dd1f71f5f8d0fbb6b09cd53a72ac394217686dcdee85333c165596",
+        "cli_args": "0faa98e6d22329a89e96731ac4a537e3a2d8890afade9250c2c416814b436b7c",
+        "cmd_change": "11888d33e3a7a367afaacc366031a8b6259b0ad4ad64121ad9af4738009772b4"
+      },
+      "approved_delta_bases": {}
+    },
+    {
+      "gate": "definition",
+      "actor": "grok",
+      "timestamp": 1796870595,
+      "digest": "9e90b2e1af2d8bbdd996aa8ea7f758190a663ce3ba1ca11556cc141ada8d1cd4",
+      "note": "Re-approved after the affected paths grew by the integration fixtures that apply an approved removal or a documented modified example. Same scope and limits. Recorded by grok.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion",
+        "title": "Refuse materializing a modified or removed requirement that drops a SHALL sentence or an acceptance criterion",
+        "description": "Refuse materializing a modified or removed requirement that drops a SHALL sentence or an acceptance criterion",
+        "kind": "bug_fix",
+        "affected_specs": [
+          "change",
+          "cli_args",
+          "cmd_change"
+        ],
+        "affected_paths": [
+          "specs/change/change.spec.md",
+          "src/change.rs",
+          "src/change/historical_definition_digest_matches.rs",
+          "src/change/normative_loss.rs",
+          "src/change/sdd_version.rs",
+          "src/change_tests.rs",
+          "src/change_tests/normative_loss.rs",
+          "src/change_tests/open_task_gate.rs",
+          "src/change_tests/semantic_application_resolves_registry_backed_canonical_paths.rs",
+          "src/change_tests/stale_modified_delta.rs",
+          "src/change_tests/vanished_requirements.rs",
+          "src/cli.rs",
+          "src/commands/change.rs",
+          "tests/integration/documented_workflows.rs",
+          "tests/integration/vanished_requirements.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "A modified requirement that drops a SHALL sentence or an acceptance-criterion bullet is refused by name, and the canonical file is unchanged. The same check with --allow-loss set to the definition approval digest, or its first 12 hex characters, writes the block. Additions, reordering, a heading rename, and whitespace or line-ending-only differences are written. Removing a requirement is refused until that flag matches. When the canonical block changed after approval, the existing changed-since-approval refusal still wins."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "yes",
+          "constraints": "A MODIFIED block is the whole new text of that block. The approved-base guard refuses only when the canonical block changed after approval. CRLF is not wording; a bare CR is.",
+          "public_contract": "yes"
+        }
+      },
+      "approved_delta_digests": {
+        "change": "8e7e539600dd1f71f5f8d0fbb6b09cd53a72ac394217686dcdee85333c165596",
+        "cli_args": "0faa98e6d22329a89e96731ac4a537e3a2d8890afade9250c2c416814b436b7c",
+        "cmd_change": "11888d33e3a7a367afaacc366031a8b6259b0ad4ad64121ad9af4738009772b4"
+      },
+      "approved_delta_bases": {}
+    }
+  ],
+  "reopenings": []
+}

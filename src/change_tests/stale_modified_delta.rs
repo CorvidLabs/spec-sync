@@ -402,7 +402,16 @@ fn a_current_removed_delta_removes_its_block() {
     let root = temp.path();
     let record =
         approved_change_with_delta(root, "## REMOVED\n\n### REQUIREMENT REQ-auth-001\n");
-    materialize_change_deltas(root, &record.id).unwrap();
+    let digest = load_approvals(root, &record)
+        .unwrap()
+        .approvals
+        .iter()
+        .rev()
+        .find(|approval| approval.gate == "definition")
+        .unwrap()
+        .digest
+        .clone();
+    materialize_change_deltas_allowing_loss(root, &record.id, &digest).unwrap();
     assert!(!fs::read_to_string(requirements_path(root)).unwrap().contains("### REQ-auth-001"));
     materialize_change_deltas(root, &record.id).unwrap();
 }

@@ -671,6 +671,10 @@ pub enum ChangeAction {
         /// Push after committing; requires --commit
         #[arg(long)]
         push: bool,
+        /// Definition-approval digest that accepts dropping a SHALL sentence,
+        /// an acceptance-criterion bullet, or a whole requirement
+        #[arg(long)]
+        allow_loss: Option<String>,
     },
     /// Audit active change workspaces and living SDD policy/spec coherence
     Audit {
@@ -864,6 +868,7 @@ pub enum AgentsAction {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use clap::CommandFactory;
 
     // REQ-cli-args-025: the doctor grammar.
     #[test]
@@ -1215,6 +1220,36 @@ mod tests {
         ));
     }
 
+    /// REQ-cli-args-028: `change check` accepts `--allow-loss` and help names it.
+    #[test]
+    fn change_check_accepts_allow_loss() {
+        let allowing = Cli::try_parse_from([
+            "specsync",
+            "change",
+            "check",
+            "CHG-0001-passkeys",
+            "--allow-loss",
+            "abcdef123456",
+        ])
+        .unwrap();
+        assert!(matches!(
+            allowing.command,
+            Some(Command::Change {
+                action: ChangeAction::Check {
+                    allow_loss: Some(digest),
+                    ..
+                }
+            }) if digest == "abcdef123456"
+        ));
+        let mut command = Cli::command();
+        let help = command
+            .find_subcommand_mut("change")
+            .and_then(|change| change.find_subcommand_mut("check"))
+            .map(|check| check.render_help().to_string())
+            .unwrap_or_default();
+        assert!(help.contains("--allow-loss"), "{help}");
+    }
+
     #[test]
     fn change_check_review_and_finalize_are_plain_commands() {
         let check =
@@ -1222,7 +1257,12 @@ mod tests {
         assert!(matches!(
             check.command,
             Some(Command::Change {
-                action: ChangeAction::Check { id: Some(id), commit: false, push: false }
+                action: ChangeAction::Check {
+                    id: Some(id),
+                    commit: false,
+                    push: false,
+                    allow_loss: None,
+                }
             }) if id == "CHG-0001-passkeys"
         ));
 
@@ -1242,6 +1282,7 @@ mod tests {
                 action: ChangeAction::Check {
                     commit: true,
                     push: true,
+                    allow_loss: None,
                     ..
                 }
             })

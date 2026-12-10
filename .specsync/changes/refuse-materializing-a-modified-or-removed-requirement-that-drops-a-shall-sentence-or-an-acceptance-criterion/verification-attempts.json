@@ -20,6 +20,26 @@
         "REQ-cli-args-028",
         "REQ-cmd-change-047"
       ]
+    },
+    {
+      "timestamp": 1796872285,
+      "commit": "9fc9f8d9f1798c5649f6058f6b2e4b7427f04722",
+      "contract_digest": "9e90b2e1af2d8bbdd996aa8ea7f758190a663ce3ba1ca11556cc141ada8d1cd4",
+      "execution_digest": "3c07625896a1721f1db7d4b5feffe62876b6f608f09e9dd13907f68176c751ea",
+      "workspace_digest": "b30a846c15ede8b9707a6650be5f9d3927aa91b6e20d4ccf904f3bfb7d46b168",
+      "passed": true,
+      "commands": [
+        {
+          "command": "specsync check --spec change --spec cli_args --spec cmd_change",
+          "success": true,
+          "exit_code": 0
+        }
+      ],
+      "requirement_ids": [
+        "REQ-change-normative-loss-001",
+        "REQ-cli-args-028",
+        "REQ-cmd-change-046"
+      ]
     }
   ]
 }

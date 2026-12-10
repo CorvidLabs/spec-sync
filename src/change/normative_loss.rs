@@ -239,11 +239,12 @@ fn acceptance_bullet_displays(body: &str) -> Vec<String> {
         }
         if let Some(text) = bullet_text(trimmed) {
             bullets.push(text);
-        } else if !trimmed.is_empty() && line.starts_with(|c: char| c == ' ' || c == '\t') {
-            if let Some(last) = bullets.last_mut() {
-                last.push(' ');
-                last.push_str(trimmed);
-            }
+        } else if !trimmed.is_empty()
+            && line.starts_with([' ', '\t'])
+            && let Some(last) = bullets.last_mut()
+        {
+            last.push(' ');
+            last.push_str(trimmed);
         }
     }
     bullets

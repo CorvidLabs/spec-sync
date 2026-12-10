@@ -5,7 +5,7 @@ aliases: [refuse-normative-loss]
 objective: Refuse materializing a modified or removed requirement that drops a SHALL sentence or an acceptance-criterion bullet unless change check is given that definition approval's digest
 intent_scope: ""
 modules: [change]
-stage: build
+stage: test
 stage_status: active
 iteration: 1
 callers: []
@@ -65,4 +65,22 @@ Refuse materializing a modified or removed requirement that drops a SHALL senten
   - native_change: refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion
   - gate: native:approved
   - revision: 778a111a7caccd31e0f9fb52f61601828d84f006
+  - by: unknown agent (hc t1q3)
+- 2026-12-10T03:11:34Z · direct-native-write · build → build · refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion's lifecycle records changed outside Chough: state.json changed, approvals.json changed, verification.json added, verification-attempts.json added; state approved → verifying ^t-61c2ca
+  - native_change: refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion
+  - revision: b5e7ecafce4e2d375e33e827f4bf129b7f8c7890
+  - direct_write:
+    - change: refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion
+    - files:
+      - state.json: changed
+      - approvals.json: changed
+      - verification.json: added
+      - verification-attempts.json: added
+    - before_state: approved
+    - after_state: verifying
+  - by: unknown agent (hc t1q3)
+- 2026-12-10T03:11:34Z · advance · build → test · Unit tests 3364 passed, integration 829 passed, exit 0, at 28f4128a. change check --commit recorded verification. Ship stays with Leif. ^t-d01cb2
+  - native_change: refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion
+  - gate: native:verifying
+  - revision: b5e7ecafce4e2d375e33e827f4bf129b7f8c7890
   - by: unknown agent (hc t1q3)

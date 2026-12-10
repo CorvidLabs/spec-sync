@@ -2786,9 +2786,18 @@ fn consider_accepted_evidence_anchor(
     }
     if projection == accepted {
         let key = accepted_evidence_key(&state_bytes, &verification_bytes, &approval_bytes);
-        eligible
-            .entry(key)
-            .or_insert((anchor.to_string(), state_bytes, accepted));
+        if let Some(existing) = eligible.get_mut(&key) {
+            // Preserve squash-only authentication, but prefer the genuine scope
+            // ancestry when identical evidence also survives on a merged branch.
+            if let Some(base) = accepted.base_commit.as_deref().filter(|base| is_canonical_commit_id(base))
+                && ensure_git_ancestor(root, base, &existing.0, "accepted scope base").is_err()
+                && ensure_git_ancestor(root, base, anchor, "accepted scope base").is_ok()
+            {
+                *existing = (anchor.to_string(), state_bytes, accepted);
+            }
+        } else {
+            eligible.insert(key, (anchor.to_string(), state_bytes, accepted));
+        }
     }
 }
 
@@ -2859,6 +2868,7 @@ fn archive_introduction_index(root: &Path) -> Result<Arc<ArchiveIntroductionInde
     let max_count = format!("--max-count={}", MAX_TRUSTED_HISTORY_COMMITS + 1);
     let mut args = vec![
         "log".to_string(),
+        "--full-history".to_string(),
         "--format=%H".to_string(),
         "--diff-filter=A".to_string(),
         "--no-renames".to_string(),

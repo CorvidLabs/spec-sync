@@ -178,6 +178,58 @@ fn a_backtick_or_a_lowercase_letter_does_not_hide_a_dropped_shall_not() {
 }
 
 #[test]
+fn two_list_items_do_not_keep_one_shall_sentence() {
+    let requirements = "---\nspec: auth.spec.md\n---\n\n# Requirements\n\n### REQ-auth-001\n\nThe system SHALL log every actor.\n\nAcceptance Criteria\n- The actor is logged.\n";
+    let delta = "## MODIFIED\n\n### REQUIREMENT REQ-auth-001\n\n- The system\n- SHALL log every actor.\n\nAcceptance Criteria\n- The actor is logged.\n";
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    let record = approved_loss(root, requirements, delta);
+    let error = materialize_change_deltas(root, &record.id).unwrap_err();
+    assert!(error.contains("SHALL log every actor"), "{error}");
+}
+
+#[test]
+fn a_parenthesis_bullet_a_tab_bullet_and_a_closed_heading_are_kept() {
+    let cases = [
+        "1) The record is kept.",
+        "-\tThe record is kept.",
+    ];
+    for bullet in cases {
+        let requirements = format!("---\nspec: auth.spec.md\n---\n\n# Requirements\n\n### REQ-auth-001\n\nThe system SHALL keep the record.\n\nAcceptance Criteria\n{bullet}\n");
+        let delta = "## MODIFIED\n\n### REQUIREMENT REQ-auth-001\n\nThe system SHALL keep the record.\n\nAcceptance Criteria\n- The record stays.\n";
+        let temp = TempDir::new().unwrap();
+        let root = temp.path();
+        let record = approved_loss(root, &requirements, delta);
+        let error = materialize_change_deltas(root, &record.id).unwrap_err();
+        assert!(error.contains("The record is kept."), "{bullet}: {error}");
+    }
+    let requirements = "---\nspec: auth.spec.md\n---\n\n# Requirements\n\n### REQ-auth-001\n\nThe system SHALL keep the record.\n\n#### Acceptance Criteria ####\n- The record is kept.\n";
+    let delta = "## MODIFIED\n\n### REQUIREMENT REQ-auth-001\n\nThe system SHALL keep the record.\n\nAcceptance Criteria\n- The record stays.\n";
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    let record = approved_loss(root, requirements, delta);
+    let error = materialize_change_deltas(root, &record.id).unwrap_err();
+    assert!(error.contains("The record is kept."), "{error}");
+}
+
+#[test]
+fn a_closing_quote_ends_the_sentence_so_the_note_may_go() {
+    let requirements = "---\nspec: auth.spec.md\n---\n\n# Requirements\n\n### REQ-auth-001\n\n\u{201c}The system SHALL retain each audit record.\u{201d} A note follows.\n\nAcceptance Criteria\n- The record is retained.\n";
+    let kept = "## MODIFIED\n\n### REQUIREMENT REQ-auth-001\n\n\u{201c}The system SHALL retain each audit record.\u{201d}\n\nAcceptance Criteria\n- The record is retained.\n";
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    let record = approved_loss(root, requirements, kept);
+    materialize_change_deltas(root, &record.id).unwrap();
+
+    let dropped = "## MODIFIED\n\n### REQUIREMENT REQ-auth-001\n\nThe system SHALL keep a different promise. A note follows.\n\nAcceptance Criteria\n- The record is retained.\n";
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    let record = approved_loss(root, requirements, dropped);
+    let error = materialize_change_deltas(root, &record.id).unwrap_err();
+    assert!(error.contains("SHALL retain each audit record"), "{error}");
+}
+
+#[test]
 fn a_unicode_word_and_a_decimal_stay_inside_the_sentence() {
     let requirements = "---\nspec: auth.spec.md\n---\n\n# Requirements\n\n### REQ-auth-001\n\nThe system SHALL keep 2.0 sessions for 世界.\n\nAcceptance Criteria\n- 2.0 sessions remain.\n";
     let delta = "## MODIFIED\n\n### REQUIREMENT REQ-auth-001\n\nThe system SHALL keep 2.0 sessions.\n\nAcceptance Criteria\n- 2.0 sessions remain.\n";

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "workflow_version": 2,
+  "workflow_origin_version": 2,
+  "id": "close-the-five-open-loss-guard-review-notes",
+  "slug": "close-the-five-open-loss-guard-review-notes",
+  "title": "Close the five open loss-guard review notes",
+  "description": "Close the five open loss-guard review notes",
+  "kind": "bug_fix",
+  "state": "verifying",
+  "canonical_applied": true,
+  "base_commit": "bf97e121201b643013410f1bb1a42e5d8bc67b5c",
+  "created_at": 1796948846,
+  "updated_at": 1796948880,
+  "affected_specs": [
+    "change"
+  ],
+  "affected_paths": [
+    "src/change/normative_loss.rs",
+    "src/change_tests/normative_loss.rs",
+    "specs/change/requirements.md"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "Splitting one SHALL sentence across two list items is refused. A dropped 1) bullet, a dropped tab bullet, and a dropped bullet under a heading with closing hashes are refused. A quoted SHALL sentence may drop the note that follows it."
+  ],
+  "selected_artifacts": [
+    "context",
+    "testing",
+    "tasks",
+    "requirements",
+    "docs"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "none",
+    "public_contract": "yes"
+  }
+}

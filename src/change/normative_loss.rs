@@ -131,7 +131,7 @@ fn lost_normative_items(item: &DeltaItem, body: &str) -> Vec<String> {
 /// A canonical sentence must survive inside one of these units. Words gathered from two
 /// sentences do not keep it.
 fn written_units(content: &str) -> Vec<String> {
-    let normalized = normalize_wording(content);
+    let normalized = normalize_wording(&break_before_list_items(content));
     let mut units = sentence_pieces(&normalized);
     units.extend(acceptance_bullet_displays(content));
     units
@@ -158,9 +158,27 @@ fn push_piece(pieces: &mut Vec<String>, sentence: &str) {
 }
 
 fn normative_displays(body: &str) -> Vec<String> {
-    let mut displays = shall_sentence_displays(&normalize_wording(body));
+    let mut displays = shall_sentence_displays(&normalize_wording(&break_before_list_items(body)));
     displays.extend(acceptance_bullet_displays(body));
     displays
+}
+
+/// A new list item ends the sentence before it.
+///
+/// Collapsing newlines would otherwise join `- The system` and `- SHALL log every actor.`
+/// into one sentence, and that sentence would hide a dropped SHALL.
+fn break_before_list_items(text: &str) -> String {
+    let folded = text.replace("\r\n", "\n");
+    let mut out = String::with_capacity(folded.len());
+    for (index, line) in folded.split_inclusive('\n').enumerate() {
+        let body = line.trim_end_matches(['\n', '\r']);
+        if index > 0 && bullet_text(body.trim()).is_some() {
+            out.push('.');
+            out.push('\n');
+        }
+        out.push_str(line);
+    }
+    out
 }
 
 fn shall_sentence_displays(normalized: &str) -> Vec<String> {
@@ -181,11 +199,17 @@ fn is_sentence_boundary(text: &str, index: usize, character: char) -> bool {
         return false;
     }
     let after = index + character.len_utf8();
-    let rest = &text[after..];
-    // `2.0` has no space, so it stays one sentence. Whitespace after the mark
-    // ends the sentence, including when the next sentence starts with a
-    // backtick or a lowercase letter.
+    // `2.0` has no space, so it stays one sentence. A closing quote may sit
+    // between the mark and the space, as in `record.” A note`.
+    let rest = text[after..].trim_start_matches(is_closing_quote);
     rest.is_empty() || rest.starts_with(char::is_whitespace)
+}
+
+fn is_closing_quote(character: char) -> bool {
+    matches!(
+        character,
+        '"' | '\'' | '`' | '\u{2019}' | '\u{201D}' | '\u{00BB}'
+    )
 }
 
 fn push_shall_sentence(displays: &mut Vec<String>, sentence: &str) {
@@ -231,8 +255,11 @@ fn acceptance_bullet_displays(body: &str) -> Vec<String> {
 }
 
 fn is_acceptance_heading(trimmed: &str) -> bool {
-    let text = trimmed.trim_start_matches('#').trim().trim_matches('*').trim();
-    let text = text.strip_suffix(':').unwrap_or(text).trim_matches('*').trim();
+    let text = trimmed.trim_start_matches('#').trim();
+    let text = text.trim_end_matches('#').trim();
+    let text = text.trim_matches('*').trim();
+    let text = text.strip_suffix(':').unwrap_or(text).trim();
+    let text = text.trim_matches('*').trim();
     text.eq_ignore_ascii_case("acceptance criteria")
 }
 
@@ -242,10 +269,7 @@ fn is_atx_heading(trimmed: &str) -> bool {
 }
 
 fn bullet_text(trimmed: &str) -> Option<String> {
-    let rest = ["- ", "* ", "+ "]
-        .iter()
-        .find_map(|marker| trimmed.strip_prefix(marker))
-        .or_else(|| numbered_bullet_rest(trimmed));
+    let rest = unordered_bullet_rest(trimmed).or_else(|| numbered_bullet_rest(trimmed));
     let rest = rest?.trim();
     if rest.is_empty() {
         None
@@ -254,12 +278,30 @@ fn bullet_text(trimmed: &str) -> Option<String> {
     }
 }
 
+fn unordered_bullet_rest(trimmed: &str) -> Option<&str> {
+    let rest = trimmed
+        .strip_prefix('-')
+        .or_else(|| trimmed.strip_prefix('*'))
+        .or_else(|| trimmed.strip_prefix('+'))?;
+    if rest.starts_with([' ', '\t']) {
+        Some(rest)
+    } else {
+        None
+    }
+}
+
 fn numbered_bullet_rest(trimmed: &str) -> Option<&str> {
     let digits = trimmed.bytes().take_while(u8::is_ascii_digit).count();
     if digits == 0 {
         return None;
     }
-    trimmed[digits..].strip_prefix(". ")
+    let rest = &trimmed[digits..];
+    let rest = rest.strip_prefix('.').or_else(|| rest.strip_prefix(')'))?;
+    if rest.starts_with([' ', '\t']) {
+        Some(rest)
+    } else {
+        None
+    }
 }
 
 /// CRLF becomes LF, and runs of spaces, tabs and newlines become one space.

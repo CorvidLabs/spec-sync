@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "workflow_version": 2,
+  "workflow_version": 3,
   "workflow_origin_version": 2,
   "id": "close-the-five-open-loss-guard-review-notes",
   "slug": "close-the-five-open-loss-guard-review-notes",
   "title": "Close the five open loss-guard review notes",
   "description": "Close the five open loss-guard review notes",
   "kind": "bug_fix",
-  "state": "verifying",
+  "state": "archived",
   "canonical_applied": true,
   "base_commit": "bf97e121201b643013410f1bb1a42e5d8bc67b5c",
   "created_at": 1796948846,
-  "updated_at": 1796948888,
+  "updated_at": 1796948928,
   "affected_specs": [
     "change"
   ],

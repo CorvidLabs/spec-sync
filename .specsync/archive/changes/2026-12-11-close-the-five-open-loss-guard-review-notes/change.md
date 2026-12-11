@@ -1,6 +1,6 @@
 ---
 id: close-the-five-open-loss-guard-review-notes
-state: verifying
+state: archived
 type: bug_fix
 base_commit: bf97e121201b643013410f1bb1a42e5d8bc67b5c
 ---

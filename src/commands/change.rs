@@ -625,23 +625,40 @@ pub fn cmd_change(root: &Path, action: ChangeAction, format: OutputFormat, stric
             Ok(())
         })
         },
-        ChangeAction::Check { id, commit, push } if commit || push => {
+        ChangeAction::Check {
+            id,
+            commit,
+            push,
+            allow_loss,
+        } if commit || push => {
             if push && !commit {
                 Err("--push requires --commit".to_string())
             } else {
-                run_checked_commit(root, id.as_deref(), strict, push, format)
+                run_checked_commit(root, id.as_deref(), strict, push, allow_loss, format)
             }
         }
-        ChangeAction::Check { id, .. } => {
+        ChangeAction::Check { id, allow_loss, .. } => {
             // Scoped verification only — project integrity is `change audit`.
             let display_id = id.clone().unwrap_or_else(|| "open change".into());
             if !matches!(format, OutputFormat::Json) {
                 println!("Checking {display_id}…");
             }
-            let verification = if strict {
-                change::check_change_with_strict(root, id.as_deref(), true)
+            let verification = if allow_loss.is_none() {
+                if strict {
+                    change::check_change_with_strict(root, id.as_deref(), true)
+                } else {
+                    change::check_change(root, id.as_deref())
+                }
             } else {
-                change::check_change(root, id.as_deref())
+                change::check_change_as(
+                    root,
+                    id.as_deref(),
+                    change::CheckInvocation {
+                        strict,
+                        allow_loss,
+                        ..change::CheckInvocation::default()
+                    },
+                )
             };
             if !matches!(format, OutputFormat::Json) {
                 print_configured_commands_not_run(root)?;
@@ -5368,7 +5385,7 @@ if the floor call is removed from this function"
         fs::write(root.join("README.md"), "# fixture\n\nthe delivery\n").unwrap();
         write_strays(root);
 
-        run_checked_commit(root, Some(&id), false, false, OutputFormat::Json)
+        run_checked_commit(root, Some(&id), false, false, None, OutputFormat::Json)
             .expect("check --commit");
 
         assert_strays_left_alone(root, &root.join(".git"));
@@ -5445,7 +5462,7 @@ if the floor call is removed from this function"
         // Present from before verification, as in the reports: a stray written after review
         // would stale the review and block ship for an unrelated reason.
         write_strays(root);
-        run_checked_commit(root, Some(&id), false, false, OutputFormat::Json)
+        run_checked_commit(root, Some(&id), false, false, None, OutputFormat::Json)
             .expect("check --commit");
         change::record_scoped_review_with_verdict(
             root,
@@ -5506,7 +5523,7 @@ if the floor call is removed from this function"
         let root = temp.path();
         git_project_fixture(root);
         let id = approved_change_fixture(root);
-        run_checked_commit(root, Some(&id), false, false, OutputFormat::Json)
+        run_checked_commit(root, Some(&id), false, false, None, OutputFormat::Json)
             .expect("check --commit");
         change::record_scoped_review_with_verdict(
             root,
@@ -5552,7 +5569,7 @@ if the floor call is removed from this function"
         let root = temp.path();
         git_project_fixture(root);
         let id = approved_change_fixture(root);
-        run_checked_commit(root, Some(&id), false, false, OutputFormat::Json)
+        run_checked_commit(root, Some(&id), false, false, None, OutputFormat::Json)
             .expect("check --commit");
         change::record_scoped_review_with_verdict(
             root,
@@ -7365,6 +7382,7 @@ fn run_checked_commit(
     id: Option<&str>,
     strict: bool,
     push: bool,
+    allow_loss: Option<String>,
     format: OutputFormat,
 ) -> Result<(), String> {
     let quiet = matches!(format, OutputFormat::Json);
@@ -7379,10 +7397,11 @@ fn run_checked_commit(
         strict,
         commit: true,
         push,
+        allow_loss,
     };
     let verify = |label: &str| -> Result<Option<String>, String> {
         say(label);
-        let record = change::check_change_as(root, id, invocation)?;
+        let record = change::check_change_as(root, id, invocation.clone())?;
         Ok(record.map(|record| record.commit.unwrap_or_default()))
     };
 

@@ -1,0 +1,52 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "grok",
+      "timestamp": 1796923821,
+      "digest": "374ab78a3aa92141f66575df8af8e830908b8a3265b8314b6a388bdce9e90f39",
+      "note": "Approved under Leif's continue (Cursor chat, 2026-12-10): a period ends a sentence when whitespace follows it, so a backtick or a lowercase word cannot hide a dropped SHALL NOT. Recorded by grok.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "end-a-sentence-at-whitespace-after-a-period",
+        "title": "End a sentence at whitespace after a period",
+        "description": "End a sentence at whitespace after a period",
+        "kind": "bug_fix",
+        "affected_specs": [
+          "change"
+        ],
+        "affected_paths": [
+          "specs/change/requirements.md",
+          "src/change/normative_loss.rs",
+          "src/change_tests/normative_loss.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "A dropped SHALL NOT is refused when the next sentence starts with a backtick or a lowercase letter. A decimal such as 2.0 still stays inside one sentence."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "yes"
+        }
+      },
+      "approved_delta_digests": {
+        "change": "4f6706ca46a7f97b11c86203c24352cc4ee76e8f4b401696d5080da118519895"
+      },
+      "approved_delta_bases": {
+        "change: REQUIREMENT REQ-change-normative-loss-001": "3f4b7336cca6b54092d7acdd8235f4d0ad0f416580e20fd515fd0d414f96ecc8"
+      }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1796923875,
+      "digest": "249b8281d3fa941dea58c5afe8d48636e2c00afa524968a45748b71c5e18f651",
+      "note": "Same-PR finalization closing digest"
+    }
+  ],
+  "reopenings": []
+}

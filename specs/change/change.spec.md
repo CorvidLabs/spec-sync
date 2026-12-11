@@ -6,6 +6,7 @@ files:
   - src/change.rs
   - src/change/approval_checks.rs
   - src/change/collect_requirement_ids.rs
+  - src/change/normative_loss.rs
   - src/change/consider_accepted_evidence_anchor.rs
   - src/change/retirement.rs
   - src/change/doctor.rs
@@ -60,6 +61,7 @@ files:
   - src/change_tests/journal_replay_targets.rs
   - src/change_tests/hardening_641.rs
   - src/change_tests/vanished_requirements.rs
+  - src/change_tests/normative_loss.rs
   - src/change_tests/upstream_archive.rs
   - src/change_tests/verification_ignored_paths.rs
   - src/lifecycle-validation-limits.json

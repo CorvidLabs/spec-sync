@@ -388,7 +388,8 @@ fn an_unbound_removal_is_refused_and_its_printed_way_out_ends_in_a_passing_check
     ));
     project.git(&["push", "-q", "origin", "main"]);
     project.git(&["checkout", "-q", "-b", "change"]);
-    project.run(&["change", "check", &id, "--commit"]);
+    let short = definition_digest_prefix(&project, &id);
+    project.run(&["change", "check", &id, "--commit", "--allow-loss", &short]);
     assert!(
         !project
             .read("specs/auth/requirements.md")
@@ -993,10 +994,27 @@ fn a_scope_directory_below_an_unreadable_directory_is_named_instead_of_a_loss() 
 const REQUIREMENTS_FILE: &str = "specs/auth/requirements.md";
 const REMOVE_SIGN_OUT: &str = "## REMOVED\n\n### REQUIREMENT REQ-auth-002\n";
 
+fn definition_digest_prefix(project: &Project, id: &str) -> String {
+    let approvals: Value =
+        serde_json::from_str(&project.read(&format!(".specsync/changes/{id}/approvals.json")))
+            .unwrap();
+    let digest = approvals["approvals"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .rev()
+        .find(|approval| approval["gate"] == "definition")
+        .unwrap()["digest"]
+        .as_str()
+        .unwrap();
+    digest[..12].to_string()
+}
+
 fn ship_requirement_fixture(project: &Project, delta: &str) -> String {
     project.git(&["checkout", "-q", "-b", "change"]);
     let id = project.approved_change(delta);
-    project.run(&["change", "check", &id, "--commit"]);
+    let short = definition_digest_prefix(project, &id);
+    project.run(&["change", "check", &id, "--commit", "--allow-loss", &short]);
     project.run(&[
         "change",
         "review",

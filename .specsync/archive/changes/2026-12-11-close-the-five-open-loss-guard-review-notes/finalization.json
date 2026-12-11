@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "close-the-five-open-loss-guard-review-notes",
+  "implementation_commit": "4324d272fde835b8b3efbee577be7fd5e4bd3568",
+  "implementation_tree": "5065a7311126a9e421b1da61882f796bcb7dae5d",
+  "contract_digest": "b59766dc82cc704701a7a6d1e20c57dbbfd6098f4b07300dd21dd87e03164cad",
+  "workspace_digest": "b003bc6e78e6dd596894f63b20e9a6f464486b78486d7b47f19676714446df45",
+  "closing_digest": "d5d0a850ed6b708153993f4392114a5be4ea603cb11be70b3d61445c5eeacff4",
+  "review_digest": "9c9fefbedfc5cd7ce56a25c5197a15f18eb46033cde3553dbf17c5c30bb0f2e9",
+  "finalization_digest": "ce4948bb28a28c7382972e40a4487dfd56a7787ac26b823961e9f233927f67b5",
+  "timestamp": 1796948923
+}

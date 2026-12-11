@@ -1,0 +1,52 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "grok",
+      "timestamp": 1796920776,
+      "digest": "94d43e4a14566ec88022d9f15fd83d2e476bb62369c59349f95179ef77b54826",
+      "note": "Approved under Leif's continue (Cursor chat, 2026-12-10): a period ends a sentence when the next letter is uppercase, so to it. cannot hide a dropped SHALL NOT. Recorded by grok.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "end-a-sentence-when-the-next-letter-is-uppercase",
+        "title": "End a sentence when the next letter is uppercase",
+        "description": "End a sentence when the next letter is uppercase",
+        "kind": "bug_fix",
+        "affected_specs": [
+          "change"
+        ],
+        "affected_paths": [
+          "specs/change/requirements.md",
+          "src/change/normative_loss.rs",
+          "src/change_tests/normative_loss.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "Changing The tool SHALL NOT write the file. into The tool SHALL write to it. Dry-run SHALL NOT write the file. is refused. A decimal such as 2.0 still stays inside one sentence."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "yes"
+        }
+      },
+      "approved_delta_digests": {
+        "change": "7d1eec5f47a1d0817558877a93ed76f0eabb41e0dbc77a90b7d5afddeb269441"
+      },
+      "approved_delta_bases": {
+        "change: REQUIREMENT REQ-change-normative-loss-001": "cdc8874f36f85d62fd917f1e03439296adfa32f3cfa7a829f85c403b97efa612"
+      }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1796920841,
+      "digest": "3158744a9d70bf16bedba193e879700947cca461fb706b9e549b9450d15b5094",
+      "note": "Same-PR finalization closing digest"
+    }
+  ],
+  "reopenings": []
+}

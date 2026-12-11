@@ -2794,6 +2794,7 @@ fn accept_change_with_gate(
     // And for the same reason a body approved over canonical text that has since moved is
     // refused here, before `prepare_pending_delta_application` could write it over (#843).
     ensure_approved_delta_bases_current(root, &record)?;
+    ensure_normative_text_kept(root, &record, None)?;
     let records = list_changes_checked(root)?;
     // Same as verification: acceptance reports only failures, and the project
     // surfaces report every suppression this gate applied.
@@ -6015,6 +6016,14 @@ fn check_project_with_command_output(
             {
                 // The refusal `change check` gives for a body approved over canonical text
                 // that has since moved (#843), asked only once the body itself is intact.
+                report.errors.push(format!("{}: {error}", record.id));
+            } else if approval.is_ok()
+                && delta_files.is_ok()
+                && let Err(error) = ensure_normative_text_kept(root, record, None)
+            {
+                // The refusal `change check` gives when the approved body would drop a SHALL
+                // sentence or an acceptance-criterion bullet (REQ-change-normative-loss-001).
+                // Asked only after the base guard, so a moved block keeps that refusal.
                 report.errors.push(format!("{}: {error}", record.id));
             }
             // The refusal `change check` gives a branch that lost a canonical requirement

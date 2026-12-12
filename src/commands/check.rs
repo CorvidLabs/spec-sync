@@ -269,15 +269,16 @@ fn record_validation_snapshots(
     // parallel and merge back in order: `collect` preserves the outcome order, and the cache is
     // a BTreeMap, so the merged state does not depend on when any one spec finished.
     //
-    // A dedicated capped pool, like validation: full-width parallel confined reads measured
-    // ~2.2s of kernel time in a ~130ms wall window on a host whose security/event layers
-    // serialise file operations — the wider the pool, the more of that wait each thread
-    // carries. Four threads kept the phase's wall time and gave the kernel back seconds.
+    // A dedicated capped pool, like validation: on this shared host wider pools lose — the
+    // co-located work and the host's serialised file-op path mean extra threads mostly add
+    // kernel wait and context switches. A paired same-window sweep measured monotone worse
+    // from four up (T2 297 / T3 315 / T4 328 / T6 417 / T8 484 ms medians) and T2 beat T4 in
+    // 21/21 interleaved pairs.
     use rayon::prelude::*;
     let record_threads = std::thread::available_parallelism()
         .map(|n| n.get())
         .unwrap_or(1)
-        .clamp(1, 4);
+        .clamp(1, 2);
     let collect = || -> Vec<(
         String,
         Option<hash_cache::CachedValidationSnapshot>,

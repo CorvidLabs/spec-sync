@@ -4,11 +4,13 @@ use regex::Regex;
 use serde::Deserialize;
 use serde::de::{IgnoredAny, MapAccess, SeqAccess, Visitor};
 use std::borrow::Cow;
+use std::collections::HashMap;
 use std::collections::HashSet;
 use std::fmt;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock, Mutex, OnceLock};
 
 /// Parsed spec file: frontmatter + markdown body.
+#[derive(Clone)]
 pub struct ParsedSpec {
     pub frontmatter: Frontmatter,
     pub body: String,
@@ -351,6 +353,33 @@ fn checked_issue_reference_error(error: serde_saphyr::Error) -> String {
 /// the body — feeding prose to the YAML line parser and returning a body cut at
 /// that rule (#716).
 pub fn parse_frontmatter(content: &str) -> Option<ParsedSpec> {
+    // A content-keyed memo: parsing is a pure function of the document, and one run parses the
+    // same specs several times (validation, coverage's specced-file collection, ownership
+    // pre-passes). The map is bounded — past the cap it starts over — so long-lived processes
+    // cannot grow it without limit. Malformed results (no frontmatter) are memoised too.
+    const PARSE_MEMO_MAX: usize = 512;
+    static PARSE_MEMO: OnceLock<Mutex<HashMap<String, Option<Arc<ParsedSpec>>>>> =
+        OnceLock::new();
+    let memo = PARSE_MEMO.get_or_init(Default::default);
+    {
+        let guard = memo.lock().unwrap_or_else(|p| p.into_inner());
+        if let Some(entry) = guard.get(content) {
+            let parsed = entry.as_ref()?.as_ref().clone();
+            return Some(parsed);
+        }
+    }
+    let parsed = parse_frontmatter_uncached(content);
+    {
+        let mut guard = memo.lock().unwrap_or_else(|p| p.into_inner());
+        if guard.len() >= PARSE_MEMO_MAX {
+            guard.clear();
+        }
+        guard.insert(content.to_string(), parsed.clone().map(Arc::new));
+    }
+    parsed
+}
+
+fn parse_frontmatter_uncached(content: &str) -> Option<ParsedSpec> {
     // A leading UTF-8 BOM (U+FEFF) is a non-semantic encoding marker that some
     // editors prepend; left in place it sits before the opening `---`, so the
     // `^---` anchor fails and a perfectly valid spec is reported as having

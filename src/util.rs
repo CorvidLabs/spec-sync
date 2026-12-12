@@ -552,6 +552,7 @@ fn read_memo() -> &'static Mutex<HashMap<(PathBuf, PathBuf), Arc<Vec<u8>>>> {
 /// span so consecutive runs in one process (tests) never share content.
 pub fn begin_consistent_reads() {
     read_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
+    file_hash_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
     READ_MEMO_ENABLED.store(true, Ordering::SeqCst);
 }
 
@@ -559,6 +560,43 @@ pub fn begin_consistent_reads() {
 pub fn end_consistent_reads() {
     READ_MEMO_ENABLED.store(false, Ordering::SeqCst);
     read_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
+    file_hash_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
+}
+
+/// Whether a consistent-reads span is active.
+pub fn consistent_reads_active() -> bool {
+    READ_MEMO_ENABLED.load(Ordering::Relaxed)
+}
+
+static FILE_HASH_MEMO: OnceLock<Mutex<HashMap<PathBuf, Option<String>>>> = OnceLock::new();
+
+fn file_hash_memo() -> &'static Mutex<HashMap<PathBuf, Option<String>>> {
+    FILE_HASH_MEMO.get_or_init(Default::default)
+}
+
+/// [`HashCache::hash_file`] behind the consistent-reads span: within one span the memoised
+/// content of a path cannot change, so its digest cannot change, and a per-path memo removes
+/// the repeated SHA-256 passes (the record digests hash every shared input once per spec).
+/// Outside a span this is a plain call. Cleared with the span; the stale direction is always
+/// safe here — a wrong-or-missing memo entry only ever costs a re-hash or a re-validation.
+pub fn memoized_file_hash(key: PathBuf, compute: impl FnOnce() -> Option<String>) -> Option<String> {
+    if !READ_MEMO_ENABLED.load(Ordering::Relaxed) {
+        return compute();
+    }
+    if let Some(hit) = file_hash_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .get(&key)
+        .cloned()
+    {
+        return hit;
+    }
+    let computed = compute();
+    file_hash_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .insert(key, computed.clone());
+    Some(computed?)
 }
 
 /// The bound for policy, config and state files and for change records (REQ-util-003).

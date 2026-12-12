@@ -196,9 +196,12 @@ impl HashCache {
     /// regular file, or larger than 8 MiB (REQ-hash-cache-008). The cache treats that as
     /// changed, which only ever causes more validation.
     pub fn hash_file(root: &Path, path: &Path) -> Option<String> {
-        let content =
-            crate::util::read_project_bytes(root, path, crate::util::MAX_SOURCE_FILE_BYTES).ok()?;
-        Some(format!("{:x}", Sha256::digest(&content)))
+        crate::util::memoized_file_hash(path.to_path_buf(), || {
+            let content =
+                crate::util::read_project_bytes(root, path, crate::util::MAX_SOURCE_FILE_BYTES)
+                    .ok()?;
+            Some(format!("{:x}", Sha256::digest(&content)))
+        })
     }
 
     /// Check whether a file has changed since the last cached hash.

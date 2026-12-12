@@ -243,6 +243,14 @@ impl HashCache {
     /// path ever being looked at (REQ-hash-cache-010).
     pub fn prune(&mut self, root: &Path) {
         let present = |rel_path: &str| {
+            // A file this run's input digests observed already carries its presence through
+            // the project rule (`recent`: None is missing-or-unreadable), so the filesystem
+            // is only asked about entries this run never touched. Same freshness class as
+            // the reused digests: a file removed moments ago stays one entry longer, and a
+            // stale entry only ever causes one more validation later.
+            if let Some(observed) = self.recent.get(rel_path) {
+                return observed.is_some();
+            }
             crate::util::confine_path_to_root(root, rel_path)
                 .is_some_and(|path| crate::util::is_project_file(root, &path))
         };

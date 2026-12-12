@@ -37,16 +37,26 @@ static ANY_H2_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^## (.+?)\
 /// Section names repeat across every spec, so the per-call compile this replaces ran hundreds
 /// of times per check for patterns that are always the same.
 fn section_heading_re(section: &str) -> std::sync::Arc<Regex> {
+    // Readers dominate (every section check of every spec), and a parallel check
+    // validates many specs at once: an exclusive lock here became a convoy, so
+    // lookups take a shared read and only a miss takes the write.
     static CACHE: LazyLock<
-        std::sync::Mutex<std::collections::HashMap<String, std::sync::Arc<Regex>>>,
-    > = LazyLock::new(|| std::sync::Mutex::new(std::collections::HashMap::new()));
-    let escaped = regex::escape(section);
+        std::sync::RwLock<std::collections::HashMap<String, std::sync::Arc<Regex>>>,
+    > = LazyLock::new(|| std::sync::RwLock::new(std::collections::HashMap::new()));
+    if let Some(re) = CACHE
+        .read()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .get(section)
+    {
+        return std::sync::Arc::clone(re);
+    }
     let mut cache = CACHE
-        .lock()
+        .write()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
     if let Some(re) = cache.get(section) {
         return std::sync::Arc::clone(re);
     }
+    let escaped = regex::escape(section);
     let re = std::sync::Arc::new(Regex::new(&format!(r"(?m)^## {escaped}\s*$")).unwrap());
     cache.insert(section.to_string(), std::sync::Arc::clone(&re));
     re

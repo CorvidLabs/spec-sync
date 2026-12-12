@@ -101,13 +101,25 @@ struct Confinement {
 }
 
 /// The confinement of `canonical_root`, worked out once per root for the whole run.
+///
+/// The first root resolved takes a lock-free slot; a process that drives more roots
+/// (the test suite, many temporary projects in one process) falls back to the shared
+/// map for the rest. The fast slot exists because a parallel check validates every
+/// spec through this lookup: a mutex here turned into a convoy that cost more than
+/// the serial loop it replaced.
 fn confinement(canonical_root: &Path) -> Arc<Confinement> {
-    static KNOWN: OnceLock<Mutex<HashMap<PathBuf, Arc<Confinement>>>> = OnceLock::new();
-    let known = KNOWN.get_or_init(Default::default);
-    if let Some(found) = known
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-        .get(canonical_root)
+    static FAST: OnceLock<(PathBuf, Arc<Confinement>)> = OnceLock::new();
+    static OVERFLOW: OnceLock<Mutex<HashMap<PathBuf, Arc<Confinement>>>> = OnceLock::new();
+    if let Some((root, found)) = FAST.get()
+        && root == canonical_root
+    {
+        return Arc::clone(found);
+    }
+    if let Some(overflow) = OVERFLOW.get()
+        && let Some(found) = overflow
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .get(canonical_root)
     {
         return Arc::clone(found);
     }
@@ -119,7 +131,14 @@ fn confinement(canonical_root: &Path) -> Arc<Confinement> {
             work_tree: None,
         }),
     );
-    known
+    if FAST
+        .set((canonical_root.to_path_buf(), Arc::clone(&computed)))
+        .is_ok()
+    {
+        return computed;
+    }
+    OVERFLOW
+        .get_or_init(Default::default)
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner())
         .insert(canonical_root.to_path_buf(), Arc::clone(&computed));
@@ -386,19 +405,30 @@ fn inspect_project_path(path: &ProjectPath) -> io::Result<ProjectTarget> {
 
 /// `canonical_root`, resolved once per root path per process. The confinement cache already
 /// assumes the root holds still for the whole run, so resolving it once is the same assumption;
-/// it saves a `realpath` on every confined read that follows.
+/// it saves a `realpath` on every confined read that follows. The first root takes a lock-free
+/// slot; further roots (test processes) use the shared map — see `confinement`.
 fn cached_canonical_root(root: &Path) -> io::Result<PathBuf> {
-    static CANONICAL_ROOTS: OnceLock<Mutex<HashMap<PathBuf, PathBuf>>> = OnceLock::new();
-    let cache = CANONICAL_ROOTS.get_or_init(Default::default);
-    if let Some(found) = cache
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-        .get(root)
+    static FAST: OnceLock<(PathBuf, PathBuf)> = OnceLock::new();
+    static OVERFLOW: OnceLock<Mutex<HashMap<PathBuf, PathBuf>>> = OnceLock::new();
+    if let Some((cached, canonical)) = FAST.get()
+        && cached == root
+    {
+        return Ok(canonical.clone());
+    }
+    if let Some(overflow) = OVERFLOW.get()
+        && let Some(found) = overflow
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .get(root)
     {
         return Ok(found.clone());
     }
     let canonical = root.canonicalize()?;
-    cache
+    if FAST.set((root.to_path_buf(), canonical.clone())).is_ok() {
+        return Ok(canonical);
+    }
+    OVERFLOW
+        .get_or_init(Default::default)
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner())
         .insert(root.to_path_buf(), canonical.clone());
@@ -409,18 +439,30 @@ fn cached_canonical_root(root: &Path) -> io::Result<PathBuf> {
 /// A cap-std handle is the enforcement: operations through it cannot be led outside `top`, so
 /// sharing one handle changes nothing about what a read may reach, only how often the directory
 /// is reopened. The confinement cache makes the same once-per-run assumption about `top`.
+/// The first directory takes a lock-free slot; further ones use the shared map — see
+/// `confinement`. A lost initializer race simply closes the loser's handle.
 fn cached_ambient_dir(top: &Path) -> io::Result<Arc<Dir>> {
-    static DIRS: OnceLock<Mutex<HashMap<PathBuf, Arc<Dir>>>> = OnceLock::new();
-    let cache = DIRS.get_or_init(Default::default);
-    if let Some(found) = cache
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-        .get(top)
+    static FAST: OnceLock<(PathBuf, Arc<Dir>)> = OnceLock::new();
+    static OVERFLOW: OnceLock<Mutex<HashMap<PathBuf, Arc<Dir>>>> = OnceLock::new();
+    if let Some((cached, dir)) = FAST.get()
+        && cached == top
+    {
+        return Ok(Arc::clone(dir));
+    }
+    if let Some(overflow) = OVERFLOW.get()
+        && let Some(found) = overflow
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .get(top)
     {
         return Ok(Arc::clone(found));
     }
     let dir = Arc::new(Dir::open_ambient_dir(top, ambient_authority())?);
-    cache
+    if FAST.set((top.to_path_buf(), Arc::clone(&dir))).is_ok() {
+        return Ok(dir);
+    }
+    OVERFLOW
+        .get_or_init(Default::default)
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner())
         .insert(top.to_path_buf(), Arc::clone(&dir));

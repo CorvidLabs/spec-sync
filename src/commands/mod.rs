@@ -29,6 +29,7 @@ pub mod view;
 pub mod wizard;
 
 use colored::Colorize;
+use rayon::prelude::*;
 use std::collections::{HashMap, HashSet};
 use std::ops::Deref;
 use std::path::{Path, PathBuf};
@@ -696,97 +697,136 @@ pub(super) fn run_validation_with_suppressions(
         spec_files_by_path.insert(spec_file.clone(), existing_files);
     }
 
-    for spec_file in spec_files {
-        let mut result = validate_spec(
-            spec_file,
-            root,
-            &schema_input.table_names,
-            &schema_input.tables,
-            config,
-        );
-        let owner = spec_file
-            .strip_prefix(root)
-            .unwrap_or(spec_file)
-            .to_string_lossy()
-            .replace('\\', "/");
-        for file in spec_files_by_path.get(spec_file).into_iter().flatten() {
-            if let Some(owners) = file_owners.get(file).filter(|owners| owners.len() > 1) {
-                let others = owners
-                    .iter()
-                    .filter(|candidate| *candidate != &owner)
-                    .cloned()
-                    .collect::<Vec<_>>()
-                    .join(", ");
-                result.errors.push(format!(
-                    "Source file has duplicate spec ownership: {file} (also mapped by {others})"
-                ));
+    // Validate every spec in parallel: each validation reads the project
+    // without mutating it, and the per-spec results are folded back in spec
+    // order below, so printed output and aggregation stay byte-identical to
+    // the sequential loop.
+    //
+    // A dedicated small pool, not the global one: validation items carry real
+    // CPU work (regex export extraction), and a full-width pool of those on a
+    // shared machine thrashes — measured 5x slower at default width, best at
+    // two-to-four threads. The I/O-bound snapshot recording keeps the global
+    // pool, where full width measured fast.
+    let validation_threads = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .clamp(1, 4);
+    let collect_validated = || {
+        spec_files
+            .par_iter()
+            .map(|spec_file| {
+            let mut result = validate_spec(
+                spec_file,
+                root,
+                &schema_input.table_names,
+                &schema_input.tables,
+                config,
+            );
+            let owner = spec_file
+                .strip_prefix(root)
+                .unwrap_or(spec_file)
+                .to_string_lossy()
+                .replace('\\', "/");
+            for file in spec_files_by_path.get(spec_file).into_iter().flatten() {
+                if let Some(owners) = file_owners.get(file).filter(|owners| owners.len() > 1) {
+                    let others = owners
+                        .iter()
+                        .filter(|candidate| *candidate != &owner)
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    result.errors.push(format!(
+                        "Source file has duplicate spec ownership: {file} (also mapped by {others})"
+                    ));
+                }
             }
-        }
+            let is_draft = result.status == Some(SpecStatus::Draft);
+            if is_draft {
+                // `status: draft` means two very different things, and only one of
+                // them is a problem.
+                //
+                // A draft whose files do not exist yet is spec-first authoring —
+                // the spec is deliberately written before the code, nothing could
+                // have been validated, and it rightly passes `--strict` (see
+                // `draft_planned_mapping_passes_strict_and_is_absent_from_coverage`).
+                //
+                // A draft whose files *are* present skipped section and export
+                // validation over real source that could have been checked. Every
+                // machine-readable channel — exit code, the `N passed` count,
+                // coverage percent, `"passed": true` in JSON — then reports success
+                // for a spec never compared to its source; a Public API documenting
+                // a function that exists nowhere still passed green. Since
+                // `generate` writes new specs as draft, that is also the day-one
+                // state of an adopting project.
+                //
+                // Warn only where all three hold — the source is present, and the
+                // spec documents a contract over it. An empty Public API is an
+                // honest stub that claims nothing and is left alone; only a draft
+                // asserting a checkable contract and skipping the check is called
+                // out. Bare `check` stays exit 0; `--strict` gates.
+                if result.had_present_source && result.documents_contract {
+                    result.warnings.push(
+                        "Spec is `status: draft` — section and export validation were skipped, so a documented Public API was never compared to source that is present; set `status: active` to validate it"
+                            .to_string(),
+                    );
+                }
+            }
+
+            // Parse inline ignore directives from the spec file
+            let inline_ignores =
+                crate::util::read_project_string(root, spec_file, crate::util::MAX_SPEC_FILE_BYTES)
+                    .map(|content| IgnoreRules::parse_inline(&content))
+                    .unwrap_or_default();
+
+            // Filter only classified warnings, while retaining deterministic
+            // machine-readable details for every suppression.
+            let mut filtered_warnings = Vec::new();
+            let mut suppressed = Vec::new();
+            for warning in &result.warnings {
+                if let Some((category, source)) =
+                    ignore_rules.suppression_source(warning, &result.spec_path, &inline_ignores)
+                {
+                    suppressed.push(serde_json::json!({
+                        "spec": result.spec_path,
+                        "warning": warning,
+                        "category": category.as_str(),
+                        "source": source,
+                    }));
+                } else {
+                    filtered_warnings.push(warning.clone());
+                }
+            }
+            (result, filtered_warnings, inline_ignores, suppressed)
+            })
+            .collect()
+    };
+    let validated: Vec<(
+        types::ValidationResult,
+        Vec<String>,
+        HashSet<crate::ignore::WarningCategory>,
+        Vec<serde_json::Value>,
+    )> = match rayon::ThreadPoolBuilder::new()
+        .num_threads(validation_threads)
+        .build()
+    {
+        Ok(pool) => pool.install(collect_validated),
+        Err(_) => collect_validated(),
+    };
+
+    for (spec_file, (result, filtered_warnings, inline_ignores, suppressed)) in
+        spec_files.iter().zip(validated)
+    {
+        all_suppressed_warnings.extend(suppressed);
         let is_draft = result.status == Some(SpecStatus::Draft);
         if is_draft {
             drafts_skipped += 1;
-            // `status: draft` means two very different things, and only one of
-            // them is a problem.
-            //
-            // A draft whose files do not exist yet is spec-first authoring —
-            // the spec is deliberately written before the code, nothing could
-            // have been validated, and it rightly passes `--strict` (see
-            // `draft_planned_mapping_passes_strict_and_is_absent_from_coverage`).
-            //
-            // A draft whose files *are* present skipped section and export
-            // validation over real source that could have been checked. Every
-            // machine-readable channel — exit code, the `N passed` count,
-            // coverage percent, `"passed": true` in JSON — then reports success
-            // for a spec never compared to its source; a Public API documenting
-            // a function that exists nowhere still passed green. Since
-            // `generate` writes new specs as draft, that is also the day-one
-            // state of an adopting project.
-            //
-            // Warn only where all three hold — the source is present, and the
-            // spec documents a contract over it. An empty Public API is an
-            // honest stub that claims nothing and is left alone; only a draft
-            // asserting a checkable contract and skipping the check is called
-            // out. Bare `check` stays exit 0; `--strict` gates.
-            if result.had_present_source && result.documents_contract {
-                result.warnings.push(
-                    "Spec is `status: draft` — section and export validation were skipped, so a documented Public API was never compared to source that is present; set `status: active` to validate it"
-                        .to_string(),
-                );
-            }
-        }
-
-        // Parse inline ignore directives from the spec file
-        let inline_ignores =
-            crate::util::read_project_string(root, spec_file, crate::util::MAX_SPEC_FILE_BYTES)
-                .map(|content| IgnoreRules::parse_inline(&content))
-                .unwrap_or_default();
-
-        // Filter only classified warnings, while retaining deterministic
-        // machine-readable details for every suppression.
-        let mut filtered_warnings = Vec::new();
-        for warning in &result.warnings {
-            if let Some((category, source)) =
-                ignore_rules.suppression_source(warning, &result.spec_path, &inline_ignores)
-            {
-                all_suppressed_warnings.push(serde_json::json!({
-                    "spec": result.spec_path,
-                    "warning": warning,
-                    "category": category.as_str(),
-                    "source": source,
-                }));
-            } else {
-                filtered_warnings.push(warning);
-            }
         }
 
         if let Some(outcomes) = outcomes.as_mut() {
             outcomes.push(SpecValidationOutcome {
                 spec_file: spec_file.clone(),
                 errors: result.errors.clone(),
-                warnings: filtered_warnings
-                    .iter()
-                    .map(|warning| (*warning).clone())
-                    .collect(),
+                warnings: filtered_warnings.clone(),
                 notices: result.notices.clone(),
             });
         }

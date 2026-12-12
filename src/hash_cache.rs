@@ -69,6 +69,14 @@ pub struct HashCache {
     /// Complete per-spec validation snapshots.
     #[serde(default)]
     pub snapshots: BTreeMap<String, CachedValidationSnapshot>,
+    /// Per-file hashes the most recent input digests observed, keyed by relative path; `None`
+    /// where the file was missing or unreadable. Run-scoped and never serialized: it lets
+    /// `update_cache`, which runs moments after the last digest, reuse hashes it would otherwise
+    /// re-read from disk. A reused hash is at worst the hash as of the digest a few microseconds
+    /// ago, and a stale hash only ever causes one more validation later — the safe direction for
+    /// a cache.
+    #[serde(skip)]
+    recent: BTreeMap<String, Option<String>>,
 }
 
 impl CachedValidationSnapshot {
@@ -84,6 +92,7 @@ impl Default for HashCache {
             format_version: CACHE_FORMAT_VERSION,
             hashes: BTreeMap::new(),
             snapshots: BTreeMap::new(),
+            recent: BTreeMap::new(),
         }
     }
 }
@@ -212,7 +221,17 @@ impl HashCache {
     }
 
     /// Update the stored hash for a file (computes fresh hash from disk).
+    ///
+    /// A hash a just-finished input digest already observed is reused instead of re-reading the
+    /// file: the digest ran moments ago in the same process, and re-reading tens of thousands of
+    /// lines per run only to confirm nothing changed in between is the work this saves.
     pub fn update(&mut self, root: &Path, rel_path: &str) {
+        if let Some(observed) = self.recent.get(rel_path) {
+            if let Some(hash) = observed {
+                self.hashes.insert(rel_path.to_string(), hash.clone());
+            }
+            return;
+        }
         if let Some(hash) = Self::hash_file(root, &root.join(rel_path)) {
             self.hashes.insert(rel_path.to_string(), hash);
         }
@@ -242,7 +261,13 @@ impl HashCache {
         diagnostics: ValidationDiagnostics,
     ) -> bool {
         let rel = normalize_rel(spec_path.strip_prefix(root).unwrap_or(spec_path));
-        let input_digest = validation_input_digest(root, spec_path, global_inputs, spec_inventory);
+        let input_digest = validation_input_digest_into(
+            root,
+            spec_path,
+            global_inputs,
+            spec_inventory,
+            Some(&mut self.recent),
+        );
         if input_digest != expected_input_digest {
             self.snapshots.remove(&rel);
             return false;
@@ -355,12 +380,26 @@ fn validation_input_digest(
     global_inputs: &[String],
     spec_inventory: &[String],
 ) -> String {
+    validation_input_digest_into(root, spec_path, global_inputs, spec_inventory, None)
+}
+
+/// [`validation_input_digest`], optionally recording the per-file hash it observed into
+/// `collected` (relative path → hex digest, `None` when the file was missing or unreadable) so a
+/// later pass in the same run can reuse it instead of re-reading the file.
+fn validation_input_digest_into(
+    root: &Path,
+    spec_path: &Path,
+    global_inputs: &[String],
+    spec_inventory: &[String],
+    collected: Option<&mut BTreeMap<String, Option<String>>>,
+) -> String {
     validation_input_digest_for_build(
         BUILD_FINGERPRINT,
         root,
         spec_path,
         global_inputs,
         spec_inventory,
+        collected,
     )
 }
 
@@ -371,6 +410,7 @@ fn validation_input_digest_for_build(
     spec_path: &Path,
     global_inputs: &[String],
     spec_inventory: &[String],
+    mut collected: Option<&mut BTreeMap<String, Option<String>>>,
 ) -> String {
     let mut hasher = Sha256::new();
     update_digest(
@@ -439,7 +479,11 @@ fn validation_input_digest_for_build(
 
     for input in input_paths {
         update_digest(&mut hasher, "input_path", &input);
-        let state = HashCache::hash_file(root, &root.join(&input))
+        let hash = HashCache::hash_file(root, &root.join(&input));
+        if let Some(collected) = collected.as_deref_mut() {
+            collected.insert(input.clone(), hash.clone());
+        }
+        let state = hash
             .map(|hash| format!("sha256:{hash}"))
             .unwrap_or_else(|| "missing-or-unreadable".to_string());
         update_digest(&mut hasher, "input_state", &state);
@@ -1346,6 +1390,7 @@ mod tests {
                 spec_path,
                 &[],
                 inventory,
+                None,
             ),
             snapshot_digest: String::new(),
         };

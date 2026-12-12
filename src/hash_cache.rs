@@ -251,6 +251,7 @@ impl HashCache {
     }
 
     /// Record one complete validation snapshot against the current inputs.
+    #[cfg(test)]
     pub(crate) fn record_validation_snapshot(
         &mut self,
         root: &Path,
@@ -291,6 +292,7 @@ impl HashCache {
     }
 
     /// Compute the exact current input digest used to guard a validation run.
+    #[cfg(test)]
     pub(crate) fn current_validation_input_digest(
         root: &Path,
         spec_path: &Path,
@@ -300,25 +302,25 @@ impl HashCache {
         validation_input_digest(root, spec_path, global_inputs, spec_inventory)
     }
 
-    /// Bind the just-computed diagnostics to the current inputs and store them.
-    pub(crate) fn record_current_validation_snapshot(
+    /// Merge one spec's recorded snapshot — or its removal when the inputs shifted mid-record —
+    /// together with the per-file hashes the record digest observed. The batch half of
+    /// [`build_recorded_snapshot`], kept separate so many specs can be recorded in parallel and
+    /// merged here in order.
+    pub(crate) fn merge_recorded(
         &mut self,
-        root: &Path,
-        spec_path: &Path,
-        global_inputs: &[String],
-        spec_inventory: &[String],
-        diagnostics: ValidationDiagnostics,
-    ) -> bool {
-        let digest =
-            Self::current_validation_input_digest(root, spec_path, global_inputs, spec_inventory);
-        self.record_validation_snapshot(
-            root,
-            spec_path,
-            global_inputs,
-            spec_inventory,
-            &digest,
-            diagnostics,
-        )
+        rel: String,
+        snapshot: Option<CachedValidationSnapshot>,
+        recent: BTreeMap<String, Option<String>>,
+    ) {
+        self.recent.extend(recent);
+        match snapshot {
+            Some(snapshot) => {
+                self.snapshots.insert(rel, snapshot);
+            }
+            None => {
+                self.snapshots.remove(&rel);
+            }
+        }
     }
 
     /// Return a snapshot only when its schema, integrity digest, and every
@@ -344,6 +346,42 @@ impl HashCache {
         }
         Some(snapshot)
     }
+}
+
+/// One spec's recorded snapshot, built without touching a [`HashCache`] so many specs can be
+/// built in parallel and merged afterwards with [`HashCache::merge_recorded`]. `None` means the
+/// inputs shifted between the two digests and no snapshot may be stored. `recent` receives the
+/// per-file hashes the record digest observed, for [`HashCache::update`] to reuse.
+pub(crate) fn build_recorded_snapshot(
+    root: &Path,
+    spec_path: &Path,
+    global_inputs: &[String],
+    spec_inventory: &[String],
+    diagnostics: ValidationDiagnostics,
+    recent: &mut BTreeMap<String, Option<String>>,
+) -> (String, Option<CachedValidationSnapshot>) {
+    let expected = validation_input_digest(root, spec_path, global_inputs, spec_inventory);
+    let rel = normalize_rel(spec_path.strip_prefix(root).unwrap_or(spec_path));
+    let input_digest =
+        validation_input_digest_into(root, spec_path, global_inputs, spec_inventory, Some(recent));
+    if input_digest != expected {
+        return (rel, None);
+    }
+    let mut snapshot = CachedValidationSnapshot {
+        snapshot_version: SNAPSHOT_VERSION,
+        spec_path: spec_path
+            .strip_prefix(root)
+            .unwrap_or(spec_path)
+            .to_string_lossy()
+            .to_string(),
+        errors: diagnostics.errors,
+        warnings: diagnostics.warnings,
+        notices: diagnostics.notices,
+        input_digest,
+        snapshot_digest: String::new(),
+    };
+    snapshot.snapshot_digest = validation_snapshot_digest(&snapshot);
+    (rel, Some(snapshot))
 }
 
 fn update_digest(hasher: &mut Sha256, field: &str, value: &str) {

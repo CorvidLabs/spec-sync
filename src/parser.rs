@@ -31,8 +31,7 @@ static H2_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^## [^#]").unw
 /// A `### ` sub-heading at a line start.
 static H3_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)(?:^|\n)(### )").unwrap());
 /// Every `## ` heading with its title captured.
-static ANY_H2_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"(?m)^## (.+?)\s*$").unwrap());
+static ANY_H2_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^## (.+?)\s*$").unwrap());
 
 /// The `## <section>` heading pattern for one section name, compiled once per distinct name.
 /// Section names repeat across every spec, so the per-call compile this replaces ran hundreds
@@ -42,7 +41,9 @@ fn section_heading_re(section: &str) -> std::sync::Arc<Regex> {
         std::sync::Mutex<std::collections::HashMap<String, std::sync::Arc<Regex>>>,
     > = LazyLock::new(|| std::sync::Mutex::new(std::collections::HashMap::new()));
     let escaped = regex::escape(section);
-    let mut cache = CACHE.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    let mut cache = CACHE
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
     if let Some(re) = cache.get(section) {
         return std::sync::Arc::clone(re);
     }

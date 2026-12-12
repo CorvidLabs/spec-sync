@@ -265,18 +265,31 @@ fn record_validation_snapshots(
     inventory: &[String],
     outcomes: Vec<SpecValidationOutcome>,
 ) {
-    for outcome in outcomes {
-        cache.record_current_validation_snapshot(
-            root,
-            &outcome.spec_file,
-            global_inputs,
-            inventory,
-            hash_cache::ValidationDiagnostics {
-                errors: outcome.errors,
-                warnings: outcome.warnings,
-                notices: outcome.notices,
-            },
-        );
+    // Each spec's record is independent work over read-only inputs, so the digests run in
+    // parallel and merge back in order: `collect` preserves the outcome order, and the cache is
+    // a BTreeMap, so the merged state does not depend on when any one spec finished.
+    use rayon::prelude::*;
+    let recorded: Vec<_> = outcomes
+        .into_par_iter()
+        .map(|outcome| {
+            let mut recent = std::collections::BTreeMap::new();
+            let (rel, snapshot) = hash_cache::build_recorded_snapshot(
+                root,
+                &outcome.spec_file,
+                global_inputs,
+                inventory,
+                hash_cache::ValidationDiagnostics {
+                    errors: outcome.errors,
+                    warnings: outcome.warnings,
+                    notices: outcome.notices,
+                },
+                &mut recent,
+            );
+            (rel, snapshot, recent)
+        })
+        .collect();
+    for (rel, snapshot, recent) in recorded {
+        cache.merge_recorded(rel, snapshot, recent);
     }
 }
 

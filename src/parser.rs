@@ -26,6 +26,31 @@ pub struct ParsedSpec {
 static FRONTMATTER_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?s)^---[ \t\r]*\n(.*?)\n---[ \t\r]*\n(.*)$").unwrap());
 
+/// The next `## ` heading that is not a deeper heading.
+static H2_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^## [^#]").unwrap());
+/// A `### ` sub-heading at a line start.
+static H3_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)(?:^|\n)(### )").unwrap());
+/// Every `## ` heading with its title captured.
+static ANY_H2_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?m)^## (.+?)\s*$").unwrap());
+
+/// The `## <section>` heading pattern for one section name, compiled once per distinct name.
+/// Section names repeat across every spec, so the per-call compile this replaces ran hundreds
+/// of times per check for patterns that are always the same.
+fn section_heading_re(section: &str) -> std::sync::Arc<Regex> {
+    static CACHE: LazyLock<
+        std::sync::Mutex<std::collections::HashMap<String, std::sync::Arc<Regex>>>,
+    > = LazyLock::new(|| std::sync::Mutex::new(std::collections::HashMap::new()));
+    let escaped = regex::escape(section);
+    let mut cache = CACHE.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(re) = cache.get(section) {
+        return std::sync::Arc::clone(re);
+    }
+    let re = std::sync::Arc::new(Regex::new(&format!(r"(?m)^## {escaped}\s*$")).unwrap());
+    cache.insert(section.to_string(), std::sync::Arc::clone(&re));
+    re
+}
+
 const INVALID_YAML_FRONTMATTER_ERROR: &str = "invalid YAML frontmatter";
 const DUPLICATE_YAML_KEY_ERROR: &str = "duplicate YAML frontmatter key";
 const DUPLICATE_IMPLEMENTS_ERROR: &str = "duplicate `implements` issue-reference field";
@@ -878,19 +903,17 @@ fn collect_spec_symbols(body: &str) -> Vec<String> {
     // Find the next ## heading (but not ### or deeper)
     let api_section = {
         let rest = &body[after_header..];
-        let heading_re = Regex::new(r"(?m)^## [^#]").unwrap();
-        match heading_re.find(rest) {
+        match H2_RE.find(rest) {
             Some(m) => &rest[..m.start()],
             None => rest,
         }
     };
 
-    let sub_re = Regex::new(r"(?m)(?:^|\n)(### )").unwrap();
     // Split by ### headers
     let sub_sections: Vec<&str> = {
         let mut sections = Vec::new();
         let mut last = 0;
-        for m in sub_re.find_iter(api_section) {
+        for m in H3_RE.find_iter(api_section) {
             if m.start() > last {
                 sections.push(&api_section[last..m.start()]);
             }
@@ -965,8 +988,7 @@ pub fn get_all_api_table_symbols(body: &str) -> Vec<String> {
         None => return symbols,
     };
     let rest = &body[after_header..];
-    let heading_re = Regex::new(r"(?m)^## [^#]").unwrap();
-    let api_section = match heading_re.find(rest) {
+    let api_section = match H2_RE.find(rest) {
         Some(m) => &rest[..m.start()],
         None => rest,
     };
@@ -994,9 +1016,7 @@ fn api_table_row_symbol(line: &str) -> Option<&str> {
 pub fn get_missing_sections(body: &str, required_sections: &[String]) -> Vec<String> {
     let mut missing = Vec::new();
     for section in required_sections {
-        let escaped = regex::escape(section);
-        let pattern = format!(r"(?m)^## {escaped}\s*$");
-        let re = Regex::new(&pattern).unwrap();
+        let re = section_heading_re(section);
         if !re.is_match(body) {
             missing.push(section.clone());
         }
@@ -1008,8 +1028,7 @@ pub fn get_missing_sections(body: &str, required_sections: &[String]) -> Vec<Str
 /// a near-miss `## Heading` exists (edit distance ≤ 2, case-insensitive).
 /// Returns `(required_name, actual_heading_in_body)` pairs.
 pub fn get_near_miss_sections(body: &str, required_sections: &[String]) -> Vec<(String, String)> {
-    let heading_re = Regex::new(r"(?m)^## (.+?)\s*$").unwrap();
-    let headings: Vec<String> = heading_re
+    let headings: Vec<String> = ANY_H2_RE
         .captures_iter(body)
         .map(|cap| cap.get(1).unwrap().as_str().to_string())
         .collect();
@@ -1115,9 +1134,7 @@ fn is_stub_line(line: &str) -> bool {
 /// Anchored to start-of-line, tolerates trailing whitespace.
 /// Returns `None` if not found.
 pub fn find_section_offset(body: &str, section: &str) -> Option<usize> {
-    let escaped = regex::escape(section);
-    let pattern = format!(r"(?m)^## {escaped}\s*$");
-    let re = Regex::new(&pattern).unwrap();
+    let re = section_heading_re(section);
     re.find(body).map(|m| m.start())
 }
 

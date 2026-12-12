@@ -363,11 +363,12 @@ pub fn cmd_check(
         );
     }
 
-    // One consistent view of the tree for the run's content phases: the same spec, companion
-    // and source files are read several times per run, and the confined read memo serves the
-    // later reads from the first. The record phase ends the span before it runs — its digests
-    // are a TOCTOU recompute over live content — and `--fix` runs never enable it because the
-    // run itself writes specs mid-flight.
+    // One consistent view of the tree for the whole run, record phase included: the same spec,
+    // companion and source files are read several times per run, and the confined read memo
+    // serves the later reads — including the record digests — from the first. The recorded
+    // snapshot then binds to the exact bytes validation saw; a mid-run change surfaces as a
+    // replay mismatch on the next run, which re-validates. `--fix` runs never enable it because
+    // the run itself writes specs mid-flight.
     if !fix {
         crate::util::begin_consistent_reads();
     }
@@ -948,7 +949,6 @@ pub fn cmd_check(
     // --strict, and --force still bypass the skip so an explicit request
     // never trusts hashes alone.
     if total_errors == 0 && cache_refusal.is_none() {
-        crate::util::end_consistent_reads();
         record_validation_snapshots(&mut cache, root, &global_inputs, &inventory, outcomes);
         hash_cache::update_cache(root, &specs_to_validate, &mut cache);
         // Record global inputs (config + schema files) so a later unchanged run
@@ -963,6 +963,12 @@ pub fn cmd_check(
             eprintln!("warning: hash cache not saved: {error}");
         }
     }
+    // The record phase reads through the same consistent view: its digests bind the recorded
+    // snapshot to the exact bytes validation saw, which is what the next run's replay check
+    // compares against the live tree. A file that changed mid-run therefore records the
+    // validation-time hash, and the next run's replay mismatch re-validates it — the stale
+    // direction is always re-checking, never a missed change.
+    crate::util::end_consistent_reads();
 
     // --create-issues: create GitHub issues for specs with validation errors
     if create_issues && total_errors > history_errors.len() {

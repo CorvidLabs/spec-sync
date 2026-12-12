@@ -534,13 +534,13 @@ fn create_new_project_file(path: &ProjectPath, contents: &[u8]) -> io::Result<()
 /// file is not memoised; every caller's `max_bytes` bound is still enforced against the
 /// stored length.
 ///
-/// The scope is the contract: `begin_consistent_reads` at the start of a run, and
-/// `end_consistent_reads` before any phase whose answers must observe the live tree (the
-/// hash-cache record digests are exactly that — a TOCTOU recompute over current content).
-/// Long-lived processes never enable it, and `--fix` runs keep live reads because the run
-/// itself writes specs mid-flight. Within one enabled span the run sees one coherent view
-/// of the tree, which is a stronger guarantee than interleaved live reads; a file changed
-/// mid-run may be seen in its old form by phases that read after the change.
+/// The scope is the contract: `begin_consistent_reads` at the start of a run and
+/// `end_consistent_reads` when the run is done reading. Long-lived processes never enable it,
+/// and `--fix` runs keep live reads because the run itself writes specs mid-flight. Within one
+/// enabled span the run sees one coherent view of the tree, which is a stronger guarantee than
+/// interleaved live reads; a file changed mid-run may be seen in its old form by phases that
+/// read after the change, and anything comparing against state written before the run (the
+/// hash cache) re-checks on the next run instead.
 static READ_MEMO_ENABLED: AtomicBool = AtomicBool::new(false);
 static READ_MEMO: OnceLock<Mutex<HashMap<(PathBuf, PathBuf), Arc<Vec<u8>>>>> = OnceLock::new();
 

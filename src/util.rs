@@ -198,7 +198,7 @@ fn is_git_directory_name(name: &std::ffi::OsStr) -> bool {
 /// A directory handle on the confinement, the confined path beneath it, and the part of that
 /// path that is the project root, which messages leave out.
 struct ProjectPath {
-    project: Dir,
+    project: Arc<Dir>,
     top: PathBuf,
     prefix: PathBuf,
     git_dir: Option<PathBuf>,
@@ -209,7 +209,7 @@ impl ProjectPath {
     /// The same confinement, at another path beneath it.
     fn at(&self, relative: PathBuf) -> io::Result<ProjectPath> {
         Ok(ProjectPath {
-            project: self.project.try_clone()?,
+            project: Arc::clone(&self.project),
             top: self.top.clone(),
             prefix: self.prefix.clone(),
             git_dir: self.git_dir.clone(),
@@ -384,12 +384,55 @@ fn inspect_project_path(path: &ProjectPath) -> io::Result<ProjectTarget> {
     Ok(ProjectTarget::Absent)
 }
 
+/// `canonical_root`, resolved once per root path per process. The confinement cache already
+/// assumes the root holds still for the whole run, so resolving it once is the same assumption;
+/// it saves a `realpath` on every confined read that follows.
+fn cached_canonical_root(root: &Path) -> io::Result<PathBuf> {
+    static CANONICAL_ROOTS: OnceLock<Mutex<HashMap<PathBuf, PathBuf>>> = OnceLock::new();
+    let cache = CANONICAL_ROOTS.get_or_init(Default::default);
+    if let Some(found) = cache
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .get(root)
+    {
+        return Ok(found.clone());
+    }
+    let canonical = root.canonicalize()?;
+    cache
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .insert(root.to_path_buf(), canonical.clone());
+    Ok(canonical)
+}
+
+/// An ambient directory handle on `top`, opened once per directory per process and shared.
+/// A cap-std handle is the enforcement: operations through it cannot be led outside `top`, so
+/// sharing one handle changes nothing about what a read may reach, only how often the directory
+/// is reopened. The confinement cache makes the same once-per-run assumption about `top`.
+fn cached_ambient_dir(top: &Path) -> io::Result<Arc<Dir>> {
+    static DIRS: OnceLock<Mutex<HashMap<PathBuf, Arc<Dir>>>> = OnceLock::new();
+    let cache = DIRS.get_or_init(Default::default);
+    if let Some(found) = cache
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .get(top)
+    {
+        return Ok(Arc::clone(found));
+    }
+    let dir = Arc::new(Dir::open_ambient_dir(top, ambient_authority())?);
+    cache
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .insert(top.to_path_buf(), Arc::clone(&dir));
+    Ok(dir)
+}
+
 /// A handle on the confinement of `root`, with `path` as a path beneath it.
 fn open_project(root: &Path, path: &Path) -> io::Result<ProjectPath> {
-    let canonical_root = root.canonicalize()?;
+    let canonical_root = cached_canonical_root(root)?;
     let relative = project_relative_path(root, Some(&canonical_root), path)?;
     let confinement = confinement(&canonical_root);
-    let project = Dir::open_ambient_dir(&confinement.top, ambient_authority())?;
+    let project = cached_ambient_dir(&confinement.top)?;
     Ok(ProjectPath {
         project,
         top: confinement.top.clone(),
@@ -402,9 +445,9 @@ fn open_project(root: &Path, path: &Path) -> io::Result<ProjectPath> {
 /// A handle on exactly `directory`, with `path` as a path beneath it: for a directory the person
 /// names outside the project, read within itself and nothing wider (REQ-util-004).
 fn open_within(directory: &Path, path: &Path) -> io::Result<ProjectPath> {
-    let top = directory.canonicalize()?;
+    let top = cached_canonical_root(directory)?;
     let relative = project_relative_path(directory, Some(&top), path)?;
-    let project = Dir::open_ambient_dir(&top, ambient_authority())?;
+    let project = cached_ambient_dir(&top)?;
     Ok(ProjectPath {
         project,
         top,
@@ -683,9 +726,9 @@ pub fn remove_empty_project_dir(root: &Path, path: &Path) -> io::Result<()> {
 /// with the path, and it is listed through the project handle. The project root itself is
 /// listed as it is.
 pub fn read_project_dir(root: &Path, path: &Path) -> io::Result<Vec<PathBuf>> {
-    let canonical_root = root.canonicalize()?;
+    let canonical_root = cached_canonical_root(root)?;
     let entries = if path == root || path == canonical_root {
-        Dir::open_ambient_dir(root, ambient_authority())?.read_dir(".")?
+        cached_ambient_dir(root)?.read_dir(".")?
     } else {
         let directory = open_project(root, path)?;
         match inspect_project_path(&directory)? {
@@ -768,7 +811,7 @@ pub fn find_project_files(
     max_entries: usize,
     max_depth: usize,
 ) -> io::Result<Vec<PathBuf>> {
-    let Ok(canonical_root) = root.canonicalize() else {
+    let Ok(canonical_root) = cached_canonical_root(root) else {
         // No project there: nothing to find, as when the directory is missing.
         return Ok(Vec::new());
     };
@@ -777,7 +820,7 @@ pub fn find_project_files(
         // `specs_dir = "."`: the walk starts at the project root itself.
         let confinement = confinement(&canonical_root);
         ProjectPath {
-            project: Dir::open_ambient_dir(&confinement.top, ambient_authority())?,
+            project: cached_ambient_dir(&confinement.top)?,
             top: confinement.top.clone(),
             prefix: confinement.prefix.clone(),
             git_dir: confinement.git_dir.clone(),

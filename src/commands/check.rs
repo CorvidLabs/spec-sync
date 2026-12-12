@@ -268,9 +268,22 @@ fn record_validation_snapshots(
     // Each spec's record is independent work over read-only inputs, so the digests run in
     // parallel and merge back in order: `collect` preserves the outcome order, and the cache is
     // a BTreeMap, so the merged state does not depend on when any one spec finished.
+    //
+    // A dedicated capped pool, like validation: full-width parallel confined reads measured
+    // ~2.2s of kernel time in a ~130ms wall window on a host whose security/event layers
+    // serialise file operations — the wider the pool, the more of that wait each thread
+    // carries. Four threads kept the phase's wall time and gave the kernel back seconds.
     use rayon::prelude::*;
-    let recorded: Vec<_> = outcomes
-        .into_par_iter()
+    let record_threads = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .clamp(1, 4);
+    let collect = || -> Vec<(
+        String,
+        Option<hash_cache::CachedValidationSnapshot>,
+        std::collections::BTreeMap<String, Option<String>>,
+    )> {
+        outcomes.into_par_iter()
         .map(|outcome| {
             let mut recent = std::collections::BTreeMap::new();
             let (rel, snapshot) = hash_cache::build_recorded_snapshot(
@@ -287,7 +300,15 @@ fn record_validation_snapshots(
             );
             (rel, snapshot, recent)
         })
-        .collect();
+        .collect()
+    };
+    let recorded = match rayon::ThreadPoolBuilder::new()
+        .num_threads(record_threads)
+        .build()
+    {
+        Ok(pool) => pool.install(collect),
+        Err(_) => collect(),
+    };
     for (rel, snapshot, recent) in recorded {
         cache.merge_recorded(rel, snapshot, recent);
     }

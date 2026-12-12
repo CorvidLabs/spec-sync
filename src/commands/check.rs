@@ -363,6 +363,15 @@ pub fn cmd_check(
         );
     }
 
+    // One consistent view of the tree for the run's content phases: the same spec, companion
+    // and source files are read several times per run, and the confined read memo serves the
+    // later reads from the first. The record phase ends the span before it runs — its digests
+    // are a TOCTOU recompute over live content — and `--fix` runs never enable it because the
+    // run itself writes specs mid-flight.
+    if !fix {
+        crate::util::begin_consistent_reads();
+    }
+
     // Always allow the empty-specs case through: `check` handles it itself below,
     // where a requested coverage/enforcement gate is still evaluated (the shared
     // early-exit would `exit(0)` and silently pass the gate — and emit a non-JSON
@@ -939,6 +948,7 @@ pub fn cmd_check(
     // --strict, and --force still bypass the skip so an explicit request
     // never trusts hashes alone.
     if total_errors == 0 && cache_refusal.is_none() {
+        crate::util::end_consistent_reads();
         record_validation_snapshots(&mut cache, root, &global_inputs, &inventory, outcomes);
         hash_cache::update_cache(root, &specs_to_validate, &mut cache);
         // Record global inputs (config + schema files) so a later unchanged run

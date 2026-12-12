@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::io::{self, Read, Write};
 use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
 pub mod local_state;
@@ -524,6 +525,42 @@ fn create_new_project_file(path: &ProjectPath, contents: &[u8]) -> io::Result<()
     file.flush()
 }
 
+/// Run-scoped read memo: a consistent snapshot of confined file contents for one command run.
+///
+/// `check` reads the same spec, companion and source files several times per run (ownership
+/// pre-pass, validation, coverage, inline-ignore parse). While the memo is enabled, a
+/// successful [`read_confined`] stores its bytes and later reads of the same confined path
+/// return the stored copy instead of paying the walk, open, stat and read again. A missing
+/// file is not memoised; every caller's `max_bytes` bound is still enforced against the
+/// stored length.
+///
+/// The scope is the contract: `begin_consistent_reads` at the start of a run, and
+/// `end_consistent_reads` before any phase whose answers must observe the live tree (the
+/// hash-cache record digests are exactly that — a TOCTOU recompute over current content).
+/// Long-lived processes never enable it, and `--fix` runs keep live reads because the run
+/// itself writes specs mid-flight. Within one enabled span the run sees one coherent view
+/// of the tree, which is a stronger guarantee than interleaved live reads; a file changed
+/// mid-run may be seen in its old form by phases that read after the change.
+static READ_MEMO_ENABLED: AtomicBool = AtomicBool::new(false);
+static READ_MEMO: OnceLock<Mutex<HashMap<(PathBuf, PathBuf), Arc<Vec<u8>>>>> = OnceLock::new();
+
+fn read_memo() -> &'static Mutex<HashMap<(PathBuf, PathBuf), Arc<Vec<u8>>>> {
+    READ_MEMO.get_or_init(Default::default)
+}
+
+/// Start recording confined reads for a single-run consistent view. Clears any previous
+/// span so consecutive runs in one process (tests) never share content.
+pub fn begin_consistent_reads() {
+    read_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
+    READ_MEMO_ENABLED.store(true, Ordering::SeqCst);
+}
+
+/// Stop the consistent view. Reads after this point observe the live tree again.
+pub fn end_consistent_reads() {
+    READ_MEMO_ENABLED.store(false, Ordering::SeqCst);
+    read_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
+}
+
 /// The bound for policy, config and state files and for change records (REQ-util-003).
 pub const MAX_STATE_FILE_BYTES: u64 = 4 * 1024 * 1024;
 /// The bound for spec files, companions, history fragments, templates and hook files.
@@ -535,6 +572,25 @@ pub const MAX_PROJECT_INPUT_BYTES: u64 = 64 * 1024 * 1024;
 
 /// The bounded read behind [`read_project_file`] and [`read_file_within`].
 fn read_confined(path: &ProjectPath, max_bytes: u64) -> io::Result<Option<Vec<u8>>> {
+    let memo_key = READ_MEMO_ENABLED
+        .load(Ordering::Relaxed)
+        .then(|| (path.top.clone(), path.relative.clone()));
+    // The lock is taken only to copy the Arc out; the content clone happens after the guard
+    // is dropped. Holding it across the clone would serialise every concurrent read behind a
+    // memcpy of the file.
+    let memo_hit = memo_key.as_ref().and_then(|key| {
+        let guard = read_memo().lock().unwrap_or_else(|p| p.into_inner());
+        guard.get(key).cloned()
+    });
+    if let Some(stored) = memo_hit {
+        let shown = path.shown(&path.relative);
+        if stored.len() as u64 > max_bytes {
+            return Err(refused_project_path(format!(
+                "{shown} is larger than {max_bytes} bytes"
+            )));
+        }
+        return Ok(Some(stored.as_ref().clone()));
+    }
     if !project_file_exists(path)? {
         return Ok(None);
     }
@@ -558,6 +614,13 @@ fn read_confined(path: &ProjectPath, max_bytes: u64) -> io::Result<Option<Vec<u8
         .read_to_end(&mut contents)?;
     if contents.len() as u64 > max_bytes {
         return Err(over_bound());
+    }
+    if let Some(key) = memo_key {
+        let stored = Arc::new(contents.clone());
+        read_memo()
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .insert(key, stored);
     }
     Ok(Some(contents))
 }

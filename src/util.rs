@@ -553,6 +553,7 @@ fn read_memo() -> &'static Mutex<HashMap<(PathBuf, PathBuf), Arc<Vec<u8>>>> {
 pub fn begin_consistent_reads() {
     read_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
     file_hash_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
+    dir_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
     READ_MEMO_ENABLED.store(true, Ordering::SeqCst);
 }
 
@@ -561,6 +562,7 @@ pub fn end_consistent_reads() {
     READ_MEMO_ENABLED.store(false, Ordering::SeqCst);
     read_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
     file_hash_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
+    dir_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
 }
 
 /// Whether a consistent-reads span is active.
@@ -572,6 +574,17 @@ static FILE_HASH_MEMO: OnceLock<Mutex<HashMap<PathBuf, Option<String>>>> = OnceL
 
 fn file_hash_memo() -> &'static Mutex<HashMap<PathBuf, Option<String>>> {
     FILE_HASH_MEMO.get_or_init(Default::default)
+}
+
+static DIR_MEMO: OnceLock<Mutex<HashMap<PathBuf, Arc<DirMemoVal>>>> = OnceLock::new();
+
+enum DirMemoVal {
+    Listed(Vec<PathBuf>),
+    Absent(String),
+}
+
+fn dir_memo() -> &'static Mutex<HashMap<PathBuf, Arc<DirMemoVal>>> {
+    DIR_MEMO.get_or_init(Default::default)
 }
 
 /// [`HashCache::hash_file`] behind the consistent-reads span: within one span the memoised
@@ -869,6 +882,24 @@ pub fn remove_empty_project_dir(root: &Path, path: &Path) -> io::Result<()> {
 /// with the path, and it is listed through the project handle. The project root itself is
 /// listed as it is.
 pub fn read_project_dir(root: &Path, path: &Path) -> io::Result<Vec<PathBuf>> {
+    // Within a consistent-reads span a directory listing cannot change under the run, and the
+    // digest passes list the same history/lesson directories several times per run. Memoise the
+    // listing — and a confirmed absence — for the span; refusals are never memoised.
+    let memo_key = READ_MEMO_ENABLED
+        .load(Ordering::Relaxed)
+        .then(|| path.to_path_buf());
+    let memo_hit = memo_key.as_ref().and_then(|key| {
+        let guard = dir_memo().lock().unwrap_or_else(|p| p.into_inner());
+        guard.get(key).cloned()
+    });
+    if let Some(hit) = memo_hit {
+        return match hit.as_ref() {
+            DirMemoVal::Listed(found) => Ok(found.clone()),
+            DirMemoVal::Absent(message) => {
+                Err(io::Error::new(io::ErrorKind::NotFound, message.clone()))
+            }
+        };
+    }
     let canonical_root = cached_canonical_root(root)?;
     let entries = if path == root || path == canonical_root {
         cached_ambient_dir(root)?.read_dir(".")?
@@ -877,10 +908,9 @@ pub fn read_project_dir(root: &Path, path: &Path) -> io::Result<Vec<PathBuf>> {
         match inspect_project_path(&directory)? {
             ProjectTarget::Directory => {}
             ProjectTarget::Absent => {
-                return Err(io::Error::new(
-                    io::ErrorKind::NotFound,
-                    format!("{} does not exist", directory.shown(&directory.relative)),
-                ));
+                let message = format!("{} does not exist", directory.shown(&directory.relative));
+                let _ = remember_dir(memo_key, DirMemoVal::Absent(message.clone()));
+                return Err(io::Error::new(io::ErrorKind::NotFound, message));
             }
             ProjectTarget::File => {
                 return Err(refused_project_path(format!(
@@ -896,7 +926,21 @@ pub fn read_project_dir(root: &Path, path: &Path) -> io::Result<Vec<PathBuf>> {
         found.push(path.join(entry?.file_name()));
     }
     found.sort();
+    let _ = remember_dir(memo_key, DirMemoVal::Listed(found.clone()));
     Ok(found)
+}
+
+/// Store a directory listing (or a confirmed absence) in the span memo. The clone happens
+/// outside the lock — holding it across a Vec copy would serialise concurrent readers.
+fn remember_dir(key: Option<PathBuf>, value: DirMemoVal) -> io::Result<()> {
+    if let Some(key) = key {
+        let stored = Arc::new(value);
+        dir_memo()
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .insert(key, stored);
+    }
+    Ok(())
 }
 
 /// One entry of a project directory listed through [`read_project_dir`], with the parts of

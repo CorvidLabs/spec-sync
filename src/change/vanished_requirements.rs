@@ -20,21 +20,63 @@
 /// rest of SpecSync asks, which `git_utils` knows read nothing but facts: a `symbolic-ref` with
 /// one more option counts as a possible write and drops every memoized repository fact.
 fn lost_requirements_default_ref(root: &Path) -> Option<String> {
-    let own = git_output(root, &["symbolic-ref", "--short", "HEAD"])
-        .map(|branch| format!("origin/{branch}"));
-    let usable = |candidate: &str| {
-        let commit = format!("{candidate}^{{commit}}");
-        own.as_deref() != Some(candidate)
-            && git_output(root, &["rev-parse", "--verify", commit.as_str()]).is_some()
+    // Every fact here costs one Git process spawn, and on a loaded host a spawn is the
+    // dominant cost of the whole check. The facts are independent read-only repository
+    // facts — the same shapes the sequential version asked, memoized by `git_utils` as
+    // usual — so they are fetched concurrently and the decision runs over the joined
+    // results. A candidate outside `origin/main`/`origin/master` still pays its own
+    // `rev-parse`, exactly as before; the speculative verifications for the two known
+    // candidates are the only extra spawns, and they cost wall time nothing because they
+    // run beside the two `symbolic-ref`s either way.
+    let (own_branch, head_candidate, main_commit, master_commit) = std::thread::scope(|scope| {
+        let own = scope.spawn(|| git_output(root, &["symbolic-ref", "--short", "HEAD"]));
+        let head = scope.spawn(|| {
+            git_output(root, &["symbolic-ref", "--short", "refs/remotes/origin/HEAD"])
+        });
+        let main = scope.spawn(|| git_output(root, &["rev-parse", "--verify", "origin/main^{commit}"]));
+        let master = scope.spawn(|| {
+            git_output(root, &["rev-parse", "--verify", "origin/master^{commit}"])
+        });
+        (
+            join_fact(own),
+            join_fact(head),
+            join_fact(main),
+            join_fact(master),
+        )
+    });
+    let own = own_branch.map(|branch| format!("origin/{branch}"));
+    // `usable` with the commit already fetched: same decision, no spawn.
+    let usable_with = |candidate: &str, commit: &Option<String>| {
+        own.as_deref() != Some(candidate) && commit.is_some()
     };
-    git_output(root, &["symbolic-ref", "--short", "refs/remotes/origin/HEAD"])
-        .filter(|candidate| usable(candidate))
-        .or_else(|| {
-            ["origin/main", "origin/master"]
-                .into_iter()
-                .find(|candidate| usable(candidate))
-                .map(str::to_string)
-        })
+    // `usable` fetching the commit itself: for a candidate the speculation did not cover.
+    let usable_live = |candidate: &str| {
+        if own.as_deref() == Some(candidate) {
+            return false;
+        }
+        let commit = format!("{candidate}^{{commit}}");
+        git_output(root, &["rev-parse", "--verify", commit.as_str()]).is_some()
+    };
+    if let Some(candidate) = head_candidate {
+        let ok = match candidate.as_str() {
+            "origin/main" => usable_with(&candidate, &main_commit),
+            "origin/master" => usable_with(&candidate, &master_commit),
+            _ => usable_live(&candidate),
+        };
+        if ok {
+            return Some(candidate);
+        }
+    }
+    [("origin/main", &main_commit), ("origin/master", &master_commit)]
+        .into_iter()
+        .find(|(candidate, commit)| usable_with(candidate, commit))
+        .map(|(candidate, _)| candidate.to_string())
+}
+
+/// Join a scoped fact thread, re-raising a panic in it exactly as the sequential version's
+/// would have propagated: a lost Git fact is never silently downgraded to "unavailable".
+fn join_fact<T>(handle: std::thread::ScopedJoinHandle<T>) -> T {
+    handle.join().unwrap_or_else(|payload| std::panic::panic_any(payload))
 }
 
 /// Where the branch's requirements are compared from, or `None` when there is nothing to compare

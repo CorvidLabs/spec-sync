@@ -134,7 +134,17 @@ fn checked_coverage_or_exit(
     config: &types::SpecSyncConfig,
     format: types::OutputFormat,
 ) -> types::CoverageReport {
-    compute_coverage_checked(root, spec_files, config).unwrap_or_else(|error| {
+    coverage_result_or_exit(compute_coverage_checked(root, spec_files, config), format)
+}
+
+/// The shared consumption point of a computed coverage measurement: an
+/// inconclusive measurement is an error exit with the same shape as before the
+/// measurement moved to a background thread.
+fn coverage_result_or_exit(
+    result: Result<types::CoverageReport, String>,
+    format: types::OutputFormat,
+) -> types::CoverageReport {
+    result.unwrap_or_else(|error| {
         let message = format!("Coverage inconclusive: {error}");
         match format {
             types::OutputFormat::Json => {
@@ -770,6 +780,26 @@ pub fn cmd_check(
     if !collect {
         print_replayed_snapshots(&replayed);
     }
+    // Hide the coverage measurement under the validation pool: it is a read-only
+    // traversal of the tree whose result is first consumed by the gate below, where
+    // the join collects it. Nothing prints or exits between here and there, so the
+    // output order is unchanged; a thread that could not start (or panicked) falls
+    // back to the inline computation. `--fix` rewrites specs between these two
+    // points, so fix runs keep the original inline order.
+    let coverage_warm = if !fix {
+        let (warm_root, warm_specs, warm_config) =
+            (root.to_path_buf(), spec_files.clone(), config.clone());
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::Builder::new()
+            .name("coverage-warm".to_string())
+            .spawn(move || {
+                let _ = tx.send(compute_coverage_checked(&warm_root, &warm_specs, &warm_config));
+            })
+            .is_ok()
+            .then_some(rx)
+    } else {
+        None
+    };
     let mut outcomes = Vec::new();
     let (
         mut total_errors,
@@ -957,7 +987,13 @@ pub fn cmd_check(
 
     // Include staleness warnings in total when --strict
     let effective_warnings = total_warnings + staleness_warnings + git_stale_warnings;
-    let coverage = checked_coverage_or_exit(root, &spec_files, &config, format);
+    let coverage = match coverage_warm.and_then(|rx| rx.recv().ok()) {
+        Some(result) => coverage_result_or_exit(result, format),
+        None => coverage_result_or_exit(
+            compute_coverage_checked(root, &spec_files, &config),
+            format,
+        ),
+    };
 
     // Update hash cache after validation (only when no errors).
     // Specs with warnings are still cached. Their findings are stored in

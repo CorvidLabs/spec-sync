@@ -1,6 +1,6 @@
 use crate::util::local_state::LocalState;
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
+use ring::digest;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::fs;
@@ -200,7 +200,7 @@ impl HashCache {
             let content =
                 crate::util::read_project_bytes(root, path, crate::util::MAX_SOURCE_FILE_BYTES)
                     .ok()?;
-            Some(format!("{:x}", Sha256::digest(&content)))
+            Some(sha256_hex(&content))
         })
     }
 
@@ -395,15 +395,32 @@ pub(crate) fn build_recorded_snapshot(
     (rel, Some(snapshot))
 }
 
-fn update_digest(hasher: &mut Sha256, field: &str, value: &str) {
-    hasher.update((field.len() as u64).to_le_bytes());
+fn update_digest(hasher: &mut digest::Context, field: &str, value: &str) {
+    hasher.update(&(field.len() as u64).to_le_bytes());
     hasher.update(field.as_bytes());
-    hasher.update((value.len() as u64).to_le_bytes());
+    hasher.update(&(value.len() as u64).to_le_bytes());
     hasher.update(value.as_bytes());
 }
 
+
+/// Hex encoding of a SHA-256 digest, matching the `{:x}` formatting of the sha2 backend the
+/// stored `sha256:<hex>` hashes were written with (the digests are byte-identical either way).
+fn sha256_hex(bytes: &[u8]) -> String {
+    let tag = digest::digest(&digest::SHA256, bytes);
+    sha256_hex_of(tag.as_ref())
+}
+
+fn sha256_hex_of(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        out.push(char::from_digit((byte >> 4) as u32, 16).unwrap());
+        out.push(char::from_digit((byte & 0xf) as u32, 16).unwrap());
+    }
+    out
+}
+
 fn validation_snapshot_digest(snapshot: &CachedValidationSnapshot) -> String {
-    let mut hasher = Sha256::new();
+    let mut hasher = digest::Context::new(&digest::SHA256);
     update_digest(
         &mut hasher,
         "snapshot_version",
@@ -420,7 +437,7 @@ fn validation_snapshot_digest(snapshot: &CachedValidationSnapshot) -> String {
     for notice in &snapshot.notices {
         update_digest(&mut hasher, "notice", notice);
     }
-    format!("{:x}", hasher.finalize())
+    sha256_hex_of(hasher.finish().as_ref())
 }
 
 fn validation_input_digest(
@@ -461,7 +478,7 @@ fn validation_input_digest_for_build(
     spec_inventory: &[String],
     mut collected: Option<&mut BTreeMap<String, Option<String>>>,
 ) -> String {
-    let mut hasher = Sha256::new();
+    let mut hasher = digest::Context::new(&digest::SHA256);
     update_digest(
         &mut hasher,
         "cache_format_version",
@@ -537,7 +554,7 @@ fn validation_input_digest_for_build(
             .unwrap_or_else(|| "missing-or-unreadable".to_string());
         update_digest(&mut hasher, "input_state", &state);
     }
-    format!("{:x}", hasher.finalize())
+    sha256_hex_of(hasher.finish().as_ref())
 }
 
 /// What a path is, without following a symlink: `file`, `directory`, `symlink`, `other` or
@@ -1373,7 +1390,7 @@ mod tests {
         global_inputs: &[String],
         spec_inventory: &[String],
     ) -> String {
-        let mut hasher = Sha256::new();
+        let mut hasher = digest::Context::new(&digest::SHA256);
         update_digest(&mut hasher, "cache_format_version", "1");
         update_digest(&mut hasher, "specsync_version", env!("CARGO_PKG_VERSION"));
         let mut inventory = spec_inventory.to_vec();
@@ -1402,7 +1419,7 @@ mod tests {
                 .unwrap_or_else(|| "missing-or-unreadable".to_string());
             update_digest(&mut hasher, "input_state", &state);
         }
-        format!("{:x}", hasher.finalize())
+        sha256_hex_of(hasher.finish().as_ref())
     }
 
     /// A spec whose `requirements.md` repeats one ID, which this build refuses (#865).

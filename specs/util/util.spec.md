@@ -31,6 +31,8 @@ Provides small shared utility functions used by validators, fix suggestions, and
 | `end_consistent_reads` | (none) | `()` | Stop the consistent view: reads after this point observe the live tree again. A run ends the span when it is done reading, so long-lived processes and later commands are unaffected |
 | `consistent_reads_active` | (none) | `bool` | Whether a consistent-reads span is currently active |
 | `memoized_file_hash` | `key, compute` | `Option<String>` | Within an active span, memoise a file's computed digest by path (the memoised content cannot change mid-span, so its digest cannot either); outside a span it is a plain call to `compute`. The stale direction is always safe: a missing entry only costs a re-hash |
+| `memoized_path_exists` | `path` | `bool` | `Path::exists` behind the consistent-reads span: the first observation of a path — a confirmed absence included — serves every later call within the span; outside a span it is a plain call. Companion discovery stats the same names per spec directory on every digest pass, classify and cache update; the stale direction is safe in the same class as the read and hash memos (a mid-run appearance or disappearance leaves the recorded snapshot bound to the validation-time view, and the next run's replay mismatch re-validates) |
+| `memoized_stat_kind` | `path` | `StatKind` | The `fs::symlink_metadata` kind of a path behind the consistent-reads span, without following a final symlink; outside a span it is a plain call. The digest's entry-kind bindings ask the same question about every history and lesson entry on every pass |
 | `MAX_STATE_FILE_BYTES` | constant | `u64` | 4 MiB: the bound for policy, config and state files and change records |
 | `MAX_SPEC_FILE_BYTES` | constant | `u64` | 8 MiB: the bound for spec files, companions, history fragments, templates and hook files |
 | `MAX_SOURCE_FILE_BYTES` | constant | `u64` | 8 MiB: the bound for source and schema files |
@@ -73,6 +75,7 @@ Provides small shared utility functions used by validators, fix suggestions, and
 | `LocalState` | A handle on a project's local state folder outside the work tree, and its path for messages (REQ-util-006) |
 | `RefusedLocalState` | A local state location SpecSync will not use, with the reason, carried inside an `io::Error` |
 | `ProjectDirEntry` | One entry of a project directory listed through `read_project_dir`, with the parts of `std::fs::DirEntry` callers use (REQ-util-010) |
+| `StatKind` | What `fs::symlink_metadata` reports about a path without following a final symlink: `Symlink`, `File`, `Directory`, `Other` or `Missing` |
 
 ## Invariants
 

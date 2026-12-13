@@ -554,6 +554,7 @@ pub fn begin_consistent_reads() {
     read_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
     file_hash_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
     dir_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
+    stat_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
     READ_MEMO_ENABLED.store(true, Ordering::SeqCst);
 }
 
@@ -563,6 +564,7 @@ pub fn end_consistent_reads() {
     read_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
     file_hash_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
     dir_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
+    stat_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
 }
 
 /// Whether a consistent-reads span is active.
@@ -585,6 +587,98 @@ enum DirMemoVal {
 
 fn dir_memo() -> &'static Mutex<HashMap<PathBuf, Arc<DirMemoVal>>> {
     DIR_MEMO.get_or_init(Default::default)
+}
+
+/// What `fs::symlink_metadata` says about a path without following a final symlink, as the
+/// digest's entry-kind binding reports it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StatKind {
+    Symlink,
+    File,
+    Directory,
+    Other,
+    Missing,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct StatMemoVal {
+    /// `Path::exists` (stat, following symlinks): companion discovery asks this.
+    exists: bool,
+    /// `fs::symlink_metadata` kind (lstat): the entry-kind bindings ask this.
+    kind: StatKind,
+}
+
+static STAT_MEMO: OnceLock<Mutex<HashMap<PathBuf, StatMemoVal>>> = OnceLock::new();
+
+fn stat_memo() -> &'static Mutex<HashMap<PathBuf, StatMemoVal>> {
+    STAT_MEMO.get_or_init(Default::default)
+}
+
+fn stat_compute(path: &Path) -> StatMemoVal {
+    let kind = match std::fs::symlink_metadata(path) {
+        Ok(metadata) if metadata.file_type().is_symlink() => StatKind::Symlink,
+        Ok(metadata) if metadata.is_file() => StatKind::File,
+        Ok(metadata) if metadata.is_dir() => StatKind::Directory,
+        Ok(_) => StatKind::Other,
+        Err(_) => StatKind::Missing,
+    };
+    StatMemoVal {
+        exists: std::fs::metadata(path).is_ok(),
+        kind,
+    }
+}
+
+/// [`Path::exists`] behind the consistent-reads span: companion discovery stats the same
+/// handful of names per spec directory on every digest pass, classify and cache update —
+/// thousands of stats per run for answers the span already fixed. Within one span the memo
+/// serves the first observation (a confirmed absence included — legacy companion names are
+/// usually missing); outside a span this is a plain call. The stale direction is safe, the
+/// same class as the read and hash memos: a path appearing or vanishing mid-run leaves the
+/// recorded snapshot bound to the validation-time view, and the next run's replay mismatch
+/// re-validates.
+pub fn memoized_path_exists(path: &Path) -> bool {
+    if !READ_MEMO_ENABLED.load(Ordering::Relaxed) {
+        return path.exists();
+    }
+    if let Some(value) = stat_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .get(path)
+        .copied()
+    {
+        return value.exists;
+    }
+    // The stats happen outside the lock; only the map touches it (the #21 convoy lesson).
+    let value = stat_compute(path);
+    stat_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .insert(path.to_path_buf(), value);
+    value.exists
+}
+
+/// [`StatKind`] of a path as `fs::symlink_metadata` reports it, behind the consistent-reads
+/// span. The digest passes bind every history and lesson entry's kind twice per run; the span
+/// memo serves the second pass (and the cache update's) without the syscalls. Outside a span
+/// this is a plain call.
+pub fn memoized_stat_kind(path: &Path) -> StatKind {
+    if !READ_MEMO_ENABLED.load(Ordering::Relaxed) {
+        return stat_compute(path).kind;
+    }
+    if let Some(value) = stat_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .get(path)
+        .copied()
+    {
+        return value.kind;
+    }
+    let value = stat_compute(path);
+    stat_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .insert(path.to_path_buf(), value);
+    value.kind
 }
 
 /// [`HashCache::hash_file`] behind the consistent-reads span: within one span the memoised
@@ -1683,5 +1777,60 @@ mod tests {
                 .kind(),
             io::ErrorKind::InvalidData
         );
+    }
+
+    /// The span is process-global: keep the two stat-memo tests from interleaving spans.
+    static STAT_MEMO_TEST_LOCK: Mutex<()> = Mutex::new(());
+
+    #[test]
+    fn test_stat_memo_serves_the_span_and_ends_with_it() {
+        let _guard = STAT_MEMO_TEST_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        std::fs::create_dir(root.join("sub")).unwrap();
+        std::fs::write(root.join("spec.md"), b"spec").unwrap();
+        let spec = root.join("spec.md");
+        let absent = root.join("context.md");
+
+        // Outside a span: plain calls, nothing memoised.
+        assert!(!memoized_path_exists(&absent));
+        assert_eq!(memoized_stat_kind(&spec), StatKind::File);
+        assert_eq!(memoized_stat_kind(&absent), StatKind::Missing);
+
+        begin_consistent_reads();
+        assert!(consistent_reads_active());
+        assert!(memoized_path_exists(&spec));
+        assert!(!memoized_path_exists(&absent));
+        assert_eq!(memoized_stat_kind(&spec), StatKind::File);
+        assert_eq!(memoized_stat_kind(&root.join("sub")), StatKind::Directory);
+
+        // Within the span the first observation is served: the file appears, the answer holds.
+        std::fs::write(&absent, b"late").unwrap();
+        assert!(!memoized_path_exists(&absent));
+        assert_eq!(memoized_stat_kind(&absent), StatKind::Missing);
+        end_consistent_reads();
+
+        // After the span: the live tree again.
+        assert!(memoized_path_exists(&absent));
+        assert_eq!(memoized_stat_kind(&absent), StatKind::File);
+    }
+
+    #[test]
+    fn test_stat_memo_kind_does_not_follow_symlinks() {
+        let _guard = STAT_MEMO_TEST_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let target = root.join("target.md");
+        std::fs::write(&target, b"x").unwrap();
+        let link = root.join("link.md");
+        std::os::unix::fs::symlink(&target, &link).unwrap();
+
+        begin_consistent_reads();
+        // lstat semantics: a symlink reports Symlink even though its target exists,
+        // while Path::exists (stat) follows it.
+        assert_eq!(memoized_stat_kind(&link), StatKind::Symlink);
+        assert!(memoized_path_exists(&link));
+        end_consistent_reads();
+        assert_eq!(memoized_stat_kind(&link), StatKind::Symlink);
     }
 }

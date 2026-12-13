@@ -543,12 +543,12 @@ fn validation_input_digest_for_build(
 /// What a path is, without following a symlink: `file`, `directory`, `symlink`, `other` or
 /// `missing`.
 fn entry_kind(path: &Path) -> &'static str {
-    match fs::symlink_metadata(path) {
-        Ok(metadata) if metadata.file_type().is_symlink() => "symlink",
-        Ok(metadata) if metadata.is_file() => "file",
-        Ok(metadata) if metadata.is_dir() => "directory",
-        Ok(_) => "other",
-        Err(_) => "missing",
+    match crate::util::memoized_stat_kind(path) {
+        crate::util::StatKind::Symlink => "symlink",
+        crate::util::StatKind::File => "file",
+        crate::util::StatKind::Directory => "directory",
+        crate::util::StatKind::Other => "other",
+        crate::util::StatKind::Missing => "missing",
     }
 }
 
@@ -633,25 +633,25 @@ fn find_companion_files(spec_path: &Path) -> (Vec<PathBuf>, Vec<PathBuf>) {
     // Check plain companion names (current convention)
     for name in COMPANION_REQ_NAMES {
         let path = parent.join(name);
-        if path.exists() {
+        if crate::util::memoized_path_exists(&path) {
             req_files.push(path);
         }
     }
     for name in COMPANION_OTHER_NAMES {
         let path = parent.join(name);
-        if path.exists() {
+        if crate::util::memoized_path_exists(&path) {
             other_files.push(path);
         }
     }
 
     // Check legacy prefixed names ({module}.req.md, etc.)
     let legacy_req = parent.join(format!("{module}.{COMPANION_REQ_LEGACY_SUFFIX}"));
-    if legacy_req.exists() && !req_files.contains(&legacy_req) {
+    if crate::util::memoized_path_exists(&legacy_req) && !req_files.contains(&legacy_req) {
         req_files.push(legacy_req);
     }
     for suffix in COMPANION_OTHER_LEGACY_SUFFIXES {
         let legacy = parent.join(format!("{module}.{suffix}"));
-        if legacy.exists() && !other_files.contains(&legacy) {
+        if crate::util::memoized_path_exists(&legacy) && !other_files.contains(&legacy) {
             other_files.push(legacy);
         }
     }

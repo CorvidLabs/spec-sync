@@ -295,16 +295,16 @@ pub fn cached_unmerged_paths(root: &Path) -> Option<HashSet<String>> {
     static CACHE: LazyLock<Mutex<HashMap<std::path::PathBuf, Option<HashSet<String>>>>> =
         LazyLock::new(|| Mutex::new(HashMap::new()));
 
-    let key = root.to_path_buf();
-    if let Ok(cache) = CACHE.lock()
-        && let Some(hit) = cache.get(&key)
-    {
+    // The probe runs under the cache lock: validation asks this from a pool, and a
+    // check-then-act probe lets two workers miss the same entry and each spawn a `git`
+    // process for the same answer. One spawn, and the second worker waits only for the
+    // first's answer instead of duplicating it.
+    let mut cache = CACHE.lock().unwrap_or_else(|p| p.into_inner());
+    if let Some(hit) = cache.get(root) {
         return hit.clone();
     }
     let probed = unmerged_paths(root);
-    if let Ok(mut cache) = CACHE.lock() {
-        cache.insert(key, probed.clone());
-    }
+    cache.insert(root.to_path_buf(), probed.clone());
     probed
 }
 

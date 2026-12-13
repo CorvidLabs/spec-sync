@@ -374,6 +374,22 @@ pub fn cmd_check(
         crate::util::begin_consistent_reads();
     }
 
+    // Warm the process-lifetime unmerged-paths cache while discovery, classification and the
+    // lost-requirements pass run: the first validation worker that asks `cached_unmerged_paths`
+    // would otherwise pay the `git diff --diff-filter=U` spawn itself (~10-25ms of child-process
+    // wall time on a loaded host). The answer is the same one the cache would have produced at
+    // first ask — the cache is process-scoped either way — and a spawn failure leaves the cache
+    // empty, so consumers simply compute it themselves exactly as before. Detached: a run that
+    // ends before anyone asks loses nothing.
+    {
+        let warm_root = root.to_path_buf();
+        let _ = std::thread::Builder::new()
+            .name("unmerged-paths-warm".to_string())
+            .spawn(move || {
+                let _ = crate::merge::cached_unmerged_paths(&warm_root);
+            });
+    }
+
     // Always allow the empty-specs case through: `check` handles it itself below,
     // where a requested coverage/enforcement gate is still evaluated (the shared
     // early-exit would `exit(0)` and silently pass the gate — and emit a non-JSON

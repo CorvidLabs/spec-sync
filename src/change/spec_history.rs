@@ -389,6 +389,24 @@ pub fn scan_history_fragments(
     (fragments, errors)
 }
 
+/// Prefetch every fragment's content into the run's in-flight content memo. The validation
+/// scan reads each fragment beside a spec anyway; a background thread does the opens while
+/// the validation pool still has I/O slack, so the scan's reads are memo hits. Refusals and
+/// missing entries are never memoised, so the scan re-reads them live exactly as it would
+/// without a warm — the answers cannot differ. Listing and content share the in-flight memos
+/// `scan_history_fragments` reads through, so the warm serves both the listing and the reads.
+pub(crate) fn warm_history_fragment_reads(root: &Path, spec_paths: &[PathBuf]) {
+    for spec_path in spec_paths {
+        let directory = spec_history_dir(spec_path);
+        let Ok(entries) = crate::util::read_project_dir(root, &directory) else {
+            continue;
+        };
+        for path in entries {
+            let _ = crate::util::read_project_string(root, &path, crate::util::MAX_SPEC_FILE_BYTES);
+        }
+    }
+}
+
 /// A spec's `## Change Log` table: the header and separator lines and the rows, as written.
 struct ChangeLogTable {
     header: Vec<String>,

@@ -354,6 +354,7 @@ Provides the SpecSync verified spec-driven development lifecycle: one scope appr
 | `LostRequirementsWarm` | Guard + default-branch facts pre-spawned at command start and joined at the lost-req consumption point; a failed spawn or panicked fetch re-fetches inline, so the decision is exactly the sequential version's |
 | `spawn` | Start the lost-req guard + facts fetch on a named background thread; `None` when the thread cannot start |
 | `project_lost_requirements_warm` | `project_lost_requirements` consuming a warm fetch: joined guard decides `Ok(None)`, joined facts feed the comparison |
+| `warm_history_fragment_reads` | Prefetch each spec's `history/` fragment contents and listings into the run's in-flight memos so the validation scan's reads are memo hits; refusals and absences are never memoised, so scan answers cannot differ |
 
 Acceptance Criteria
 

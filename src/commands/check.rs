@@ -818,6 +818,20 @@ pub fn cmd_check(
     } else {
         None
     };
+    // Warm the history-fragment reads under the validation pool: each validated spec's
+    // `history/` fragments are read once per run by the validation scan, and on this host
+    // the opens cost more than the bytes. A background thread fills the in-flight content
+    // memo while the pool still has I/O slack; the scan's reads become memo hits. Same
+    // answers either way — refusals and absences are never memoised, so the scan re-reads
+    // them live. `--fix` never enables the memo, so fix runs skip the warm.
+    if !fix {
+        let (warm_root, warm_specs) = (root.to_path_buf(), specs_to_validate.clone());
+        let _ = std::thread::Builder::new()
+            .name("history-warm".to_string())
+            .spawn(move || {
+                crate::change::warm_history_fragment_reads(&warm_root, &warm_specs);
+            });
+    }
     let mut outcomes = Vec::new();
     let (
         mut total_errors,

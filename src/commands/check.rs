@@ -400,6 +400,18 @@ pub fn cmd_check(
             });
     }
 
+    // Warm the lost-requirements guard + default-branch facts (five independent read-only Git
+    // spawns) on a background thread now: at the strict lost-req phase the run joins them
+    // instead of fetching, so the fetch overlaps discovery and classification instead of
+    // sitting serially in front of the comparison. A spawn failure leaves `None` and the
+    // phase fetches inline exactly as before; a run that exits before the phase loses nothing
+    // (the handle drops detached, like the unmerged-paths warm above).
+    let lost_req_warm = if strict {
+        crate::change::LostRequirementsWarm::spawn(root)
+    } else {
+        None
+    };
+
     // Always allow the empty-specs case through: `check` handles it itself below,
     // where a requested coverage/enforcement gate is still evaluated (the shared
     // early-exit would `exit(0)` and silently pass the gate — and emit a non-JSON
@@ -447,7 +459,13 @@ pub fn cmd_check(
     let mut history_errors = Vec::new();
     let mut history_notices = Vec::new();
     if strict && crate::change::sdd_enabled_here_or_at_comparison_base(root) {
-        match crate::change::project_lost_requirements(root, "specsync check --strict") {
+        let lost_req = match lost_req_warm {
+            Some(warm) => {
+                crate::change::project_lost_requirements_warm(root, "specsync check --strict", warm)
+            }
+            None => crate::change::project_lost_requirements(root, "specsync check --strict"),
+        };
+        match lost_req {
             Ok(Some(note)) => history_notices.push(note),
             Ok(None) => {}
             Err(error) => history_errors.push(error),

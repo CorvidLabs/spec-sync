@@ -351,6 +351,9 @@ Provides the SpecSync verified spec-driven development lifecycle: one scope appr
 | `file_name` | Resolve an adaptive artifact to its safe Markdown filename |
 | `is_clean` | Return true when a ledger backfill recorded no per-change failures |
 | `is_degraded` | Return true when at least one workspace could not be read, so no caller may draw a conclusion from a missing record |
+| `LostRequirementsWarm` | Guard + default-branch facts pre-spawned at command start and joined at the lost-req consumption point; a failed spawn or panicked fetch re-fetches inline, so the decision is exactly the sequential version's |
+| `spawn` | Start the lost-req guard + facts fetch on a named background thread; `None` when the thread cannot start |
+| `project_lost_requirements_warm` | `project_lost_requirements` consuming a warm fetch: joined guard decides `Ok(None)`, joined facts feed the comparison |
 
 Acceptance Criteria
 

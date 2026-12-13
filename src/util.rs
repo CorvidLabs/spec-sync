@@ -156,6 +156,19 @@ fn confinement(canonical_root: &Path) -> Arc<Confinement> {
 /// the repository around it, such as a ZIP unpacked inside a home folder kept under Git, is
 /// confined to itself, so its links cannot reach the person's own files (REQ-util-007).
 fn work_tree_confinement(canonical_root: &Path) -> Option<Confinement> {
+    if let Some((top, git_dir)) = native_work_tree_facts(canonical_root) {
+        // The project root IS the work tree's top, so the prefix is empty and the
+        // part-of-the-work-tree question does not arise (REQ-util-007 decides on an empty
+        // prefix in favor of the work tree).
+        let prefix = PathBuf::new();
+        let work_tree = Some((top.clone(), prefix.clone()));
+        return Some(Confinement {
+            top,
+            prefix,
+            git_dir: Some(git_dir),
+            work_tree,
+        });
+    }
     let mut command = std::process::Command::new("git");
     command
         .args(["rev-parse", "--show-toplevel", "--absolute-git-dir"])
@@ -189,6 +202,42 @@ fn work_tree_confinement(canonical_root: &Path) -> Option<Confinement> {
             work_tree,
         }
     })
+}
+
+/// Answer the one question `git rev-parse --show-toplevel --absolute-git-dir` asks when the
+/// filesystem alone forces the answer, without spawning Git: the project root is the work
+/// tree's top when it holds a complete `.git` directory of its own, because Git's discovery
+/// stops at the first `.git` it meets. Every detail that could move Git's answer declines the
+/// fast path — Git answers instead:
+/// - any `GIT_*` environment variable (ceiling directories, config parameters, …),
+/// - a root Git's dubious-ownership check would refuse: its owner is not us. (`safe.directory`
+///   entries can only relax that check, never tighten it, so a root we own is always accepted
+///   and a root we do not own always goes to Git),
+/// - a `.git` that is not a directory (a submodule or linked worktree's gitfile), or one that
+///   lacks the HEAD/objects/refs skeleton Git requires to treat a directory as a repository.
+/// A non-`.git`-named or case-variant Git directory on a case-sensitive volume also declines,
+/// because `join(".git")` would not find it — exactly when the spawn path must decide.
+#[cfg(unix)]
+fn native_work_tree_facts(canonical_root: &Path) -> Option<(PathBuf, PathBuf)> {
+    use std::os::unix::fs::MetadataExt;
+    if std::env::vars_os()
+        .any(|(key, _)| key.as_encoded_bytes().starts_with(b"GIT_"))
+    {
+        return None;
+    }
+    let dot_git = canonical_root.join(".git");
+    let meta = std::fs::metadata(&dot_git).ok()?;
+    if !meta.is_dir() || meta.uid() != unsafe { libc::geteuid() } {
+        return None;
+    }
+    for part in ["HEAD", "objects", "refs"] {
+        if !dot_git.join(part).exists() {
+            return None;
+        }
+    }
+    // Git reports the Git directory resolved through symlinks; so do we.
+    let git_dir = dot_git.canonicalize().ok()?;
+    Some((canonical_root.to_path_buf(), git_dir))
 }
 
 /// The folder the project file functions confine `canonical_root` to: the enclosing work tree's

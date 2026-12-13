@@ -710,7 +710,7 @@ pub(super) fn run_validation_with_suppressions(
     let validation_threads = std::thread::available_parallelism()
         .map(|n| n.get())
         .unwrap_or(1)
-        .clamp(1, 2);
+        .clamp(1, 4);
     let collect_validated = || {
         spec_files
             .par_iter()

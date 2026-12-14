@@ -1,6 +1,6 @@
 ---
 id: the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
-state: approved
+state: verifying
 type: feature
 base_commit: 93bd35042adca0b185cf9615038bb42c0b8c4ca9
 ---

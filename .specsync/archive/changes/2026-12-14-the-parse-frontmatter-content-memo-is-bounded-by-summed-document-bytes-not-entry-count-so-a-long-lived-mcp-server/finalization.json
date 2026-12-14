@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server",
+  "implementation_commit": "9fde7c5d3a437e7539408e3c03b5367e798f7d6c",
+  "implementation_tree": "75a6dc9b908d76cbcbfacd5183cef6d46da867e8",
+  "contract_digest": "5ad0c5dc40f6e1aab3940137d76653c2772992956008fda5fbfbd5c433bfbff9",
+  "workspace_digest": "113671a4fb76e67b17fa50442579bacb6cb421ac10b68a2b2c4dcdad4bc85b28",
+  "closing_digest": "79a39def3dced5c9a7374ed38a4a7acedb89d0ba10df4532bed054bc726cd165",
+  "review_digest": "5085141072c074a6e1e218f1687713a8dd86aeb35813bd822d7808540f253b79",
+  "finalization_digest": "eafec54695abb43567740c90c97c7b1828a36623b035661532cfdb983741ca8d",
+  "timestamp": 1797258491
+}

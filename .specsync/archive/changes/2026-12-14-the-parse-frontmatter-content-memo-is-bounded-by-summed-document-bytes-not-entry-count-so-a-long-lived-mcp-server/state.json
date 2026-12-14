@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "workflow_version": 3,
+  "workflow_origin_version": 2,
+  "id": "the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server",
+  "slug": "the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server",
+  "title": "The-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server-cannot-grow-it-unboundedly",
+  "description": "the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server-cannot-grow-it-unboundedly",
+  "kind": "feature",
+  "state": "archived",
+  "canonical_applied": true,
+  "base_commit": "93bd35042adca0b185cf9615038bb42c0b8c4ca9",
+  "created_at": 1797227192,
+  "updated_at": 1797258496,
+  "affected_specs": [
+    "parser"
+  ],
+  "affected_paths": [
+    "src/parser.rs",
+    "tests",
+    "specs/parser",
+    "changelog.d"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "AC1: the parse_frontmatter content memo is bounded by a summed byte budget over memoised documents, not entry count alone. AC2: documents above a size threshold are not memoised (or evict per the budget); repeated large snapshots never grow the memo past the budget. AC3: CLI check-run behavior is unchanged (same memo hits on the 181-spec workload); cargo test --release all targets passes."
+  ],
+  "selected_artifacts": [
+    "context",
+    "requirements",
+    "plan",
+    "tasks",
+    "testing",
+    "docs"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "Issue #1175 (Codex review finding 3216083330, triaged with Leif, deferred from #1172). Constraints: no T4 re-sweeps; coverage traversal off limits; digest semantics frozen; syscall/spawn cuts pay on this host; paired A/B >=13 pairs quiet window for any benchmark claim.",
+    "public_contract": "no"
+  }
+}

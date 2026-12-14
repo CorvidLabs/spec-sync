@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server",
+      "reviewer": "0xLeif",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "9fde7c5d3a437e7539408e3c03b5367e798f7d6c",
+      "contract_digest": "5ad0c5dc40f6e1aab3940137d76653c2772992956008fda5fbfbd5c433bfbff9",
+      "execution_digest": "3ad75818dae03056c6114c57e12594bb631a7107b3982c935e8f33d98739918c",
+      "workspace_digest": "113671a4fb76e67b17fa50442579bacb6cb421ac10b68a2b2c4dcdad4bc85b28",
+      "timestamp": 1797258433,
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "ship 1175",
+        "where": "pi chat (this session), message 'Merge 464, yes, and ship 1175', 2026-12-14",
+        "recorded_by": "GLM-5.3-Flash orchestrator (pi, omlx)"
+      }
+    }
+  ]
+}

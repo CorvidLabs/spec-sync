@@ -6,6 +6,7 @@ use serde::de::{IgnoredAny, MapAccess, SeqAccess, Visitor};
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::collections::HashSet;
+use std::collections::VecDeque;
 use std::fmt;
 use std::sync::{Arc, LazyLock, Mutex, OnceLock};
 
@@ -331,6 +332,93 @@ fn checked_issue_reference_error(error: serde_saphyr::Error) -> String {
     }
 }
 
+/// One entry of the frontmatter parse memo: the parsed result, and the document
+/// bytes it occupies in the memo's byte budget.
+struct MemoEntry {
+    bytes: usize,
+    parsed: Option<Arc<ParsedSpec>>,
+}
+
+/// A content-keyed memo of parsed frontmatter, bounded by a summed byte budget.
+///
+/// The sum of the documents it holds never exceeds `budget`: on insert, the
+/// oldest entries are evicted first until the new document fits, and a single
+/// document whose own bytes exceed the budget is never memoised. The map stays
+/// keyed by full document bytes, and malformed results (no frontmatter) are
+/// memoised too.
+struct FrontmatterMemo {
+    budget: usize,
+    /// Insertion order, oldest first, for oldest-first eviction.
+    order: VecDeque<String>,
+    entries: HashMap<String, MemoEntry>,
+    /// Sum of the document bytes currently held.
+    total_bytes: usize,
+}
+
+impl FrontmatterMemo {
+    fn new(budget: usize) -> Self {
+        Self {
+            budget,
+            order: VecDeque::new(),
+            entries: HashMap::new(),
+            total_bytes: 0,
+        }
+    }
+
+    /// The memoised parse for `content`, if the content is held: `Some(None)` for
+    /// a memoised malformed result, `Some(Some(parsed))` for a valid one, `None`
+    /// on a miss.
+    fn get(&self, content: &str) -> Option<Option<Arc<ParsedSpec>>> {
+        self.entries
+            .get(content)
+            .map(|entry| entry.parsed.as_ref().cloned())
+    }
+
+    /// Record the parse for `content`, evicting oldest entries first until it
+    /// fits the budget. A document above the budget is never recorded.
+    ///
+    /// A duplicate insert (two threads can both miss the memo and both insert
+    /// the same content) removes the previous entry and its order position
+    /// first, so bytes are never double-counted and no stale slot accumulates.
+    fn insert(&mut self, content: &str, parsed: Option<ParsedSpec>) {
+        let bytes = content.len();
+        if bytes > self.budget {
+            return;
+        }
+        if let Some(old) = self.entries.remove(content) {
+            self.total_bytes -= old.bytes;
+            // O(n) over the budget-bounded entry count, keeping the one-slot-per-entry
+            // invariant exact.
+            self.order.retain(|key| key != content);
+        }
+        while self.total_bytes + bytes > self.budget {
+            match self.order.pop_front() {
+                Some(old) => {
+                    if let Some(entry) = self.entries.remove(&old) {
+                        self.total_bytes -= entry.bytes;
+                    }
+                }
+                None => break,
+            }
+        }
+        self.order.push_back(content.to_string());
+        self.entries.insert(
+            content.to_string(),
+            MemoEntry {
+                bytes,
+                parsed: parsed.map(Arc::new),
+            },
+        );
+        self.total_bytes += bytes;
+    }
+}
+
+/// The byte budget of the frontmatter parse memo: the sum of the documents it holds
+/// never exceeds this. A few MB covers the whole CLI spec workload (a few MB total),
+/// so its memo hits are unchanged, while a long-lived process (e.g. the MCP server)
+/// cannot grow the memo toward GBs.
+const PARSE_MEMO_BUDGET: usize = 4 * 1024 * 1024; // 4 MiB
+
 /// Parse YAML frontmatter from a spec file.
 /// Zero-dependency YAML: uses regex, no YAML parser needed.
 ///
@@ -355,25 +443,25 @@ fn checked_issue_reference_error(error: serde_saphyr::Error) -> String {
 pub fn parse_frontmatter(content: &str) -> Option<ParsedSpec> {
     // A content-keyed memo: parsing is a pure function of the document, and one run parses the
     // same specs several times (validation, coverage's specced-file collection, ownership
-    // pre-passes). The map is bounded — past the cap it starts over — so long-lived processes
-    // cannot grow it without limit. Malformed results (no frontmatter) are memoised too.
-    const PARSE_MEMO_MAX: usize = 512;
-    static PARSE_MEMO: OnceLock<Mutex<HashMap<String, Option<Arc<ParsedSpec>>>>> = OnceLock::new();
-    let memo = PARSE_MEMO.get_or_init(Default::default);
+    // pre-passes). The memo is bounded by a summed byte budget over the documents it holds —
+    // on insert, the oldest entry is evicted first until the new document fits, and a document
+    // above the budget is never memoised — so a long-lived process cannot grow it without limit
+    // however large the individual documents are. Malformed results (no frontmatter) are
+    // memoised too.
+    static PARSE_MEMO: OnceLock<Mutex<FrontmatterMemo>> = OnceLock::new();
+    let memo = PARSE_MEMO.get_or_init(|| Mutex::new(FrontmatterMemo::new(PARSE_MEMO_BUDGET)));
     {
         let guard = memo.lock().unwrap_or_else(|p| p.into_inner());
-        if let Some(entry) = guard.get(content) {
-            let parsed = entry.as_ref()?.as_ref().clone();
-            return Some(parsed);
+        if let Some(memoised) = guard.get(content) {
+            // A memoised result: a valid parse, or a memoised malformed one (None).
+            let parsed = memoised?;
+            return Some(parsed.as_ref().clone());
         }
     }
     let parsed = parse_frontmatter_uncached(content);
     {
         let mut guard = memo.lock().unwrap_or_else(|p| p.into_inner());
-        if guard.len() >= PARSE_MEMO_MAX {
-            guard.clear();
-        }
-        guard.insert(content.to_string(), parsed.clone().map(Arc::new));
+        guard.insert(content, parsed.clone());
     }
     parsed
 }
@@ -2497,5 +2585,184 @@ private_extension:
         // ...but real content is still real content.
         let real = "## Purpose\n\nAuthenticates users via OAuth2 and session tokens.\n";
         assert!(section_has_content(real, "Purpose"));
+    }
+
+    // --- REQ-parser-005: the parse memo is bounded by summed document bytes ---
+
+    /// A valid, minimal spec document whose body is exactly `body_bytes` x's.
+    fn memo_test_document(index: usize, body_bytes: usize) -> String {
+        format!(
+            "---\nmodule: memo-test-{index}\nversion: 1\nstatus: active\n---\n\n# Body\n{}",
+            "x".repeat(body_bytes)
+        )
+    }
+
+    /// A minimal parsed spec for memo tests.
+    fn memo_test_parsed() -> ParsedSpec {
+        ParsedSpec {
+            frontmatter: Frontmatter::default(),
+            body: String::new(),
+            errors: Vec::new(),
+            warnings: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn memo_summed_bytes_never_exceeds_budget() {
+        // Repeated inserts of documents that each fit the budget but whose sum
+        // exceeds it: the memo must evict oldest-first, and the summed document
+        // bytes must never exceed the budget.
+        let mut memo = FrontmatterMemo::new(1024);
+        let docs: Vec<String> = (0..100).map(|i| memo_test_document(i, 64)).collect();
+        for doc in &docs {
+            memo.insert(doc, Some(memo_test_parsed()));
+            assert!(
+                memo.total_bytes <= memo.budget,
+                "summed bytes {} exceeded budget {}",
+                memo.total_bytes,
+                memo.budget
+            );
+        }
+        // Newest entries stay, oldest are evicted (oldest-first eviction).
+        assert!(memo.get(&docs[99]).is_some());
+        assert!(memo.get(&docs[98]).is_some());
+        assert!(memo.get(&docs[0]).is_none());
+        assert!(memo.get(&docs[1]).is_none());
+    }
+
+    #[test]
+    fn oversized_document_is_not_memoised() {
+        // A single document above the budget is never memoised, whatever the memo
+        // already holds.
+        let budget = 1024;
+        let doc = memo_test_document(0, budget + 64);
+        assert!(doc.len() > budget);
+        let mut memo = FrontmatterMemo::new(budget);
+        memo.insert(&doc, Some(memo_test_parsed()));
+        assert!(
+            memo.get(&doc).is_none(),
+            "oversized document must not be memoised"
+        );
+        assert_eq!(memo.total_bytes, 0);
+    }
+
+    #[test]
+    fn oversized_document_parses_correctly_on_every_call() {
+        // End-to-end: a document larger than the real memo budget is parsed
+        // correctly every time (and, per `oversized_document_is_not_memoised`,
+        // never memoised — it is simply re-parsed).
+        let doc = memo_test_document(0, PARSE_MEMO_BUDGET + 1024);
+        assert!(doc.len() > PARSE_MEMO_BUDGET);
+        let first = parse_frontmatter(&doc).expect("valid document parses");
+        let second = parse_frontmatter(&doc).expect("valid document parses again");
+        assert_eq!(
+            first.frontmatter.module.as_deref(),
+            second.frontmatter.module.as_deref()
+        );
+        assert_eq!(first.body, second.body);
+        assert_eq!(first.errors, second.errors);
+        assert_eq!(first.warnings, second.warnings);
+        assert_eq!(first.frontmatter.module.as_deref(), Some("memo-test-0"));
+        assert_eq!(
+            first.body,
+            format!("\n# Body\n{}", "x".repeat(PARSE_MEMO_BUDGET + 1024))
+        );
+    }
+
+    #[test]
+    fn small_document_memo_hit_unchanged() {
+        // A document within budget is memoised, and a later lookup returns the
+        // very stored result — not a re-parse.
+        let doc = memo_test_document(0, 64);
+        let mut memo = FrontmatterMemo::new(1024);
+        memo.insert(&doc, Some(memo_test_parsed()));
+        let hit = memo.get(&doc);
+        assert!(hit.is_some(), "small document must be memoised");
+        assert!(Arc::ptr_eq(
+            &hit.unwrap().unwrap(),
+            memo.entries[&doc].parsed.as_ref().unwrap()
+        ));
+    }
+
+    #[test]
+    fn malformed_results_still_memoised() {
+        // Kept from the old memo: a missing-frontmatter result is stored, so
+        // repeated parses of the same malformed document hit the memo.
+        let doc = "no frontmatter here at all";
+        let mut memo = FrontmatterMemo::new(1024);
+        memo.insert(doc, None);
+        let hit = memo.get(doc);
+        assert!(hit.is_some(), "malformed result must be memoised");
+        assert!(hit.unwrap().is_none(), "memoised malformed result is None");
+    }
+
+    /// Test invariant: `order` holds exactly one slot per entry, and
+    /// `total_bytes` equals the sum of the entries' bytes.
+    fn assert_memo_consistent(memo: &FrontmatterMemo) {
+        assert_eq!(memo.order.len(), memo.entries.len());
+        for key in &memo.order {
+            assert!(
+                memo.entries.contains_key(key),
+                "stale order slot for {}",
+                key
+            );
+        }
+        let sum: usize = memo.entries.values().map(|entry| entry.bytes).sum();
+        assert_eq!(memo.total_bytes, sum);
+    }
+
+    #[test]
+    fn duplicate_insert_does_not_double_count() {
+        // Two threads can both miss the memo and insert the same content (the
+        // get-then-insert in `parse_frontmatter` is not atomic): the second
+        // insert must not double-count the bytes or leave a stale order slot.
+        let mut memo = FrontmatterMemo::new(1024);
+        let doc = "a".repeat(10);
+        memo.insert(&doc, Some(memo_test_parsed()));
+        memo.insert(&doc, Some(memo_test_parsed()));
+        assert_eq!(memo.entries.len(), 1);
+        assert_eq!(memo.order.len(), 1);
+        assert_eq!(memo.total_bytes, 10);
+        assert!(memo.get(&doc).is_some());
+    }
+
+    #[test]
+    fn duplicate_inserts_and_evictions_keep_accounting_exact() {
+        // A mix of duplicate inserts, fresh keys, and evictions must leave the
+        // accounting exact at every step. The budget is large enough that
+        // duplicates accumulate before any eviction, so double-counting cannot
+        // be masked by the eviction loop.
+        let mut memo = FrontmatterMemo::new(1000);
+        let mut docs: Vec<String> = Vec::new();
+        for i in 0..50 {
+            if i % 3 == 0 {
+                let doc = memo_test_document(i, 20);
+                docs.push(doc.clone());
+                memo.insert(&doc, Some(memo_test_parsed()));
+            } else {
+                // Duplicate of an earlier document (it may have been evicted
+                // already — inserting it then is a fresh insert, which is fine).
+                let doc = docs[i % docs.len()].clone();
+                memo.insert(&doc, Some(memo_test_parsed()));
+            }
+            assert_memo_consistent(&memo);
+        }
+        assert!(memo.total_bytes <= memo.budget);
+    }
+
+    #[test]
+    fn parse_frontmatter_small_document_results_still_match() {
+        // End-to-end regression guard: repeated parsing of a small document
+        // returns equal results.
+        let doc = memo_test_document(0, 64);
+        let first = parse_frontmatter(&doc).unwrap();
+        let second = parse_frontmatter(&doc).unwrap();
+        assert_eq!(
+            first.frontmatter.module.as_deref(),
+            second.frontmatter.module.as_deref()
+        );
+        assert_eq!(first.body, second.body);
+        assert_eq!(first.errors, second.errors);
+        assert_eq!(first.warnings, second.warnings);
     }
 }

@@ -7,15 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.4.3] - 2026-12-14
+
 ### Added
 
 - `specsync check` warns on a module's `<module>.3md` lesson file that does not parse or that it cannot read, such as one over the 8 MiB read bound, naming the file, the error and that `context.md` is used instead, so `check --strict` fails on it, as does a strict lifecycle check (`change check --strict`); reading a module's lessons still falls back to `context.md` and never fails a lifecycle command. The file checked is the one named for the spec's module, an entry of that name that is not a regular file is reported too, and a plain `check` reports it after an earlier clean run because every `.3md` beside a spec is now an input of its cached verdict. The change briefing falls back to `context.md` without naming the file it skipped; naming it there is not part of this change (#1060).
 
 ### Changed
 
+- `specsync check --strict --force` on this repository's pre-push workload takes about 102ms, down from about 744ms. One run reuses the canonical root, file bytes, parsed frontmatter, directory listings and stats, and it overlaps coverage measurement and history-fragment reads with validation. The check's output stays the same (#1172).
+
 - Advance the main Action binary default to published 6.4.2 after supported-platform asset and Action checks. Immutable `@v6.4.2` remains at its qualified candidate SHA (`a275ab44`) with default 6.4.1; select `version: '6.4.2'` explicitly with that tag. Current install, migration, adoption and security guidance name 6.4.2.
 
 ### Fixed
+
+- The `parse_frontmatter` memo is bounded by the summed size of the documents it holds (4 MiB) and drops the oldest first. A document larger than the budget is parsed and not stored. Inserting a document that is already stored does not count its bytes twice, so a long-lived process cannot grow the memo without a limit (#1175, #1176).
 
 - `change ship-status` names the open change that has to be archived first, with the same sentence `change ship` prints, and exits 1. Its Next line points at that change, including before a review is recorded for a change that cannot ship yet (#1164).
 
@@ -3947,7 +3953,8 @@ Published from candidate `v6.1.2-rc.2` (d08d2746), qualified on Ubuntu and macOS
   phantom documentation for non-existent exports (errors).
 - Dependency spec cross-referencing and Consumed By section validation.
 
-[Unreleased]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.2...HEAD
+[Unreleased]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.3...HEAD
+[6.4.3]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.2...v6.4.3
 [6.4.2]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.1...v6.4.2
 [6.4.1]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.0...v6.4.1
 [6.4.0]: https://github.com/CorvidLabs/spec-sync/compare/v6.3.0...v6.4.0

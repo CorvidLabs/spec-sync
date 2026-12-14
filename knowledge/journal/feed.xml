@@ -2,9 +2,114 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
 <title>Project journal</title>
 <id>urn:chough:journal</id>
-<updated>2026-11-20T22:52:58Z</updated>
+<updated>2026-12-14T23:11:20Z</updated>
 <author><name>Chough</name></author>
 <link rel="self" href="feed.xml"/>
+  <entry>
+<title>Prepare the SpecSync 6.4.3 candidate so its version pins are covered…</title>
+<id>urn:chough:journal:2026-12-14-prepare-the-specsync-6-4-3-candidate-so-its-version-pins-are</id>
+<updated>2026-12-14T23:11:20Z</updated>
+<link href="2026-12-14-prepare-the-specsync-6-4-3-candidate-so-its-version-pins-are.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>The parse_frontmatter content memo is bounded by summed document bytes</title>
+<id>urn:chough:journal:2026-12-14-the-parse-frontmatter-content-memo-is-bounded-by-summed</id>
+<updated>2026-12-14T14:31:35Z</updated>
+<link href="2026-12-14-the-parse-frontmatter-content-memo-is-bounded-by-summed.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>check reports a broken lesson file on a cached run</title>
+<id>urn:chough:journal:2026-11-25-check-reports-a-broken-lesson-file-on-a-cached-run</id>
+<updated>2026-11-25T02:23:54Z</updated>
+<link href="2026-11-25-check-reports-a-broken-lesson-file-on-a-cached-run.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>The quickstart and two example pages read as published for 6.4.2</title>
+<id>urn:chough:journal:2026-11-24-the-quickstart-and-two-example-pages-read-as-published-for-6-4</id>
+<updated>2026-11-24T22:51:07Z</updated>
+<link href="2026-11-24-the-quickstart-and-two-example-pages-read-as-published-for-6-4.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>Advance the Action default and current guidance to published…</title>
+<id>urn:chough:journal:2026-11-24-advance-the-action-default-and-current-guidance-to-published</id>
+<updated>2026-11-24T22:46:25Z</updated>
+<link href="2026-11-24-advance-the-action-default-and-current-guidance-to-published.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>Delta validation reads a living requirement&apos;s block as the…</title>
+<id>urn:chough:journal:2026-11-24-delta-validation-reads-a-living-requirement-s-block-as-the</id>
+<updated>2026-11-24T21:10:01Z</updated>
+<link href="2026-11-24-delta-validation-reads-a-living-requirement-s-block-as-the.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>check reports a module&apos;s .3md lesson file that does not parse</title>
+<id>urn:chough:journal:2026-11-24-check-reports-a-module-s-3md-lesson-file-that-does-not-parse</id>
+<updated>2026-11-24T21:06:38Z</updated>
+<link href="2026-11-24-check-reports-a-module-s-3md-lesson-file-that-does-not-parse.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>check names each undocumented export&apos;s file from one lookup</title>
+<id>urn:chough:journal:2026-11-24-check-names-each-undocumented-export-s-file-from-one-lookup</id>
+<updated>2026-11-24T21:02:04Z</updated>
+<link href="2026-11-24-check-names-each-undocumented-export-s-file-from-one-lookup.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>A requirement whose SHALL sits at a line edge counts as a normative…</title>
+<id>urn:chough:journal:2026-11-24-a-requirement-whose-shall-sits-at-a-line-edge-counts-as-a</id>
+<updated>2026-11-24T20:57:52Z</updated>
+<link href="2026-11-24-a-requirement-whose-shall-sits-at-a-line-edge-counts-as-a.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>6.4.2: 120 minutes for the macOS candidate lane</title>
+<id>urn:chough:journal:2026-11-24-6-4-2-120-minutes-for-the-macos-candidate-lane</id>
+<updated>2026-11-24T18:47:27Z</updated>
+<link href="2026-11-24-6-4-2-120-minutes-for-the-macos-candidate-lane.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>check --strict keeps the lost-requirements comparison of #1149 when…</title>
+<id>urn:chough:journal:2026-11-24-check-strict-keeps-the-lost-requirements-comparison-of-1149</id>
+<updated>2026-11-24T14:47:48Z</updated>
+<link href="2026-11-24-check-strict-keeps-the-lost-requirements-comparison-of-1149.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>A clean merge-driver union keeps a quoted YAML date quoted</title>
+<id>urn:chough:journal:2026-11-24-a-clean-merge-driver-union-keeps-a-quoted-yaml-date-quoted</id>
+<updated>2026-11-24T00:12:31Z</updated>
+<link href="2026-11-24-a-clean-merge-driver-union-keeps-a-quoted-yaml-date-quoted.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>change adopt --dry-run refuses an unsupported import source as…</title>
+<id>urn:chough:journal:2026-11-24-change-adopt-dry-run-refuses-an-unsupported-import-source-as</id>
+<updated>2026-11-24T00:12:27Z</updated>
+<link href="2026-11-24-change-adopt-dry-run-refuses-an-unsupported-import-source-as.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>check --fix keeps stdout one JSON document in machine formats</title>
+<id>urn:chough:journal:2026-11-24-check-fix-keeps-stdout-one-json-document-in-machine-formats</id>
+<updated>2026-11-24T00:12:23Z</updated>
+<link href="2026-11-24-check-fix-keeps-stdout-one-json-document-in-machine-formats.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>The README and every current documentation page</title>
+<id>urn:chough:journal:2026-11-21-the-readme-and-every-current-documentation-page</id>
+<updated>2026-11-21T15:29:37Z</updated>
+<link href="2026-11-21-the-readme-and-every-current-documentation-page.md"/>
+<category term="shipped"/>
+</entry>
   <entry>
 <title>Cover, as a second no-spec-change change in the 6.4.1 PR</title>
 <id>urn:chough:journal:2026-11-20-cover-as-a-second-no-spec-change-change-in-the-6-4-1-pr</id>
@@ -38,104 +143,6 @@
 <id>urn:chough:journal:2026-11-20-specsync-keeps-its-cache</id>
 <updated>2026-11-20T14:16:13Z</updated>
 <link href="2026-11-20-specsync-keeps-its-cache.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>SpecSync&apos;s hash cache</title>
-<id>urn:chough:journal:2026-11-20-specsync-s-hash-cache</id>
-<updated>2026-11-20T06:21:15Z</updated>
-<link href="2026-11-20-specsync-s-hash-cache.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>Writes, reads and caches a repository can steer stay inside its Git…</title>
-<id>urn:chough:journal:2026-11-20-writes-reads-and-caches-a-repository-can-steer-stay-inside-its</id>
-<updated>2026-11-20T06:14:47Z</updated>
-<link href="2026-11-20-writes-reads-and-caches-a-repository-can-steer-stay-inside-its.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>SpecSync 6.4.0 release preparation on main</title>
-<id>urn:chough:journal:2026-11-20-specsync-6-4-0-release-preparation-on-main</id>
-<updated>2026-11-20T02:19:24Z</updated>
-<link href="2026-11-20-specsync-6-4-0-release-preparation-on-main.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>Journals SpecSync did not write are never replayed</title>
-<id>urn:chough:journal:2026-11-19-journals-specsync-did-not-write-are-never-replayed</id>
-<updated>2026-11-19T19:54:18Z</updated>
-<link href="2026-11-19-journals-specsync-did-not-write-are-never-replayed.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>specsync change approve &lt;id&gt; --dry-run runs the approval&apos;s own checks</title>
-<id>urn:chough:journal:2026-11-19-specsync-change-approve-id-dry-run-runs-the-approval-s-own</id>
-<updated>2026-11-19T19:50:24Z</updated>
-<link href="2026-11-19-specsync-change-approve-id-dry-run-runs-the-approval-s-own.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>Change 3&apos;s call sites covered</title>
-<id>urn:chough:journal:2026-11-19-change-3-s-call-sites-covered</id>
-<updated>2026-11-19T15:58:50Z</updated>
-<link href="2026-11-19-change-3-s-call-sites-covered.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>Project file reads are confined and bounded</title>
-<id>urn:chough:journal:2026-11-19-project-file-reads-are-confined-and-bounded</id>
-<updated>2026-11-19T15:48:22Z</updated>
-<link href="2026-11-19-project-file-reads-are-confined-and-bounded.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>Text change status names a sequence-ledger freeze before the…</title>
-<id>urn:chough:journal:2026-11-19-text-change-status-names-a-sequence-ledger-freeze-before-the</id>
-<updated>2026-11-19T14:43:20Z</updated>
-<link href="2026-11-19-text-change-status-names-a-sequence-ledger-freeze-before-the.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>ship-status reports an archived change&apos;s review as done by finalize…</title>
-<id>urn:chough:journal:2026-11-19-ship-status-reports-an-archived-change-s-review-as-done-by</id>
-<updated>2026-11-19T14:41:20Z</updated>
-<link href="2026-11-19-ship-status-reports-an-archived-change-s-review-as-done-by.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>change ship-status exits 1 when it reports a blocker</title>
-<id>urn:chough:journal:2026-11-19-change-ship-status-exits-1-when-it-reports-a-blocker</id>
-<updated>2026-11-19T14:38:05Z</updated>
-<link href="2026-11-19-change-ship-status-exits-1-when-it-reports-a-blocker.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>Project file writes never leave the project</title>
-<id>urn:chough:journal:2026-11-19-project-file-writes-never-leave-the-project</id>
-<updated>2026-11-19T14:09:03Z</updated>
-<link href="2026-11-19-project-file-writes-never-leave-the-project.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>Fix the four #1086 review findings on history fragments</title>
-<id>urn:chough:journal:2026-11-19-fix-the-four-1086-review-findings-on-history-fragments</id>
-<updated>2026-11-19T14:07:59Z</updated>
-<link href="2026-11-19-fix-the-four-1086-review-findings-on-history-fragments.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>Hash cache never read or written through a link</title>
-<id>urn:chough:journal:2026-11-19-hash-cache-never-read-or-written-through-a-link</id>
-<updated>2026-11-19T14:06:33Z</updated>
-<link href="2026-11-19-hash-cache-never-read-or-written-through-a-link.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>At ship SpecSync writes specs/&lt;module&gt;/history/&lt;change-id&gt;.md…</title>
-<id>urn:chough:journal:2026-11-19-at-ship-specsync-writes-specs-module-history-change-id-md</id>
-<updated>2026-11-19T01:46:35Z</updated>
-<link href="2026-11-19-at-ship-specsync-writes-specs-module-history-change-id-md.md"/>
 <category term="shipped"/>
 </entry>
 </feed>

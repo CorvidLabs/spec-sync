@@ -273,9 +273,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: CorvidLabs/spec-sync@v6.4.2
+      - uses: CorvidLabs/spec-sync@v6.4.3
         with:
-          version: '6.4.2'
+          version: '6.4.3'
           strict: true
           require-coverage: 80
 ```

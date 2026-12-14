@@ -529,94 +529,85 @@ fn extract_with_regex(
 
 /// Filter symbols to only include type-level declarations (class, struct, enum, etc.).
 /// This removes individual functions, variables, constants, and properties.
-fn filter_type_level_exports(content: &str, symbols: &[String], lang: Language) -> Vec<String> {
-    use regex::Regex;
-
-    let type_pattern = match lang {
-        Language::TypeScript => {
-            // Exported ESM declarations, local classes later exported through
+/// The type-level declaration pattern for `lang`, compiled once per process and shared. The
+/// patterns are constants; compiling one fresh for every filtered source file was the cost this
+/// removes. `None` means the language has no type-level declarations to filter by.
+fn type_level_pattern(lang: Language) -> Option<&'static regex::Regex> {
+    static PATTERNS: std::sync::OnceLock<
+        std::collections::HashMap<Language, Option<regex::Regex>>,
+    > = std::sync::OnceLock::new();
+    PATTERNS
+        .get_or_init(|| {
+            use regex::Regex;
+            let mut map = std::collections::HashMap::new();
+        map.insert(Language::TypeScript, // Exported ESM declarations, local classes later exported through
             // CommonJS, and inline CommonJS class assignments.
             Regex::new(
                 r"(?m)(?:\b(?:abstract\s+)?(?:class|interface|type|enum)\s+([A-Za-z_$][A-Za-z0-9_$]*)|(?:module\s*\.\s*)?exports\s*\.\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*(?:abstract\s+)?class\b)",
             )
-            .ok()
-        }
-        Language::Rust => {
-            // Capture optional visibility restriction so narrower-than-crate type names
+            .ok());
+        map.insert(Language::Rust, // Capture optional visibility restriction so narrower-than-crate type names
             // can be discarded before intersecting with the symbol list.
             Regex::new(
                 r"(?m)\bpub\s*(\(\s*[^)]*?\s*\))?\s+(?:struct|enum|trait|type|mod)\s+(\w+)",
             )
-            .ok()
-        }
-        Language::Go => {
-            // Go: type X struct/interface
-            Regex::new(r"(?m)^type\s+([A-Z]\w*)\s+(?:struct|interface)").ok()
-        }
-        Language::Python => {
-            Regex::new(r"(?m)^class\s+(\w+)").ok()
-        }
-        Language::Swift => {
-            Regex::new(
+            .ok());
+        map.insert(Language::Go, // Go: type X struct/interface
+            Regex::new(r"(?m)^type\s+([A-Z]\w*)\s+(?:struct|interface)").ok());
+        map.insert(Language::Python, Regex::new(r"(?m)^class\s+(\w+)").ok());
+        map.insert(Language::Swift, Regex::new(
                 r"(?m)(?:public|open)\s+(?:final\s+)?(?:class|struct|enum|protocol|actor)\s+(\w+)",
             )
-            .ok()
-        }
-        Language::Kotlin => {
-            Regex::new(
+            .ok());
+        map.insert(Language::Kotlin, Regex::new(
                 r"(?m)(?:public\s+|open\s+|abstract\s+|sealed\s+)*(?:class|interface|enum\s+class|object|data\s+class)\s+(\w+)",
             )
-            .ok()
-        }
-        Language::Java => {
-            Regex::new(
+            .ok());
+        map.insert(Language::Java, Regex::new(
                 r"(?m)(?:public\s+)?(?:abstract\s+|final\s+)?(?:class|interface|enum|record)\s+(\w+)",
             )
-            .ok()
-        }
-        Language::CSharp => {
-            Regex::new(
+            .ok());
+        map.insert(Language::CSharp, Regex::new(
                 r"(?m)(?:public\s+)?(?:abstract\s+|sealed\s+|static\s+)?(?:class|interface|enum|struct|record)\s+(\w+)",
             )
-            .ok()
-        }
-        Language::Dart => {
-            Regex::new(r"(?m)(?:abstract\s+)?class\s+(\w+)|(?m)enum\s+(\w+)").ok()
-        }
-        Language::Php => {
-            Regex::new(
+            .ok());
+        map.insert(Language::Dart, Regex::new(r"(?m)(?:abstract\s+)?class\s+(\w+)|(?m)enum\s+(\w+)").ok());
+        map.insert(Language::Php, Regex::new(
                 r"(?m)(?:abstract\s+|final\s+)?(?:readonly\s+)?(?:class|interface|trait|enum)\s+(\w+)",
             )
-            .ok()
-        }
-        Language::Ruby => {
-            Regex::new(r"(?m)(?:class|module)\s+([A-Z]\w*)").ok()
-        }
-        Language::Yaml => {
-            // YAML has no type declarations
-            return symbols.to_vec();
-        }
-        Language::C => Regex::new(r"(?m)^[^\S\n]*(?:struct|union|enum)\s+(\w+)").ok(),
-        Language::Cpp => Regex::new(r"(?m)^[^\S\n]*(?:class|struct|union|enum|namespace)\s+(\w+)").ok(),
-        Language::Scala => Regex::new(r"(?m)^[^\S\n]*(?:class|object|trait)\s+(\w+)").ok(),
-        Language::Crystal => Regex::new(r"(?m)^[^\S\n]*(?:class|module|struct|enum)\s+(\w+)").ok(),
-        Language::Nim => Regex::new(r"(?m)^[^\S\n]*type\s+(\w+)\*").ok(),
-        Language::Elixir => Regex::new(r"(?m)^[^\S\n]*defmodule\s+([\w.!?]+)").ok(),
-        Language::Erlang | Language::Perl | Language::Lisp => None,
-        Language::Haskell => Regex::new(r"(?m)^[^\S\n]*(?:data|newtype|type|class)\s+(\w+)").ok(),
-        Language::Lua | Language::R | Language::Bash | Language::PowerShell => None,
-        Language::OCaml => Regex::new(r"(?m)^[^\S\n]*(?:type|module)\s+(\w+)").ok(),
-        Language::Groovy => {
-            Regex::new(r"(?m)^[^\S\n]*(?:class|interface|trait|enum)\s+(\w+)").ok()
-        }
-        Language::FSharp => Regex::new(r"(?m)^[^\S\n]*(?:type|module)\s+(\w+)").ok(),
-        Language::Clojure => {
-            Regex::new(r"(?m)\(\s*(?:defrecord|deftype|defprotocol)\s+(\w+)").ok()
-        }
-        Language::D => Regex::new(r"(?m)^[^\S\n]*(?:class|struct|interface|enum)\s+(\w+)").ok(),
-        Language::ObjectiveC => Regex::new(r"(?m)^[^\S\n]*@(?:interface|protocol)\s+(\w+)").ok(),
-        Language::Vala => Regex::new(r"(?m)^[^\S\n]*(?:class|interface|struct|enum)\s+(\w+)").ok(),
-    };
+            .ok());
+        map.insert(Language::Ruby, Regex::new(r"(?m)(?:class|module)\s+([A-Z]\w*)").ok());
+        // YAML has no type declarations.
+        map.insert(Language::Yaml, None);
+        map.insert(Language::C, Regex::new(r"(?m)^[^\S\n]*(?:struct|union|enum)\s+(\w+)").ok());
+        map.insert(Language::Cpp, Regex::new(r"(?m)^[^\S\n]*(?:class|struct|union|enum|namespace)\s+(\w+)").ok());
+        map.insert(Language::Scala, Regex::new(r"(?m)^[^\S\n]*(?:class|object|trait)\s+(\w+)").ok());
+        map.insert(Language::Crystal, Regex::new(r"(?m)^[^\S\n]*(?:class|module|struct|enum)\s+(\w+)").ok());
+        map.insert(Language::Nim, Regex::new(r"(?m)^[^\S\n]*type\s+(\w+)\*").ok());
+        map.insert(Language::Elixir, Regex::new(r"(?m)^[^\S\n]*defmodule\s+([\w.!?]+)").ok());
+        map.insert(Language::Erlang, None);
+        map.insert(Language::Perl, None);
+        map.insert(Language::Lisp, None);
+        map.insert(Language::Haskell, Regex::new(r"(?m)^[^\S\n]*(?:data|newtype|type|class)\s+(\w+)").ok());
+        map.insert(Language::Lua, None);
+        map.insert(Language::R, None);
+        map.insert(Language::Bash, None);
+        map.insert(Language::PowerShell, None);
+        map.insert(Language::OCaml, Regex::new(r"(?m)^[^\S\n]*(?:type|module)\s+(\w+)").ok());
+        map.insert(Language::Groovy, Regex::new(r"(?m)^[^\S\n]*(?:class|interface|trait|enum)\s+(\w+)").ok());
+        map.insert(Language::FSharp, Regex::new(r"(?m)^[^\S\n]*(?:type|module)\s+(\w+)").ok());
+        map.insert(Language::Clojure, Regex::new(r"(?m)\(\s*(?:defrecord|deftype|defprotocol)\s+(\w+)").ok());
+        map.insert(Language::D, Regex::new(r"(?m)^[^\S\n]*(?:class|struct|interface|enum)\s+(\w+)").ok());
+        map.insert(Language::ObjectiveC, Regex::new(r"(?m)^[^\S\n]*@(?:interface|protocol)\s+(\w+)").ok());
+        map.insert(Language::Vala, Regex::new(r"(?m)^[^\S\n]*(?:class|interface|struct|enum)\s+(\w+)").ok());
+            map
+        })
+        .get(&lang)
+        .and_then(|pattern| pattern.as_ref())
+}
+
+fn filter_type_level_exports(content: &str, symbols: &[String], lang: Language) -> Vec<String> {
+    let type_pattern = type_level_pattern(lang);
 
     let type_names: std::collections::HashSet<String> = match type_pattern {
         Some(re) => re

@@ -134,7 +134,17 @@ fn checked_coverage_or_exit(
     config: &types::SpecSyncConfig,
     format: types::OutputFormat,
 ) -> types::CoverageReport {
-    compute_coverage_checked(root, spec_files, config).unwrap_or_else(|error| {
+    coverage_result_or_exit(compute_coverage_checked(root, spec_files, config), format)
+}
+
+/// The shared consumption point of a computed coverage measurement: an
+/// inconclusive measurement is an error exit with the same shape as before the
+/// measurement moved to a background thread.
+fn coverage_result_or_exit(
+    result: Result<types::CoverageReport, String>,
+    format: types::OutputFormat,
+) -> types::CoverageReport {
+    result.unwrap_or_else(|error| {
         let message = format!("Coverage inconclusive: {error}");
         match format {
             types::OutputFormat::Json => {
@@ -265,18 +275,55 @@ fn record_validation_snapshots(
     inventory: &[String],
     outcomes: Vec<SpecValidationOutcome>,
 ) {
-    for outcome in outcomes {
-        cache.record_current_validation_snapshot(
-            root,
-            &outcome.spec_file,
-            global_inputs,
-            inventory,
-            hash_cache::ValidationDiagnostics {
-                errors: outcome.errors,
-                warnings: outcome.warnings,
-                notices: outcome.notices,
-            },
-        );
+    // Each spec's record is independent work over read-only inputs, so the digests run in
+    // parallel and merge back in order: `collect` preserves the outcome order, and the cache is
+    // a BTreeMap, so the merged state does not depend on when any one spec finished.
+    //
+    // A dedicated capped pool, like validation: on this shared host wider pools lose — the
+    // co-located work and the host's serialised file-op path mean extra threads mostly add
+    // kernel wait and context switches. A paired same-window sweep measured monotone worse
+    // from four up (T2 297 / T3 315 / T4 328 / T6 417 / T8 484 ms medians) and T2 beat T4 in
+    // 21/21 interleaved pairs.
+    use rayon::prelude::*;
+    let record_threads = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(1)
+        .clamp(1, 4);
+    type Collected = (
+        String,
+        Option<hash_cache::CachedValidationSnapshot>,
+        std::collections::BTreeMap<String, Option<String>>,
+    );
+    let collect = || -> Vec<Collected> {
+        outcomes
+            .into_par_iter()
+            .map(|outcome| {
+                let mut recent = std::collections::BTreeMap::new();
+                let (rel, snapshot) = hash_cache::build_recorded_snapshot(
+                    root,
+                    &outcome.spec_file,
+                    global_inputs,
+                    inventory,
+                    hash_cache::ValidationDiagnostics {
+                        errors: outcome.errors,
+                        warnings: outcome.warnings,
+                        notices: outcome.notices,
+                    },
+                    &mut recent,
+                );
+                (rel, snapshot, recent)
+            })
+            .collect()
+    };
+    let recorded = match rayon::ThreadPoolBuilder::new()
+        .num_threads(record_threads)
+        .build()
+    {
+        Ok(pool) => pool.install(collect),
+        Err(_) => collect(),
+    };
+    for (rel, snapshot, recent) in recorded {
+        cache.merge_recorded(rel, snapshot, recent);
     }
 }
 
@@ -329,6 +376,44 @@ pub fn cmd_check(
         );
     }
 
+    // One consistent view of the tree for the whole run, record phase included: the same spec,
+    // companion and source files are read several times per run, and the confined read memo
+    // serves the later reads — including the record digests — from the first. The recorded
+    // snapshot then binds to the exact bytes validation saw; a mid-run change surfaces as a
+    // replay mismatch on the next run, which re-validates. `--fix` runs never enable it because
+    // the run itself writes specs mid-flight.
+    if !fix {
+        crate::util::begin_consistent_reads();
+    }
+
+    // Warm the process-lifetime unmerged-paths cache while discovery, classification and the
+    // lost-requirements pass run: the first validation worker that asks `cached_unmerged_paths`
+    // would otherwise pay the `git diff --diff-filter=U` spawn itself (~10-25ms of child-process
+    // wall time on a loaded host). The answer is the same one the cache would have produced at
+    // first ask — the cache is process-scoped either way — and a spawn failure leaves the cache
+    // empty, so consumers simply compute it themselves exactly as before. Detached: a run that
+    // ends before anyone asks loses nothing.
+    {
+        let warm_root = root.to_path_buf();
+        let _ = std::thread::Builder::new()
+            .name("unmerged-paths-warm".to_string())
+            .spawn(move || {
+                let _ = crate::merge::cached_unmerged_paths(&warm_root);
+            });
+    }
+
+    // Warm the lost-requirements guard + default-branch facts (five independent read-only Git
+    // spawns) on a background thread now: at the strict lost-req phase the run joins them
+    // instead of fetching, so the fetch overlaps discovery and classification instead of
+    // sitting serially in front of the comparison. A spawn failure leaves `None` and the
+    // phase fetches inline exactly as before; a run that exits before the phase loses nothing
+    // (the handle drops detached, like the unmerged-paths warm above).
+    let lost_req_warm = if strict {
+        crate::change::LostRequirementsWarm::spawn(root)
+    } else {
+        None
+    };
+
     // Always allow the empty-specs case through: `check` handles it itself below,
     // where a requested coverage/enforcement gate is still evaluated (the shared
     // early-exit would `exit(0)` and silently pass the gate — and emit a non-JSON
@@ -376,7 +461,13 @@ pub fn cmd_check(
     let mut history_errors = Vec::new();
     let mut history_notices = Vec::new();
     if strict && crate::change::sdd_enabled_here_or_at_comparison_base(root) {
-        match crate::change::project_lost_requirements(root, "specsync check --strict") {
+        let lost_req = match lost_req_warm {
+            Some(warm) => {
+                crate::change::project_lost_requirements_warm(root, "specsync check --strict", warm)
+            }
+            None => crate::change::project_lost_requirements(root, "specsync check --strict"),
+        };
+        match lost_req {
             Ok(Some(note)) => history_notices.push(note),
             Ok(None) => {}
             Err(error) => history_errors.push(error),
@@ -709,6 +800,44 @@ pub fn cmd_check(
     if !collect {
         print_replayed_snapshots(&replayed);
     }
+    // Hide the coverage measurement under the validation pool: it is a read-only
+    // traversal of the tree whose result is first consumed by the gate below, where
+    // the join collects it. Nothing prints or exits between here and there, so the
+    // output order is unchanged; a thread that could not start (or panicked) falls
+    // back to the inline computation. `--fix` rewrites specs between these two
+    // points, so fix runs keep the original inline order.
+    let coverage_warm = if !fix {
+        let (warm_root, warm_specs, warm_config) =
+            (root.to_path_buf(), spec_files.clone(), config.clone());
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::Builder::new()
+            .name("coverage-warm".to_string())
+            .spawn(move || {
+                let _ = tx.send(compute_coverage_checked(
+                    &warm_root,
+                    &warm_specs,
+                    &warm_config,
+                ));
+            })
+            .is_ok()
+            .then_some(rx)
+    } else {
+        None
+    };
+    // Warm the history-fragment reads under the validation pool: each validated spec's
+    // `history/` fragments are read once per run by the validation scan, and on this host
+    // the opens cost more than the bytes. A background thread fills the in-flight content
+    // memo while the pool still has I/O slack; the scan's reads become memo hits. Same
+    // answers either way — refusals and absences are never memoised, so the scan re-reads
+    // them live. `--fix` never enables the memo, so fix runs skip the warm.
+    if !fix {
+        let (warm_root, warm_specs) = (root.to_path_buf(), specs_to_validate.clone());
+        let _ = std::thread::Builder::new()
+            .name("history-warm".to_string())
+            .spawn(move || {
+                crate::change::warm_history_fragment_reads(&warm_root, &warm_specs);
+            });
+    }
     let mut outcomes = Vec::new();
     let (
         mut total_errors,
@@ -896,7 +1025,12 @@ pub fn cmd_check(
 
     // Include staleness warnings in total when --strict
     let effective_warnings = total_warnings + staleness_warnings + git_stale_warnings;
-    let coverage = checked_coverage_or_exit(root, &spec_files, &config, format);
+    let coverage = match coverage_warm.and_then(|rx| rx.recv().ok()) {
+        Some(result) => coverage_result_or_exit(result, format),
+        None => {
+            coverage_result_or_exit(compute_coverage_checked(root, &spec_files, &config), format)
+        }
+    };
 
     // Update hash cache after validation (only when no errors).
     // Specs with warnings are still cached. Their findings are stored in
@@ -919,6 +1053,12 @@ pub fn cmd_check(
             eprintln!("warning: hash cache not saved: {error}");
         }
     }
+    // The record phase reads through the same consistent view: its digests bind the recorded
+    // snapshot to the exact bytes validation saw, which is what the next run's replay check
+    // compares against the live tree. A file that changed mid-run therefore records the
+    // validation-time hash, and the next run's replay mismatch re-validates it — the stale
+    // direction is always re-checking, never a missed change.
+    crate::util::end_consistent_reads();
 
     // --create-issues: create GitHub issues for specs with validation errors
     if create_issues && total_errors > history_errors.len() {

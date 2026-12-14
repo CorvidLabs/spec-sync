@@ -2993,12 +2993,22 @@ fn validate_companion_scaffold_markers(
     let Some(directory) = spec_path.parent() else {
         return;
     };
-    for (file_name, marker, correction) in MARKERS {
+    // One read and one walk per companion file, not one per marker: the read memo serves
+    // the content, but every hit still clones the file — and one companion (requirements)
+    // can run to hundreds of kilobytes. Warnings keep their original marker-major order:
+    // matches are sorted by their position in MARKERS, stably within a marker by line.
+    let mut visited: Vec<&str> = Vec::new();
+    for (file_name, _, _) in MARKERS {
+        if visited.contains(file_name) {
+            continue;
+        }
+        visited.push(file_name);
         let path = directory.join(file_name);
         let Ok(content) = read_spec_input(root, &path) else {
             continue;
         };
         let mut fence: Option<char> = None;
+        let mut matches: Vec<(usize, usize, &str)> = Vec::new();
         for (index, line) in content.lines().enumerate() {
             let trimmed = line.trim();
             let fence_character = if trimmed.starts_with("```") {
@@ -3016,17 +3026,24 @@ fn validate_companion_scaffold_markers(
                 }
                 continue;
             }
-            if fence.is_none() && trimmed == *marker {
-                let relative = path
-                    .strip_prefix(root)
-                    .unwrap_or(&path)
-                    .to_string_lossy()
-                    .replace('\\', "/");
-                result.warnings.push(format!(
-                    "Unfilled companion scaffold marker at {relative}:{} — {correction}",
-                    index + 1
-                ));
+            if fence.is_none() {
+                for (position, (marker_file, marker, correction)) in MARKERS.iter().enumerate() {
+                    if *marker_file == *file_name && trimmed == *marker {
+                        matches.push((position, index + 1, *correction));
+                    }
+                }
             }
+        }
+        matches.sort_by_key(|(position, _, _)| *position);
+        for (_position, line_number, correction) in matches {
+            let relative = path
+                .strip_prefix(root)
+                .unwrap_or(&path)
+                .to_string_lossy()
+                .replace('\\', "/");
+            result.warnings.push(format!(
+                "Unfilled companion scaffold marker at {relative}:{line_number} — {correction}"
+            ));
         }
     }
 }

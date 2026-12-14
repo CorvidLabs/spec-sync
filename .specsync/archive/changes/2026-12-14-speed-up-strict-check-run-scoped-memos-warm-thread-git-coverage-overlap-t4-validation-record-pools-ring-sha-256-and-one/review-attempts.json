@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "speed-up-strict-check-run-scoped-memos-warm-thread-git-coverage-overlap-t4-validation-record-pools-ring-sha-256-and-one",
+      "reviewer": "leif",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "8ae20e1dea4c446a1a87abfd0a342a3ac23d19bd",
+      "contract_digest": "3166919ec1add7d15502196598c60173734bbdc00a3206a7be638bb5c7372372",
+      "execution_digest": "55393ea28c67c39bcc35aed2ebd86deb7a1b4369260f3c2989898ccfa6984374",
+      "workspace_digest": "89c82eebe6c213ebd3140dc4fcaadb8f1ed3be4788bf55f8fe6529806b55106d",
+      "timestamp": 1797209271,
+      "relayed_by": {
+        "decided_by": "leif",
+        "words": "yes",
+        "where": "pi chat (CorvidLabs/spec-sync session), reply to the approve+review gate question for change speed-up-strict-check-run-scoped-memos-warm-thread-git-coverage-overlap-t4-validation-record-pools-ring-sha-256-and-one, 2026-12-13 ~17:55 local",
+        "recorded_by": "pi/Qwen4-35B-A3B-oQ6e-mtp"
+      }
+    }
+  ]
+}

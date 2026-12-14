@@ -57,7 +57,8 @@ Uses SHA-256 content hashing to track which spec files, companion files, and sou
 | `CachedValidationSnapshot` | Cached validation outcome bound to digests |
 | `ValidationDiagnostics` | Cached errors/warnings/notices |
 | `record_validation_snapshot` | Record warm-cache validation snapshot |
-| `record_current_validation_snapshot` | Bind diagnostics to the current input digest and store them |
+| `build_recorded_snapshot` | Build one spec's recorded snapshot and observed file hashes without touching the cache, so many specs can be recorded in parallel |
+| `merge_recorded` | Merge one spec's recorded snapshot (or its removal) and observed hashes into the cache, in order |
 | `current_validation_input_digest` | Current validation input digest |
 | `replayable_validation_snapshot` | Load replayable snapshot when still valid |
 | `has_findings` | Whether a snapshot carries any error, warning, or notice |

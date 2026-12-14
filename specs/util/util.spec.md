@@ -27,6 +27,12 @@ Provides small shared utility functions used by validators, fix suggestions, and
 | `read_project_file` | `root, path, max_bytes` | `io::Result<Option<Vec<u8>>>` | Read a file beneath the project root, `None` when nothing is there; follows a link that stays inside the root and refuses one that leaves it, a dangling link, a non-regular file and a file over `max_bytes`, opening without blocking and reading at most one byte past the bound (REQ-util-002, REQ-util-003) |
 | `read_project_bytes` | `root, path, max_bytes` | `io::Result<Vec<u8>>` | `read_project_file` with the contract of `std::fs::read`: a missing file is a not-found error (REQ-util-003) |
 | `read_project_string` | `root, path, max_bytes` | `io::Result<String>` | `read_project_file` with the contract of `std::fs::read_to_string`: a missing file is not found, bytes that are not UTF-8 are invalid data (REQ-util-003) |
+| `begin_consistent_reads` | (none) | `()` | Start the run-scoped confined-read memo: successful bounded reads store their bytes and later reads of the same confined path return the stored copy, giving one command run a single coherent view of the tree. A missing file is not memoised; each caller's `max_bytes` bound is still enforced against the stored length. Enabled once per run and cleared on the next begin, so consecutive runs in one process never share content; long-lived processes never enable it |
+| `end_consistent_reads` | (none) | `()` | Stop the consistent view: reads after this point observe the live tree again. A run ends the span when it is done reading, so long-lived processes and later commands are unaffected |
+| `consistent_reads_active` | (none) | `bool` | Whether a consistent-reads span is currently active |
+| `memoized_file_hash` | `key, compute` | `Option<String>` | Within an active span, memoise a file's computed digest by path (the memoised content cannot change mid-span, so its digest cannot either); outside a span it is a plain call to `compute`. The stale direction is always safe: a missing entry only costs a re-hash |
+| `memoized_path_exists` | `path` | `bool` | `Path::exists` behind the consistent-reads span: the first observation of a path — a confirmed absence included — serves every later call within the span; outside a span it is a plain call. Companion discovery stats the same names per spec directory on every digest pass, classify and cache update; the stale direction is safe in the same class as the read and hash memos (a mid-run appearance or disappearance leaves the recorded snapshot bound to the validation-time view, and the next run's replay mismatch re-validates) |
+| `memoized_stat_kind` | `path` | `StatKind` | The `fs::symlink_metadata` kind of a path behind the consistent-reads span, without following a final symlink; outside a span it is a plain call. The digest's entry-kind bindings ask the same question about every history and lesson entry on every pass |
 | `MAX_STATE_FILE_BYTES` | constant | `u64` | 4 MiB: the bound for policy, config and state files and change records |
 | `MAX_SPEC_FILE_BYTES` | constant | `u64` | 8 MiB: the bound for spec files, companions, history fragments, templates and hook files |
 | `MAX_SOURCE_FILE_BYTES` | constant | `u64` | 8 MiB: the bound for source and schema files |
@@ -69,6 +75,7 @@ Provides small shared utility functions used by validators, fix suggestions, and
 | `LocalState` | A handle on a project's local state folder outside the work tree, and its path for messages (REQ-util-006) |
 | `RefusedLocalState` | A local state location SpecSync will not use, with the reason, carried inside an `io::Error` |
 | `ProjectDirEntry` | One entry of a project directory listed through `read_project_dir`, with the parts of `std::fs::DirEntry` callers use (REQ-util-010) |
+| `StatKind` | What `fs::symlink_metadata` reports about a path without following a final symlink: `Symlink`, `File`, `Directory`, `Other` or `Missing` |
 
 ## Invariants
 

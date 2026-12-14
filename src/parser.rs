@@ -4,11 +4,13 @@ use regex::Regex;
 use serde::Deserialize;
 use serde::de::{IgnoredAny, MapAccess, SeqAccess, Visitor};
 use std::borrow::Cow;
+use std::collections::HashMap;
 use std::collections::HashSet;
 use std::fmt;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock, Mutex, OnceLock};
 
 /// Parsed spec file: frontmatter + markdown body.
+#[derive(Clone)]
 pub struct ParsedSpec {
     pub frontmatter: Frontmatter,
     pub body: String,
@@ -25,6 +27,42 @@ pub struct ParsedSpec {
 /// (#716), and `all_frontmatter_readers_agree_on_what_a_delimiter_is` fails if they ever do.
 static FRONTMATTER_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?s)^---[ \t\r]*\n(.*?)\n---[ \t\r]*\n(.*)$").unwrap());
+
+/// The next `## ` heading that is not a deeper heading.
+static H2_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^## [^#]").unwrap());
+/// A `### ` sub-heading at a line start.
+static H3_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)(?:^|\n)(### )").unwrap());
+/// Every `## ` heading with its title captured.
+static ANY_H2_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?m)^## (.+?)\s*$").unwrap());
+
+/// The `## <section>` heading pattern for one section name, compiled once per distinct name.
+/// Section names repeat across every spec, so the per-call compile this replaces ran hundreds
+/// of times per check for patterns that are always the same.
+fn section_heading_re(section: &str) -> std::sync::Arc<Regex> {
+    // Readers dominate (every section check of every spec), and a parallel check
+    // validates many specs at once: an exclusive lock here became a convoy, so
+    // lookups take a shared read and only a miss takes the write.
+    static CACHE: LazyLock<
+        std::sync::RwLock<std::collections::HashMap<String, std::sync::Arc<Regex>>>,
+    > = LazyLock::new(|| std::sync::RwLock::new(std::collections::HashMap::new()));
+    if let Some(re) = CACHE
+        .read()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .get(section)
+    {
+        return std::sync::Arc::clone(re);
+    }
+    let mut cache = CACHE
+        .write()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some(re) = cache.get(section) {
+        return std::sync::Arc::clone(re);
+    }
+    let escaped = regex::escape(section);
+    let re = std::sync::Arc::new(Regex::new(&format!(r"(?m)^## {escaped}\s*$")).unwrap());
+    cache.insert(section.to_string(), std::sync::Arc::clone(&re));
+    re
+}
 
 const INVALID_YAML_FRONTMATTER_ERROR: &str = "invalid YAML frontmatter";
 const DUPLICATE_YAML_KEY_ERROR: &str = "duplicate YAML frontmatter key";
@@ -315,6 +353,32 @@ fn checked_issue_reference_error(error: serde_saphyr::Error) -> String {
 /// the body — feeding prose to the YAML line parser and returning a body cut at
 /// that rule (#716).
 pub fn parse_frontmatter(content: &str) -> Option<ParsedSpec> {
+    // A content-keyed memo: parsing is a pure function of the document, and one run parses the
+    // same specs several times (validation, coverage's specced-file collection, ownership
+    // pre-passes). The map is bounded — past the cap it starts over — so long-lived processes
+    // cannot grow it without limit. Malformed results (no frontmatter) are memoised too.
+    const PARSE_MEMO_MAX: usize = 512;
+    static PARSE_MEMO: OnceLock<Mutex<HashMap<String, Option<Arc<ParsedSpec>>>>> = OnceLock::new();
+    let memo = PARSE_MEMO.get_or_init(Default::default);
+    {
+        let guard = memo.lock().unwrap_or_else(|p| p.into_inner());
+        if let Some(entry) = guard.get(content) {
+            let parsed = entry.as_ref()?.as_ref().clone();
+            return Some(parsed);
+        }
+    }
+    let parsed = parse_frontmatter_uncached(content);
+    {
+        let mut guard = memo.lock().unwrap_or_else(|p| p.into_inner());
+        if guard.len() >= PARSE_MEMO_MAX {
+            guard.clear();
+        }
+        guard.insert(content.to_string(), parsed.clone().map(Arc::new));
+    }
+    parsed
+}
+
+fn parse_frontmatter_uncached(content: &str) -> Option<ParsedSpec> {
     // A leading UTF-8 BOM (U+FEFF) is a non-semantic encoding marker that some
     // editors prepend; left in place it sits before the opening `---`, so the
     // `^---` anchor fails and a perfectly valid spec is reported as having
@@ -878,19 +942,17 @@ fn collect_spec_symbols(body: &str) -> Vec<String> {
     // Find the next ## heading (but not ### or deeper)
     let api_section = {
         let rest = &body[after_header..];
-        let heading_re = Regex::new(r"(?m)^## [^#]").unwrap();
-        match heading_re.find(rest) {
+        match H2_RE.find(rest) {
             Some(m) => &rest[..m.start()],
             None => rest,
         }
     };
 
-    let sub_re = Regex::new(r"(?m)(?:^|\n)(### )").unwrap();
     // Split by ### headers
     let sub_sections: Vec<&str> = {
         let mut sections = Vec::new();
         let mut last = 0;
-        for m in sub_re.find_iter(api_section) {
+        for m in H3_RE.find_iter(api_section) {
             if m.start() > last {
                 sections.push(&api_section[last..m.start()]);
             }
@@ -965,8 +1027,7 @@ pub fn get_all_api_table_symbols(body: &str) -> Vec<String> {
         None => return symbols,
     };
     let rest = &body[after_header..];
-    let heading_re = Regex::new(r"(?m)^## [^#]").unwrap();
-    let api_section = match heading_re.find(rest) {
+    let api_section = match H2_RE.find(rest) {
         Some(m) => &rest[..m.start()],
         None => rest,
     };
@@ -994,9 +1055,7 @@ fn api_table_row_symbol(line: &str) -> Option<&str> {
 pub fn get_missing_sections(body: &str, required_sections: &[String]) -> Vec<String> {
     let mut missing = Vec::new();
     for section in required_sections {
-        let escaped = regex::escape(section);
-        let pattern = format!(r"(?m)^## {escaped}\s*$");
-        let re = Regex::new(&pattern).unwrap();
+        let re = section_heading_re(section);
         if !re.is_match(body) {
             missing.push(section.clone());
         }
@@ -1008,8 +1067,7 @@ pub fn get_missing_sections(body: &str, required_sections: &[String]) -> Vec<Str
 /// a near-miss `## Heading` exists (edit distance ≤ 2, case-insensitive).
 /// Returns `(required_name, actual_heading_in_body)` pairs.
 pub fn get_near_miss_sections(body: &str, required_sections: &[String]) -> Vec<(String, String)> {
-    let heading_re = Regex::new(r"(?m)^## (.+?)\s*$").unwrap();
-    let headings: Vec<String> = heading_re
+    let headings: Vec<String> = ANY_H2_RE
         .captures_iter(body)
         .map(|cap| cap.get(1).unwrap().as_str().to_string())
         .collect();
@@ -1115,9 +1173,7 @@ fn is_stub_line(line: &str) -> bool {
 /// Anchored to start-of-line, tolerates trailing whitespace.
 /// Returns `None` if not found.
 pub fn find_section_offset(body: &str, section: &str) -> Option<usize> {
-    let escaped = regex::escape(section);
-    let pattern = format!(r"(?m)^## {escaped}\s*$");
-    let re = Regex::new(&pattern).unwrap();
+    let re = section_heading_re(section);
     re.find(body).map(|m| m.start())
 }
 

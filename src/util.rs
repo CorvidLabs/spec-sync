@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::io::{self, Read, Write};
 use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
 pub mod local_state;
@@ -101,13 +102,25 @@ struct Confinement {
 }
 
 /// The confinement of `canonical_root`, worked out once per root for the whole run.
+///
+/// The first root resolved takes a lock-free slot; a process that drives more roots
+/// (the test suite, many temporary projects in one process) falls back to the shared
+/// map for the rest. The fast slot exists because a parallel check validates every
+/// spec through this lookup: a mutex here turned into a convoy that cost more than
+/// the serial loop it replaced.
 fn confinement(canonical_root: &Path) -> Arc<Confinement> {
-    static KNOWN: OnceLock<Mutex<HashMap<PathBuf, Arc<Confinement>>>> = OnceLock::new();
-    let known = KNOWN.get_or_init(Default::default);
-    if let Some(found) = known
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-        .get(canonical_root)
+    static FAST: OnceLock<(PathBuf, Arc<Confinement>)> = OnceLock::new();
+    static OVERFLOW: OnceLock<Mutex<HashMap<PathBuf, Arc<Confinement>>>> = OnceLock::new();
+    if let Some((root, found)) = FAST.get()
+        && root == canonical_root
+    {
+        return Arc::clone(found);
+    }
+    if let Some(overflow) = OVERFLOW.get()
+        && let Some(found) = overflow
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .get(canonical_root)
     {
         return Arc::clone(found);
     }
@@ -119,7 +132,14 @@ fn confinement(canonical_root: &Path) -> Arc<Confinement> {
             work_tree: None,
         }),
     );
-    known
+    if FAST
+        .set((canonical_root.to_path_buf(), Arc::clone(&computed)))
+        .is_ok()
+    {
+        return computed;
+    }
+    OVERFLOW
+        .get_or_init(Default::default)
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner())
         .insert(canonical_root.to_path_buf(), Arc::clone(&computed));
@@ -136,6 +156,19 @@ fn confinement(canonical_root: &Path) -> Arc<Confinement> {
 /// the repository around it, such as a ZIP unpacked inside a home folder kept under Git, is
 /// confined to itself, so its links cannot reach the person's own files (REQ-util-007).
 fn work_tree_confinement(canonical_root: &Path) -> Option<Confinement> {
+    if let Some((top, git_dir)) = native_work_tree_facts(canonical_root) {
+        // The project root IS the work tree's top, so the prefix is empty and the
+        // part-of-the-work-tree question does not arise (REQ-util-007 decides on an empty
+        // prefix in favor of the work tree).
+        let prefix = PathBuf::new();
+        let work_tree = Some((top.clone(), prefix.clone()));
+        return Some(Confinement {
+            top,
+            prefix,
+            git_dir: Some(git_dir),
+            work_tree,
+        });
+    }
     let mut command = std::process::Command::new("git");
     command
         .args(["rev-parse", "--show-toplevel", "--absolute-git-dir"])
@@ -171,6 +204,118 @@ fn work_tree_confinement(canonical_root: &Path) -> Option<Confinement> {
     })
 }
 
+/// Answer the one question `git rev-parse --show-toplevel --absolute-git-dir` asks when the
+/// filesystem alone forces the answer, without spawning Git: the project root is the work
+/// tree's top when it holds a complete `.git` directory of its own, because Git's discovery
+/// stops at the first `.git` it meets. Every detail that could move Git's answer declines the
+/// fast path — Git answers instead:
+/// - any `GIT_*` environment variable (ceiling directories, config parameters, …),
+/// - a root Git's dubious-ownership check would refuse: its owner is not us. (`safe.directory`
+///   entries can only relax that check, never tighten it, so a root we own is always accepted
+///   and a root we do not own always goes to Git),
+/// - a `.git` that is not a directory (a submodule or linked worktree's gitfile), or one that
+///   lacks the HEAD/objects/refs skeleton Git requires to treat a directory as a repository.
+///
+/// A non-`.git`-named or case-variant Git directory on a case-sensitive volume also declines,
+/// because `join(".git")` would not find it — exactly when the spawn path must decide.
+#[cfg(unix)]
+fn native_work_tree_facts(canonical_root: &Path) -> Option<(PathBuf, PathBuf)> {
+    use std::os::unix::fs::MetadataExt;
+    if std::env::vars_os().any(|(key, _)| key.as_encoded_bytes().starts_with(b"GIT_")) {
+        return None;
+    }
+    let dot_git = canonical_root.join(".git");
+    let meta = std::fs::metadata(&dot_git).ok()?;
+    if !meta.is_dir() || meta.uid() != unsafe { libc::geteuid() } {
+        return None;
+    }
+    for part in ["HEAD", "objects", "refs"] {
+        if !dot_git.join(part).exists() {
+            return None;
+        }
+    }
+    // Local Git config can move the work-tree answer away from this directory: `core.worktree`
+    // names another work tree, and `extensions.worktreeConfig` lets the separate
+    // `config.worktree` file do the same. When either is present — or the config cannot be
+    // read to rule them out — only Git can say what the work tree is, so the fast path
+    // declines and the spawn answers.
+    // git writes no project file: this statement only READS the config text to rule the
+    // override out; the work tree itself is answered by the spawn fallback when it declines.
+    match std::fs::read_to_string(dot_git.join("config")) {
+        Ok(config) if !git_config_overrides_work_tree(&config) => {}
+        _ => return None,
+    }
+    // Git reports the Git directory resolved through symlinks; so do we.
+    let git_dir = dot_git.canonicalize().ok()?;
+    Some((canonical_root.to_path_buf(), git_dir))
+}
+
+/// Whether a Git config text can override the work-tree answer: `core.worktree`, or
+/// `extensions.worktreeConfig` (which lets `.git/config.worktree` set `core.worktree` too).
+/// Section and key names are case-insensitive in Git config; comments and quoted values are
+/// handled as written. An unparseable-for-this-purpose text answers `false` — the caller only
+/// reaches here with a config Git itself would read.
+fn git_config_overrides_work_tree(config: &str) -> bool {
+    let mut section = String::new();
+    for line in config.lines() {
+        let line = line.trim();
+        if let Some(header) = line.strip_prefix('[') {
+            let end = header.find(']').unwrap_or(header.len());
+            section = header[..end].trim().to_ascii_lowercase();
+            continue;
+        }
+        if line.is_empty() || line.starts_with('#') || line.starts_with(';') {
+            continue;
+        }
+        // A key with no `=` is Git's valueless-boolean form, which reads as true.
+        let (key, raw_value) = match line.split_once('=') {
+            Some((key, value)) => (key.trim().to_ascii_lowercase(), Some(value.trim())),
+            None => (line.to_ascii_lowercase(), None),
+        };
+        if section == "core" && key == "worktree" {
+            return true;
+        }
+        // A bare repository has no working directory: `git rev-parse --show-toplevel` errors,
+        // so the fast path must not claim the root is a work tree.
+        if section == "core" && key == "bare" && !git_config_value_plainly_false(raw_value) {
+            return true;
+        }
+        if section == "extensions" && key == "worktreeconfig" {
+            // Git reads every spelling as true except false/no/off/0, and an empty value is
+            // true too. Everything that is not plainly false declines the fast path, which is
+            // the safe direction.
+            if !git_config_value_plainly_false(raw_value) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// Git's boolean reading of a config value: a valueless key and an empty value are true; every
+/// spelling is true except false/no/off/0. Over-detecting true only declines the fast path,
+/// which is the safe direction.
+fn git_config_value_plainly_false(raw_value: Option<&str>) -> bool {
+    match raw_value {
+        None => false,
+        Some(value) => {
+            // A quoted value ends at its closing quote; an unquoted value ends at an inline
+            // comment marker.
+            let val = match value.strip_prefix('"') {
+                Some(rest) => match rest.find('"') {
+                    Some(i) => &value[1..1 + i],
+                    None => value,
+                },
+                None => &value[..value.find(['#', ';']).unwrap_or(value.len())],
+            };
+            matches!(
+                val.trim().to_ascii_lowercase().as_str(),
+                "false" | "no" | "off" | "0"
+            )
+        }
+    }
+}
+
 /// The folder the project file functions confine `canonical_root` to: the enclosing work tree's
 /// top folder for a project Git tracks there, otherwise the root itself (REQ-util-007). A user
 /// cache folder inside it is refused (REQ-util-006).
@@ -198,7 +343,7 @@ fn is_git_directory_name(name: &std::ffi::OsStr) -> bool {
 /// A directory handle on the confinement, the confined path beneath it, and the part of that
 /// path that is the project root, which messages leave out.
 struct ProjectPath {
-    project: Dir,
+    project: Arc<Dir>,
     top: PathBuf,
     prefix: PathBuf,
     git_dir: Option<PathBuf>,
@@ -209,7 +354,7 @@ impl ProjectPath {
     /// The same confinement, at another path beneath it.
     fn at(&self, relative: PathBuf) -> io::Result<ProjectPath> {
         Ok(ProjectPath {
-            project: self.project.try_clone()?,
+            project: Arc::clone(&self.project),
             top: self.top.clone(),
             prefix: self.prefix.clone(),
             git_dir: self.git_dir.clone(),
@@ -384,12 +529,78 @@ fn inspect_project_path(path: &ProjectPath) -> io::Result<ProjectTarget> {
     Ok(ProjectTarget::Absent)
 }
 
+/// `canonical_root`, resolved once per root path per process. The confinement cache already
+/// assumes the root holds still for the whole run, so resolving it once is the same assumption;
+/// it saves a `realpath` on every confined read that follows. The first root takes a lock-free
+/// slot; further roots (test processes) use the shared map — see `confinement`.
+fn cached_canonical_root(root: &Path) -> io::Result<PathBuf> {
+    static FAST: OnceLock<(PathBuf, PathBuf)> = OnceLock::new();
+    static OVERFLOW: OnceLock<Mutex<HashMap<PathBuf, PathBuf>>> = OnceLock::new();
+    if let Some((cached, canonical)) = FAST.get()
+        && cached == root
+    {
+        return Ok(canonical.clone());
+    }
+    if let Some(overflow) = OVERFLOW.get()
+        && let Some(found) = overflow
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .get(root)
+    {
+        return Ok(found.clone());
+    }
+    let canonical = root.canonicalize()?;
+    if FAST.set((root.to_path_buf(), canonical.clone())).is_ok() {
+        return Ok(canonical);
+    }
+    OVERFLOW
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .insert(root.to_path_buf(), canonical.clone());
+    Ok(canonical)
+}
+
+/// An ambient directory handle on `top`, opened once per directory per process and shared.
+/// A cap-std handle is the enforcement: operations through it cannot be led outside `top`, so
+/// sharing one handle changes nothing about what a read may reach, only how often the directory
+/// is reopened. The confinement cache makes the same once-per-run assumption about `top`.
+/// The first directory takes a lock-free slot; further ones use the shared map — see
+/// `confinement`. A lost initializer race simply closes the loser's handle.
+fn cached_ambient_dir(top: &Path) -> io::Result<Arc<Dir>> {
+    static FAST: OnceLock<(PathBuf, Arc<Dir>)> = OnceLock::new();
+    static OVERFLOW: OnceLock<Mutex<HashMap<PathBuf, Arc<Dir>>>> = OnceLock::new();
+    if let Some((cached, dir)) = FAST.get()
+        && cached == top
+    {
+        return Ok(Arc::clone(dir));
+    }
+    if let Some(overflow) = OVERFLOW.get()
+        && let Some(found) = overflow
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .get(top)
+    {
+        return Ok(Arc::clone(found));
+    }
+    let dir = Arc::new(Dir::open_ambient_dir(top, ambient_authority())?);
+    if FAST.set((top.to_path_buf(), Arc::clone(&dir))).is_ok() {
+        return Ok(dir);
+    }
+    OVERFLOW
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .insert(top.to_path_buf(), Arc::clone(&dir));
+    Ok(dir)
+}
+
 /// A handle on the confinement of `root`, with `path` as a path beneath it.
 fn open_project(root: &Path, path: &Path) -> io::Result<ProjectPath> {
-    let canonical_root = root.canonicalize()?;
+    let canonical_root = cached_canonical_root(root)?;
     let relative = project_relative_path(root, Some(&canonical_root), path)?;
     let confinement = confinement(&canonical_root);
-    let project = Dir::open_ambient_dir(&confinement.top, ambient_authority())?;
+    let project = cached_ambient_dir(&confinement.top)?;
     Ok(ProjectPath {
         project,
         top: confinement.top.clone(),
@@ -402,9 +613,9 @@ fn open_project(root: &Path, path: &Path) -> io::Result<ProjectPath> {
 /// A handle on exactly `directory`, with `path` as a path beneath it: for a directory the person
 /// names outside the project, read within itself and nothing wider (REQ-util-004).
 fn open_within(directory: &Path, path: &Path) -> io::Result<ProjectPath> {
-    let top = directory.canonicalize()?;
+    let top = cached_canonical_root(directory)?;
     let relative = project_relative_path(directory, Some(&top), path)?;
-    let project = Dir::open_ambient_dir(&top, ambient_authority())?;
+    let project = cached_ambient_dir(&top)?;
     Ok(ProjectPath {
         project,
         top,
@@ -439,6 +650,252 @@ fn create_new_project_file(path: &ProjectPath, contents: &[u8]) -> io::Result<()
     file.flush()
 }
 
+/// Run-scoped read memo: a consistent snapshot of confined file contents for one command run.
+///
+/// `check` reads the same spec, companion and source files several times per run (ownership
+/// pre-pass, validation, coverage, inline-ignore parse). While the memo is enabled, a
+/// successful [`read_confined`] stores its bytes and later reads of the same confined path
+/// return the stored copy instead of paying the walk, open, stat and read again. A missing
+/// file is not memoised; every caller's `max_bytes` bound is still enforced against the
+/// stored length.
+///
+/// The scope is the contract: `begin_consistent_reads` at the start of a run and
+/// `end_consistent_reads` when the run is done reading. Long-lived processes never enable it,
+/// and `--fix` runs keep live reads because the run itself writes specs mid-flight. Within one
+/// enabled span the run sees one coherent view of the tree, which is a stronger guarantee than
+/// interleaved live reads; a file changed mid-run may be seen in its old form by phases that
+/// read after the change, and anything comparing against state written before the run (the
+/// hash cache) re-checks on the next run instead.
+static READ_MEMO_ENABLED: AtomicBool = AtomicBool::new(false);
+
+/// One memo slot: a read in flight, or the bytes the claiming reader published. Readers that
+/// arrive while a slot is open park on [`read_memo_cond`] and take the published bytes, so
+/// every caller for one path inside a span sees the same bytes even when the file changed
+/// between two misses (the record phase then hashes exactly the bytes every validator used).
+enum MemoSlot {
+    Reading,
+    Published(Arc<Vec<u8>>),
+    /// The first read of the path found nothing there. Publishing the absence keeps the whole
+    /// span on one view: a file created after validation saw it missing is still missing to the
+    /// record phase, so the recorded snapshot binds the diagnostics validation produced.
+    Absent,
+}
+
+/// Run-scoped confined-read memo: (confinement top, relative path) -> the read in flight or
+/// the bytes the first successful read of that path returned.
+type ReadMemo = HashMap<(PathBuf, PathBuf), MemoSlot>;
+
+static READ_MEMO: OnceLock<Mutex<ReadMemo>> = OnceLock::new();
+
+fn read_memo() -> &'static Mutex<ReadMemo> {
+    READ_MEMO.get_or_init(Default::default)
+}
+
+/// Wakes the readers parked on an open slot when its reader publishes or abandons it. The wait
+/// uses the memo's own mutex, so a slot transition and the wake happen under one lock.
+static READ_MEMO_COND: OnceLock<std::sync::Condvar> = OnceLock::new();
+
+fn read_memo_cond() -> &'static std::sync::Condvar {
+    READ_MEMO_COND.get_or_init(Default::default)
+}
+
+/// Start recording confined reads for a single-run consistent view. Clears any previous
+/// span so consecutive runs in one process (tests) never share content.
+pub fn begin_consistent_reads() {
+    read_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .clear();
+    file_hash_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .clear();
+    dir_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
+    stat_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .clear();
+    READ_MEMO_ENABLED.store(true, Ordering::SeqCst);
+}
+
+/// Stop the consistent view. Reads after this point observe the live tree again.
+pub fn end_consistent_reads() {
+    READ_MEMO_ENABLED.store(false, Ordering::SeqCst);
+    read_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .clear();
+    file_hash_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .clear();
+    dir_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
+    stat_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .clear();
+}
+
+/// Whether a consistent-reads span is active.
+// Public API surface (documented in the util spec) used by this crate's tests; the release
+// binary itself never asks.
+#[allow(dead_code)]
+pub fn consistent_reads_active() -> bool {
+    READ_MEMO_ENABLED.load(Ordering::Relaxed)
+}
+
+static FILE_HASH_MEMO: OnceLock<Mutex<HashMap<PathBuf, Option<String>>>> = OnceLock::new();
+
+fn file_hash_memo() -> &'static Mutex<HashMap<PathBuf, Option<String>>> {
+    FILE_HASH_MEMO.get_or_init(Default::default)
+}
+
+static DIR_MEMO: OnceLock<Mutex<HashMap<PathBuf, DirSlot>>> = OnceLock::new();
+
+/// One directory-memo slot: a listing in flight, or the published listing. Single-flight like
+/// the file memo, so the warm fragment scan and the validation scan of one directory cannot
+/// split into two independently-read listings when the directory changes between two misses.
+enum DirSlot {
+    Reading,
+    Published(Arc<DirMemoVal>),
+}
+
+enum DirMemoVal {
+    Listed(Vec<PathBuf>),
+    Absent(String),
+}
+
+fn dir_memo() -> &'static Mutex<HashMap<PathBuf, DirSlot>> {
+    DIR_MEMO.get_or_init(Default::default)
+}
+
+/// Wakes the readers parked on an open listing slot, under the directory memo's own mutex.
+static DIR_MEMO_COND: OnceLock<std::sync::Condvar> = OnceLock::new();
+
+fn dir_memo_cond() -> &'static std::sync::Condvar {
+    DIR_MEMO_COND.get_or_init(Default::default)
+}
+
+/// What `fs::symlink_metadata` says about a path without following a final symlink, as the
+/// digest's entry-kind binding reports it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum StatKind {
+    Symlink,
+    File,
+    Directory,
+    Other,
+    Missing,
+}
+
+#[derive(Debug, Clone, Copy)]
+struct StatMemoVal {
+    /// `Path::exists` (stat, following symlinks): companion discovery asks this.
+    exists: bool,
+    /// `fs::symlink_metadata` kind (lstat): the entry-kind bindings ask this.
+    kind: StatKind,
+}
+
+static STAT_MEMO: OnceLock<Mutex<HashMap<PathBuf, StatMemoVal>>> = OnceLock::new();
+
+fn stat_memo() -> &'static Mutex<HashMap<PathBuf, StatMemoVal>> {
+    STAT_MEMO.get_or_init(Default::default)
+}
+
+fn stat_compute(path: &Path) -> StatMemoVal {
+    let kind = match std::fs::symlink_metadata(path) {
+        Ok(metadata) if metadata.file_type().is_symlink() => StatKind::Symlink,
+        Ok(metadata) if metadata.is_file() => StatKind::File,
+        Ok(metadata) if metadata.is_dir() => StatKind::Directory,
+        Ok(_) => StatKind::Other,
+        Err(_) => StatKind::Missing,
+    };
+    StatMemoVal {
+        exists: std::fs::metadata(path).is_ok(),
+        kind,
+    }
+}
+
+/// [`Path::exists`] behind the consistent-reads span: companion discovery stats the same
+/// handful of names per spec directory on every digest pass, classify and cache update —
+/// thousands of stats per run for answers the span already fixed. Within one span the memo
+/// serves the first observation (a confirmed absence included — legacy companion names are
+/// usually missing); outside a span this is a plain call. The stale direction is safe, the
+/// same class as the read and hash memos: a path appearing or vanishing mid-run leaves the
+/// recorded snapshot bound to the validation-time view, and the next run's replay mismatch
+/// re-validates.
+pub fn memoized_path_exists(path: &Path) -> bool {
+    if !READ_MEMO_ENABLED.load(Ordering::Relaxed) {
+        return path.exists();
+    }
+    if let Some(value) = stat_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .get(path)
+        .copied()
+    {
+        return value.exists;
+    }
+    // The stats happen outside the lock; only the map touches it (the #21 convoy lesson).
+    let value = stat_compute(path);
+    stat_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .insert(path.to_path_buf(), value);
+    value.exists
+}
+
+/// [`StatKind`] of a path as `fs::symlink_metadata` reports it, behind the consistent-reads
+/// span. The digest passes bind every history and lesson entry's kind twice per run; the span
+/// memo serves the second pass (and the cache update's) without the syscalls. Outside a span
+/// this is a plain call.
+pub fn memoized_stat_kind(path: &Path) -> StatKind {
+    if !READ_MEMO_ENABLED.load(Ordering::Relaxed) {
+        return stat_compute(path).kind;
+    }
+    if let Some(value) = stat_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .get(path)
+        .copied()
+    {
+        return value.kind;
+    }
+    let value = stat_compute(path);
+    stat_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .insert(path.to_path_buf(), value);
+    value.kind
+}
+
+/// [`HashCache::hash_file`] behind the consistent-reads span: within one span the memoised
+/// content of a path cannot change, so its digest cannot change, and a per-path memo removes
+/// the repeated SHA-256 passes (the record digests hash every shared input once per spec).
+/// Outside a span this is a plain call. Cleared with the span; the stale direction is always
+/// safe here — a wrong-or-missing memo entry only ever costs a re-hash or a re-validation.
+pub fn memoized_file_hash(
+    key: PathBuf,
+    compute: impl FnOnce() -> Option<String>,
+) -> Option<String> {
+    if !READ_MEMO_ENABLED.load(Ordering::Relaxed) {
+        return compute();
+    }
+    if let Some(hit) = file_hash_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .get(&key)
+        .cloned()
+    {
+        return hit;
+    }
+    let computed = compute();
+    file_hash_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .insert(key, computed.clone());
+    computed
+}
+
 /// The bound for policy, config and state files and for change records (REQ-util-003).
 pub const MAX_STATE_FILE_BYTES: u64 = 4 * 1024 * 1024;
 /// The bound for spec files, companions, history fragments, templates and hook files.
@@ -450,10 +907,96 @@ pub const MAX_PROJECT_INPUT_BYTES: u64 = 64 * 1024 * 1024;
 
 /// The bounded read behind [`read_project_file`] and [`read_file_within`].
 fn read_confined(path: &ProjectPath, max_bytes: u64) -> io::Result<Option<Vec<u8>>> {
+    let memo_key = READ_MEMO_ENABLED
+        .load(Ordering::Relaxed)
+        .then(|| (path.top.clone(), path.relative.clone()));
+    let shown = path.shown(&path.relative);
+    let too_large = || refused_project_path(format!("{shown} is larger than {max_bytes} bytes"));
+
+    // Single-flight: the first reader of a path claims its slot and reads; a reader that
+    // arrives while the slot is open parks on the memo's condvar and takes the published
+    // bytes, so every caller for one path in a span sees the same bytes even when the file
+    // changed between two misses. The memo lock is held only for slot transitions; the read
+    // and the content clone both happen outside it (holding it across the clone serialises
+    // every concurrent read behind a memcpy).
+    enum MemoView {
+        Content(Arc<Vec<u8>>),
+        Absent,
+    }
+    let mut owns_slot = false;
+    let published = match memo_key.as_ref() {
+        None => None,
+        Some(key) => {
+            let cond = read_memo_cond();
+            let mut memo = read_memo().lock().unwrap_or_else(|p| p.into_inner());
+            loop {
+                enum Step {
+                    Hit(MemoView),
+                    Park,
+                    Claim,
+                }
+                let step = {
+                    match memo.get(key) {
+                        Some(MemoSlot::Published(bytes)) => {
+                            Step::Hit(MemoView::Content(Arc::clone(bytes)))
+                        }
+                        Some(MemoSlot::Absent) => Step::Hit(MemoView::Absent),
+                        Some(MemoSlot::Reading) => Step::Park,
+                        None => Step::Claim,
+                    }
+                };
+                match step {
+                    Step::Hit(view) => break Some(view),
+                    Step::Park => {
+                        memo = cond.wait(memo).unwrap_or_else(|p| p.into_inner());
+                    }
+                    Step::Claim => {
+                        memo.insert(key.clone(), MemoSlot::Reading);
+                        owns_slot = true;
+                        break None;
+                    }
+                }
+            }
+        }
+    };
+    if let Some(view) = published {
+        return match view {
+            MemoView::Content(stored) => {
+                if stored.len() as u64 > max_bytes {
+                    return Err(too_large());
+                }
+                Ok(Some(stored.as_ref().clone()))
+            }
+            MemoView::Absent => Ok(None),
+        };
+    }
+
+    // A reader that panics while its slot is open must not park every other reader for the
+    // path: the guard closes an unpublished slot when this call leaves without publishing.
+    struct SlotGuard(Option<(PathBuf, PathBuf)>);
+    impl Drop for SlotGuard {
+        fn drop(&mut self) {
+            if let Some(key) = self.0.take() {
+                let mut memo = read_memo().lock().unwrap_or_else(|p| p.into_inner());
+                if matches!(memo.get(&key), Some(MemoSlot::Reading)) {
+                    memo.remove(&key);
+                }
+                read_memo_cond().notify_all();
+            }
+        }
+    }
+    let mut slot = SlotGuard(memo_key.clone().filter(|_| owns_slot));
+
     if !project_file_exists(path)? {
+        // Publish the absence so the rest of the span — including the record phase's digests —
+        // answers from the same view validation used.
+        if let Some(key) = slot.0.take() {
+            let mut memo = read_memo().lock().unwrap_or_else(|p| p.into_inner());
+            memo.insert(key, MemoSlot::Absent);
+            read_memo_cond().notify_all();
+        }
         return Ok(None);
     }
-    let shown = path.shown(&path.relative);
     let mut options = OpenOptions::new();
     // Non-blocking, so a FIFO swapped in after the look above cannot hold the open.
     options.read(true)._cap_fs_ext_nonblock(true);
@@ -464,15 +1007,22 @@ fn read_confined(path: &ProjectPath, max_bytes: u64) -> io::Result<Option<Vec<u8
             "{shown} is not a regular file"
         )));
     }
-    let over_bound = || refused_project_path(format!("{shown} is larger than {max_bytes} bytes"));
     if metadata.len() > max_bytes {
-        return Err(over_bound());
+        return Err(too_large());
     }
     let mut contents = Vec::new();
     file.take(max_bytes.saturating_add(1))
         .read_to_end(&mut contents)?;
     if contents.len() as u64 > max_bytes {
-        return Err(over_bound());
+        return Err(too_large());
+    }
+    if let Some(key) = slot.0.take() {
+        let stored = Arc::new(contents.clone());
+        {
+            let mut memo = read_memo().lock().unwrap_or_else(|p| p.into_inner());
+            memo.insert(key, MemoSlot::Published(Arc::clone(&stored)));
+        }
+        read_memo_cond().notify_all();
     }
     Ok(Some(contents))
 }
@@ -683,18 +1233,84 @@ pub fn remove_empty_project_dir(root: &Path, path: &Path) -> io::Result<()> {
 /// with the path, and it is listed through the project handle. The project root itself is
 /// listed as it is.
 pub fn read_project_dir(root: &Path, path: &Path) -> io::Result<Vec<PathBuf>> {
-    let canonical_root = root.canonicalize()?;
+    // Within a consistent-reads span a directory listing cannot change under the run, and the
+    // digest passes list the same history/lesson directories several times per run. Memoise the
+    // listing — and a confirmed absence — for the span; refusals are never memoised. The read is
+    // single-flight like the file memo: a reader arriving while a listing is in flight parks and
+    // takes the published listing, so two concurrent readers of one directory always see one
+    // listing even when the directory changes between two misses.
+    let memo_key = READ_MEMO_ENABLED
+        .load(Ordering::Relaxed)
+        .then(|| path.to_path_buf());
+    let mut owns_slot = false;
+    let published = match memo_key.as_ref() {
+        None => None,
+        Some(key) => {
+            let cond = dir_memo_cond();
+            let mut memo = dir_memo().lock().unwrap_or_else(|p| p.into_inner());
+            loop {
+                enum Step {
+                    Hit(Arc<DirMemoVal>),
+                    Park,
+                    Claim,
+                }
+                let step = {
+                    match memo.get(key) {
+                        Some(DirSlot::Published(val)) => Step::Hit(Arc::clone(val)),
+                        Some(DirSlot::Reading) => Step::Park,
+                        None => Step::Claim,
+                    }
+                };
+                match step {
+                    Step::Hit(val) => break Some(val),
+                    Step::Park => {
+                        memo = cond.wait(memo).unwrap_or_else(|p| p.into_inner());
+                    }
+                    Step::Claim => {
+                        memo.insert(key.clone(), DirSlot::Reading);
+                        owns_slot = true;
+                        break None;
+                    }
+                }
+            }
+        }
+    };
+    if let Some(val) = published {
+        return match val.as_ref() {
+            DirMemoVal::Listed(found) => Ok(found.clone()),
+            DirMemoVal::Absent(message) => {
+                Err(io::Error::new(io::ErrorKind::NotFound, message.clone()))
+            }
+        };
+    }
+
+    // A reader that panics while its slot is open must not park every other reader: the guard
+    // closes an unpublished slot when this call leaves without publishing.
+    struct SlotGuard(Option<PathBuf>);
+    impl Drop for SlotGuard {
+        fn drop(&mut self) {
+            if let Some(key) = self.0.take() {
+                let mut memo = dir_memo().lock().unwrap_or_else(|p| p.into_inner());
+                if matches!(memo.get(&key), Some(DirSlot::Reading)) {
+                    memo.remove(&key);
+                }
+                dir_memo_cond().notify_all();
+            }
+        }
+    }
+    let mut slot = SlotGuard(memo_key.clone().filter(|_| owns_slot));
+
+    let canonical_root = cached_canonical_root(root)?;
     let entries = if path == root || path == canonical_root {
-        Dir::open_ambient_dir(root, ambient_authority())?.read_dir(".")?
+        cached_ambient_dir(root)?.read_dir(".")?
     } else {
         let directory = open_project(root, path)?;
         match inspect_project_path(&directory)? {
             ProjectTarget::Directory => {}
             ProjectTarget::Absent => {
-                return Err(io::Error::new(
-                    io::ErrorKind::NotFound,
-                    format!("{} does not exist", directory.shown(&directory.relative)),
-                ));
+                let message = format!("{} does not exist", directory.shown(&directory.relative));
+                publish_dir(slot.0.take(), DirMemoVal::Absent(message.clone()));
+                return Err(io::Error::new(io::ErrorKind::NotFound, message));
             }
             ProjectTarget::File => {
                 return Err(refused_project_path(format!(
@@ -710,7 +1326,22 @@ pub fn read_project_dir(root: &Path, path: &Path) -> io::Result<Vec<PathBuf>> {
         found.push(path.join(entry?.file_name()));
     }
     found.sort();
+    publish_dir(slot.0.take(), DirMemoVal::Listed(found.clone()));
     Ok(found)
+}
+
+/// Publish a listing (or a confirmed absence) and wake the parked readers, or close the open
+/// slot when the span is off. The clone happens outside the lock — holding it across a Vec copy
+/// would serialise concurrent readers.
+fn publish_dir(key: Option<PathBuf>, value: DirMemoVal) {
+    if let Some(key) = key {
+        let stored = Arc::new(value);
+        {
+            let mut memo = dir_memo().lock().unwrap_or_else(|p| p.into_inner());
+            memo.insert(key, DirSlot::Published(Arc::clone(&stored)));
+        }
+        dir_memo_cond().notify_all();
+    }
 }
 
 /// One entry of a project directory listed through [`read_project_dir`], with the parts of
@@ -768,7 +1399,7 @@ pub fn find_project_files(
     max_entries: usize,
     max_depth: usize,
 ) -> io::Result<Vec<PathBuf>> {
-    let Ok(canonical_root) = root.canonicalize() else {
+    let Ok(canonical_root) = cached_canonical_root(root) else {
         // No project there: nothing to find, as when the directory is missing.
         return Ok(Vec::new());
     };
@@ -777,7 +1408,7 @@ pub fn find_project_files(
         // `specs_dir = "."`: the walk starts at the project root itself.
         let confinement = confinement(&canonical_root);
         ProjectPath {
-            project: Dir::open_ambient_dir(&confinement.top, ambient_authority())?,
+            project: cached_ambient_dir(&confinement.top)?,
             top: confinement.top.clone(),
             prefix: confinement.prefix.clone(),
             git_dir: confinement.git_dir.clone(),
@@ -1453,5 +2084,186 @@ mod tests {
                 .kind(),
             io::ErrorKind::InvalidData
         );
+    }
+
+    /// The span is process-global: keep the two stat-memo tests from interleaving spans.
+    static STAT_MEMO_TEST_LOCK: Mutex<()> = Mutex::new(());
+
+    #[test]
+    fn test_stat_memo_serves_the_span_and_ends_with_it() {
+        let _guard = STAT_MEMO_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        std::fs::create_dir(root.join("sub")).unwrap();
+        std::fs::write(root.join("spec.md"), b"spec").unwrap();
+        let spec = root.join("spec.md");
+        let absent = root.join("context.md");
+
+        // Outside a span: plain calls, nothing memoised.
+        assert!(!memoized_path_exists(&absent));
+        assert_eq!(memoized_stat_kind(&spec), StatKind::File);
+        assert_eq!(memoized_stat_kind(&absent), StatKind::Missing);
+
+        begin_consistent_reads();
+        assert!(consistent_reads_active());
+        assert!(memoized_path_exists(&spec));
+        assert!(!memoized_path_exists(&absent));
+        assert_eq!(memoized_stat_kind(&spec), StatKind::File);
+        assert_eq!(memoized_stat_kind(&root.join("sub")), StatKind::Directory);
+
+        // Within the span the first observation is served: the file appears, the answer holds.
+        std::fs::write(&absent, b"late").unwrap();
+        assert!(!memoized_path_exists(&absent));
+        assert_eq!(memoized_stat_kind(&absent), StatKind::Missing);
+        end_consistent_reads();
+
+        // After the span: the live tree again.
+        assert!(memoized_path_exists(&absent));
+        assert_eq!(memoized_stat_kind(&absent), StatKind::File);
+    }
+
+    #[test]
+    fn test_stat_memo_kind_does_not_follow_symlinks() {
+        let _guard = STAT_MEMO_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let target = root.join("target.md");
+        std::fs::write(&target, b"x").unwrap();
+        let link = root.join("link.md");
+        std::os::unix::fs::symlink(&target, &link).unwrap();
+
+        begin_consistent_reads();
+        // lstat semantics: a symlink reports Symlink even though its target exists,
+        // while Path::exists (stat) follows it.
+        assert_eq!(memoized_stat_kind(&link), StatKind::Symlink);
+        assert!(memoized_path_exists(&link));
+        end_consistent_reads();
+        assert_eq!(memoized_stat_kind(&link), StatKind::Symlink);
+    }
+
+    #[test]
+    fn test_git_config_overrides_work_tree() {
+        assert!(git_config_overrides_work_tree(
+            "[core]\n\trepositoryformatversion = 0\n\tworktree = /elsewhere\n"
+        ));
+        assert!(git_config_overrides_work_tree(
+            "[CORE]\nWORKTREE = /elsewhere\n"
+        ));
+        assert!(git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig = true\n"
+        ));
+        assert!(git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig = \"true\" # comment\n"
+        ));
+        // Git's valueless boolean and every non-false spelling read as true.
+        assert!(git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig\n"
+        ));
+        assert!(git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig =\n"
+        ));
+        assert!(git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig = 1\n"
+        ));
+        assert!(git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig = yes\n"
+        ));
+        assert!(git_config_overrides_work_tree("[core]\n\tworktree\n"));
+        assert!(!git_config_overrides_work_tree(
+            "[core]\n\trepositoryformatversion = 0\n\tbare = false\n"
+        ));
+        assert!(!git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig = \"0\"\n"
+        ));
+        assert!(!git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig = off # comment\n"
+        ));
+        assert!(!git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig = false\n"
+        ));
+        assert!(!git_config_overrides_work_tree(
+            "# [core]\n# worktree = /nope\n[core]\n\tlogallrefupdates = true\n"
+        ));
+        assert!(!git_config_overrides_work_tree(""));
+        // A bare repository has no working directory: the fast path must decline.
+        assert!(git_config_overrides_work_tree("[core]\n\tbare = true\n"));
+        assert!(git_config_overrides_work_tree("[core]\n\tbare\n"));
+        assert!(git_config_overrides_work_tree("[core]\n\tbare = 1\n"));
+        assert!(!git_config_overrides_work_tree("[core]\n\tbare = false\n"));
+        assert!(!git_config_overrides_work_tree(
+            "[core]\n\tbare = 0 # not bare\n"
+        ));
+    }
+
+    #[test]
+    fn test_absent_read_publishes_for_the_span() {
+        let _guard = STAT_MEMO_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let companion = root.join("context.md");
+
+        begin_consistent_reads();
+        // The first read finds nothing and publishes the absence: the record phase's digests
+        // answer from the same view validation used, so a file created mid-run cannot bind new
+        // bytes to diagnostics produced while it was missing.
+        assert_eq!(
+            read_project_file(root, &companion, MAX_SPEC_FILE_BYTES).unwrap(),
+            None
+        );
+        std::fs::write(&companion, b"created mid-run").unwrap();
+        assert_eq!(
+            read_project_file(root, &companion, MAX_SPEC_FILE_BYTES).unwrap(),
+            None
+        );
+        end_consistent_reads();
+
+        // After the span: the live tree again.
+        assert_eq!(
+            read_project_file(root, &companion, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(b"created mid-run".to_vec())
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn test_native_work_tree_fast_path_declines_worktree_overrides() {
+        // The fast path declines whenever any GIT_* variable is set; under a harness that sets
+        // them (test config shims), the environment preconditions cannot be met in-process.
+        if std::env::vars_os().any(|(key, _)| key.as_encoded_bytes().starts_with(b"GIT_")) {
+            return;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        let dot_git = root.join(".git");
+        std::fs::create_dir_all(dot_git.join("objects")).unwrap();
+        std::fs::create_dir_all(dot_git.join("refs")).unwrap();
+        std::fs::write(dot_git.join("HEAD"), b"ref: refs/heads/main\n").unwrap();
+
+        // No config at all: the fast path declines when it cannot rule an override out.
+        assert!(native_work_tree_facts(&root).is_none());
+
+        std::fs::write(
+            dot_git.join("config"),
+            b"[core]\n\trepositoryformatversion = 0\n",
+        )
+        .unwrap();
+        let facts = native_work_tree_facts(&root);
+        assert_eq!(facts.as_ref().map(|(top, _)| top), Some(&root));
+
+        std::fs::write(dot_git.join("config"), b"[core]\n\tworktree = /elsewhere\n").unwrap();
+        assert!(native_work_tree_facts(&root).is_none());
+
+        std::fs::write(
+            dot_git.join("config"),
+            b"[extensions]\n\tworktreeConfig = true\n",
+        )
+        .unwrap();
+        assert!(native_work_tree_facts(&root).is_none());
     }
 }

@@ -20,6 +20,13 @@
 /// rest of SpecSync asks, which `git_utils` knows read nothing but facts: a `symbolic-ref` with
 /// one more option counts as a possible write and drops every memoized repository fact.
 fn lost_requirements_default_ref(root: &Path) -> Option<String> {
+    // The inline path (every lifecycle command and the non-strict check) stays sequential:
+    // its queries run on the calling thread, where `git_utils` memoises them, so a command
+    // that asks more than once pays one set of spawns, and the short-circuit below never
+    // probes `origin/main`/`origin/master` when `origin/HEAD` already answers. The concurrent
+    // speculative fetch (`default_branch_facts`) exists only for the strict check's warm
+    // handle, whose result is joined once; running it here would double the spawns this
+    // command is allowed (`change::lifecycle_commands_stay_within_git_spawn_ceilings`).
     let own = git_output(root, &["symbolic-ref", "--short", "HEAD"])
         .map(|branch| format!("origin/{branch}"));
     let usable = |candidate: &str| {
@@ -37,11 +44,101 @@ fn lost_requirements_default_ref(root: &Path) -> Option<String> {
         })
 }
 
+/// The four independent default-branch facts. Every fact costs one Git process spawn, and on
+/// a loaded host a spawn is the dominant cost of the whole check; the facts are the same
+/// read-only shapes the sequential version asked, memoized by `git_utils` as usual, so they
+/// are fetched concurrently and the decision runs over the joined results. Fetching is kept
+/// separate from deciding so a caller that already has other git work in flight (the project
+/// check's repository guard) can run both beside each other.
+struct DefaultBranchFacts {
+    own_branch: Option<String>,
+    head_candidate: Option<String>,
+    main_commit: Option<String>,
+    master_commit: Option<String>,
+}
+
+fn default_branch_facts(root: &Path) -> DefaultBranchFacts {
+    std::thread::scope(|scope| {
+        let own = scope.spawn(|| git_output(root, &["symbolic-ref", "--short", "HEAD"]));
+        let head = scope.spawn(|| {
+            git_output(root, &["symbolic-ref", "--short", "refs/remotes/origin/HEAD"])
+        });
+        let main = scope.spawn(|| git_output(root, &["rev-parse", "--verify", "origin/main^{commit}"]));
+        let master = scope.spawn(|| {
+            git_output(root, &["rev-parse", "--verify", "origin/master^{commit}"])
+        });
+        DefaultBranchFacts {
+            own_branch: join_fact(own),
+            head_candidate: join_fact(head),
+            main_commit: join_fact(main),
+            master_commit: join_fact(master),
+        }
+    })
+}
+
+fn default_branch_from_facts(root: &Path, facts: &DefaultBranchFacts) -> Option<String> {
+    let DefaultBranchFacts {
+        own_branch,
+        head_candidate,
+        main_commit,
+        master_commit,
+    } = facts;
+    let own = own_branch.as_ref().map(|branch| format!("origin/{branch}"));
+    // `usable` with the commit already fetched: same decision, no spawn.
+    let usable_with = |candidate: &str, commit: &Option<String>| {
+        own.as_deref() != Some(candidate) && commit.is_some()
+    };
+    // `usable` fetching the commit itself: for a candidate the speculation did not cover.
+    let usable_live = |candidate: &str| {
+        if own.as_deref() == Some(candidate) {
+            return false;
+        }
+        let commit = format!("{candidate}^{{commit}}");
+        git_output(root, &["rev-parse", "--verify", commit.as_str()]).is_some()
+    };
+    if let Some(candidate) = head_candidate {
+        let ok = match candidate.as_str() {
+            "origin/main" => usable_with(candidate, main_commit),
+            "origin/master" => usable_with(candidate, master_commit),
+            _ => usable_live(candidate),
+        };
+        if ok {
+            return Some(candidate.clone());
+        }
+    }
+    [
+        ("origin/main", main_commit),
+        ("origin/master", master_commit),
+    ]
+    .into_iter()
+    .find(|(candidate, commit)| usable_with(candidate, commit))
+    .map(|(candidate, _)| candidate.to_string())
+}
+
+/// Join a scoped fact thread, re-raising a panic in it exactly as the sequential version's
+/// would have propagated: a lost Git fact is never silently downgraded to "unavailable".
+fn join_fact<T>(handle: std::thread::ScopedJoinHandle<T>) -> T {
+    handle.join().unwrap_or_else(|payload| std::panic::panic_any(payload))
+}
+
 /// Where the branch's requirements are compared from, or `None` when there is nothing to compare
 /// with: no default branch, and no `base_commit` in HEAD's history. `Err` when a default branch
 /// exists and Git cannot give its merge-base with HEAD (fail closed, as REQ-change-142).
-fn lost_requirements_reference(root: &Path, base_commit: Option<&str>) -> Result<Option<String>, String> {
-    if let Some(default) = lost_requirements_default_ref(root) {
+fn lost_requirements_reference(
+    root: &Path,
+    base_commit: Option<&str>,
+    facts: Option<&DefaultBranchFacts>,
+) -> Result<Option<String>, String> {
+    // The inline path (no warm facts) decides sequentially through
+    // `lost_requirements_default_ref` on the calling thread: `git_utils` memoises its queries,
+    // repeated asks in one command pay one set of spawns, and `origin/main`/`origin/master`
+    // are never probed when `origin/HEAD` answers. The concurrent speculative fetch stays on
+    // the strict check's warm handle, whose result is joined once.
+    let default = match facts {
+        Some(facts) => default_branch_from_facts(root, facts),
+        None => lost_requirements_default_ref(root),
+    };
+    if let Some(default) = default {
         return git_output_allow_empty(root, &["merge-base", "HEAD", default.as_str()])
             .map(|text| text.trim().to_string())
             .filter(|commit| is_canonical_commit_id(commit))
@@ -1004,24 +1101,99 @@ fn lost_requirements_way_out(root: &Path, retry: &str) -> String {
 /// `Ok(Some(note))` when there is nothing to compare with; `Err` with the refusal otherwise.
 fn ensure_no_lost_requirements(root: &Path, record: &ChangeRecord) -> Result<Option<String>, String> {
     let retry = format!("specsync change check {}", shell_word(&record.id));
-    requirement_loss_result(root, Some(record), &retry)
+    requirement_loss_result(root, Some(record), &retry, None)
 }
 
 /// Compare a managed Git branch with its default reference even without a change record.
 /// Policy ownership and presentation stay with each caller.
 pub(crate) fn project_lost_requirements(root: &Path, retry: &str) -> Result<Option<String>, String> {
-    if !crate::git_utils::is_git_repo(root) {
+    // The repository guard and the default-branch facts are independent read-only Git
+    // queries, so both are fetched in one scope: outside a repository the guard's `Ok(None)`
+    // decides exactly as the sequential version's did, and inside one the guard's spawn no
+    // longer sits serially ahead of the fact spawns (one spawn's wall time saved).
+    let (is_repo, facts) = std::thread::scope(|scope| {
+        let repo = scope.spawn(|| crate::git_utils::is_git_repo(root));
+        let facts = default_branch_facts(root);
+        (join_fact(repo), facts)
+    });
+    if !is_repo {
         return Ok(None);
     }
-    requirement_loss_result(root, None, retry)
+    requirement_loss_result(root, None, retry, Some(&facts))
+}
+
+/// Lost-req Git facts pre-spawned at command start and joined at the original consumption
+/// point. The repository guard and the four default-branch facts need nothing from discovery,
+/// classification, or configuration — only the root — so they overlap the phases before the
+/// lost-req comparison instead of sitting serially in front of it.
+pub(crate) struct LostRequirementsWarm {
+    handle: Option<std::thread::JoinHandle<LostReqFacts>>,
+}
+
+/// The joined result of the guard + facts fetch.
+struct LostReqFacts {
+    is_repo: bool,
+    facts: DefaultBranchFacts,
+}
+
+fn fetch_lost_req_facts(root: &Path) -> LostReqFacts {
+    // The guard and the facts are independent read-only Git queries, so both are fetched in
+    // one scope: outside a repository the guard's `Ok(None)` decides exactly as the sequential
+    // version's did, and inside one the guard's spawn no longer sits serially ahead of the
+    // fact spawns.
+    let (is_repo, facts) = std::thread::scope(|scope| {
+        let repo = scope.spawn(|| crate::git_utils::is_git_repo(root));
+        let facts = default_branch_facts(root);
+        (join_fact(repo), facts)
+    });
+    LostReqFacts { is_repo, facts }
+}
+
+impl LostRequirementsWarm {
+    /// Spawn the fetch on a named background thread; `None` when the thread cannot start —
+    /// the consumer then fetches inline exactly as before.
+    pub(crate) fn spawn(root: &Path) -> Option<Self> {
+        let warm_root = root.to_path_buf();
+        let handle = std::thread::Builder::new()
+            .name("lost-req-warm".to_string())
+            .spawn(move || fetch_lost_req_facts(&warm_root))
+            .ok()?;
+        Some(Self { handle: Some(handle) })
+    }
+
+    /// Join the pre-spawned fetch; a thread that panicked (or is absent) re-fetches inline —
+    /// the same facts the sequential version would have produced, and a panic inside a Git
+    /// query propagates from the inline fetch exactly where the sequential version's would.
+    fn take(self, root: &Path) -> LostReqFacts {
+        match self.handle {
+            Some(handle) => handle.join().unwrap_or_else(|_| fetch_lost_req_facts(root)),
+            None => fetch_lost_req_facts(root),
+        }
+    }
+}
+
+/// [`project_lost_requirements`] that consumes a warm fetch pre-spawned at command start.
+/// The decision is identical: the joined guard decides `Ok(None)`, and the joined facts feed
+/// the comparison.
+pub(crate) fn project_lost_requirements_warm(
+    root: &Path,
+    retry: &str,
+    warm: LostRequirementsWarm,
+) -> Result<Option<String>, String> {
+    let fetched = warm.take(root);
+    if !fetched.is_repo {
+        return Ok(None);
+    }
+    requirement_loss_result(root, None, retry, Some(&fetched.facts))
 }
 
 fn requirement_loss_result(
     root: &Path,
     record: Option<&ChangeRecord>,
     retry: &str,
+    facts: Option<&DefaultBranchFacts>,
 ) -> Result<Option<String>, String> {
-    lost_requirements_check(root, record, retry).map_err(|refusal| match refusal {
+    lost_requirements_check(root, record, retry, facts).map_err(|refusal| match refusal {
         LostRequirementsRefusal::Lost(message) | LostRequirementsRefusal::Misconfigured(message) => {
             message
         }
@@ -1083,6 +1255,7 @@ fn lost_requirements_check(
     root: &Path,
     record: Option<&ChangeRecord>,
     retry: &str,
+    facts: Option<&DefaultBranchFacts>,
 ) -> Result<Option<String>, LostRequirementsRefusal> {
     // A specs directory outside the project is a configuration to fix, not a repository Git
     // cannot read: say so in the words `specsync check` uses, and send Git no such pathspec (the
@@ -1100,7 +1273,7 @@ fn lost_requirements_check(
         )));
     }
     let base_commit = record.and_then(|record| record.base_commit.as_deref());
-    let Some(reference) = lost_requirements_reference(root, base_commit)? else {
+    let Some(reference) = lost_requirements_reference(root, base_commit, facts)? else {
         let note = if record.is_some() {
             "note: there is no default branch and no change base commit in HEAD's history, so lost canonical requirements were not checked (REQ-change-169)"
         } else {

@@ -1,0 +1,94 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "leif",
+      "timestamp": 1797209224,
+      "digest": "3166919ec1add7d15502196598c60173734bbdc00a3206a7be638bb5c7372372",
+      "note": null,
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "speed-up-strict-check-run-scoped-memos-warm-thread-git-coverage-overlap-t4-validation-record-pools-ring-sha-256-and-one",
+        "title": "Speed up strict check: run-scoped memos, warm-thread git/coverage overlap, T4 validation+record pools, ring SHA-256, and one-read-per-file scaffold markers cut check --strict --force from 744ms to 102ms median with byte-identical output",
+        "description": "Speed up strict check: run-scoped memos, warm-thread git/coverage overlap, T4 validation+record pools, ring SHA-256, and one-read-per-file scaffold markers cut check --strict --force from 744ms to 102ms median with byte-identical output",
+        "kind": "refactor",
+        "affected_specs": [
+          "change",
+          "cmd_check",
+          "commands",
+          "exports",
+          "hash_cache",
+          "merge",
+          "parser",
+          "util",
+          "validator"
+        ],
+        "affected_paths": [
+          "Cargo.lock",
+          "Cargo.toml",
+          "specs/change/change.spec.md",
+          "specs/hash_cache/hash_cache.spec.md",
+          "specs/util/util.spec.md",
+          "src/change/spec_history.rs",
+          "src/change/vanished_requirements.rs",
+          "src/commands/check.rs",
+          "src/commands/mod.rs",
+          "src/exports/mod.rs",
+          "src/hash_cache.rs",
+          "src/merge.rs",
+          "src/parser.rs",
+          "src/util.rs",
+          "src/validator/consumed_by_re.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "specsync check --strict --force exits 0 with byte-identical text and JSON output versus the pre-change binary on this repository; cached runs still replay unchanged specs; the full test suite passes (3358 passed, 0 failed); median runtime on the reference host is at or below 110ms, down from 744ms"
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "yes",
+          "constraints": "Digest semantics are frozen: stored hashes stay sha256:<hex> and the cache format is unchanged, so existing caches keep replaying. Confined reads stay enforced by cap-std handles; memos only serve repeat reads inside one run's span. The TOCTOU record phase must keep binding snapshots to validation-time bytes (stale direction always re-checks). --fix never enables the run memo because it rewrites specs mid-run. Output text, JSON, and exit codes are part of the contract.",
+          "public_contract": "yes"
+        }
+      },
+      "approved_delta_digests": {
+        "change": "c32bf9a600b1c3fb421755768877a513797b0eda8cd81aa42ce48e2d791db316",
+        "cmd_check": "c06dabb2ed234f9fd193dfbef8402770218f0049d8ee03744cb22c852a7a1dfc",
+        "commands": "e5e42705eb0b5dd64309c60e0b26e80e3bc08794bcb664659f2c9540a864d430",
+        "exports": "44356ae7e8cb84e8d4968e8fea76e271c8fd65272674781caf69402cf78d0a74",
+        "hash_cache": "5d51a1c9304fa0835862ae0d0158e3ac0313171c8ce949c1b42ebb2608e6740f",
+        "merge": "9b785ebeae9489b11d829db615293c24d55524f510421ecebd46c985ba5c124f",
+        "parser": "241456cc59d757ceea589981e8e3db75262933bb24edf19e21743b5e13a7149f",
+        "util": "455785c0190c4a82d2f96630989b10c60f078f73878fad4fb7feda195fe852e0",
+        "validator": "3c631a855abf17ad8c850f1ae7847ac52c55e2f1e92a3beb7c00c2e85c5199c9"
+      },
+      "approved_delta_bases": {
+        "change: SPEC SECTION Public API": "235b8bf505b2c9f6859726a0f4de8704a4ffb893f91e96b996939d2c5628b87b",
+        "cmd_check: SPEC SECTION Purpose": "d388f117ee65d609c18fcd6770a54ae461db735f82eb5a78e4d8ed8efaacc30d",
+        "commands: SPEC SECTION Purpose": "472cc361fff2b43afcdc1ff28d0067ee52d0bf1381cc0c9ab611d4db737115ed",
+        "exports: SPEC SECTION Purpose": "2dafa596a0c729376f018ada530f3b54882a5fb6b8190a8d44766cef9ae367ff",
+        "hash_cache: SPEC SECTION Public API": "90986d0f25f448c9785d38720ed8158b32d96bf42cff45eb9defc83018284fba",
+        "merge: SPEC SECTION Purpose": "90d6e2b0cdf8c02e79fa970a28048e2b2de23b3445aca130b6ec28adfd3c99d5",
+        "parser: SPEC SECTION Purpose": "1531e966c8bcd92d867d8fbd3bffdf1f47c9a2f6bd0846e28fdcef416b99da43",
+        "util: SPEC SECTION Public API": "57c73db62b2306b21148fe0188be9e735d64369d0ac37477eca28eb43ca71192",
+        "validator: SPEC SECTION Purpose": "f3be53f188f163d8a00873c539e84964113123ae50dab7ea05bcfc092ce4b76e"
+      },
+      "relayed_by": {
+        "decided_by": "leif",
+        "words": "yes",
+        "where": "pi chat (CorvidLabs/spec-sync session), reply to the approve+review gate question for change speed-up-strict-check-run-scoped-memos-warm-thread-git-coverage-overlap-t4-validation-record-pools-ring-sha-256-and-one, 2026-12-13 ~17:55 local",
+        "recorded_by": "pi/Qwen4-35B-A3B-oQ6e-mtp"
+      }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797209300,
+      "digest": "cc5517fc6dcaa0d67b8de3c3c3b830610ff98bd42aa92b5c272e5e2dd678e9d9",
+      "note": "Same-PR finalization closing digest"
+    }
+  ],
+  "reopenings": []
+}

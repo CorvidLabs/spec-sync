@@ -20,8 +20,28 @@
 /// rest of SpecSync asks, which `git_utils` knows read nothing but facts: a `symbolic-ref` with
 /// one more option counts as a possible write and drops every memoized repository fact.
 fn lost_requirements_default_ref(root: &Path) -> Option<String> {
-    let facts = default_branch_facts(root);
-    default_branch_from_facts(root, &facts)
+    // The inline path (every lifecycle command and the non-strict check) stays sequential:
+    // its queries run on the calling thread, where `git_utils` memoises them, so a command
+    // that asks more than once pays one set of spawns, and the short-circuit below never
+    // probes `origin/main`/`origin/master` when `origin/HEAD` already answers. The concurrent
+    // speculative fetch (`default_branch_facts`) exists only for the strict check's warm
+    // handle, whose result is joined once; running it here would double the spawns this
+    // command is allowed (`change::lifecycle_commands_stay_within_git_spawn_ceilings`).
+    let own = git_output(root, &["symbolic-ref", "--short", "HEAD"])
+        .map(|branch| format!("origin/{branch}"));
+    let usable = |candidate: &str| {
+        let commit = format!("{candidate}^{{commit}}");
+        own.as_deref() != Some(candidate)
+            && git_output(root, &["rev-parse", "--verify", commit.as_str()]).is_some()
+    };
+    git_output(root, &["symbolic-ref", "--short", "refs/remotes/origin/HEAD"])
+        .filter(|candidate| usable(candidate))
+        .or_else(|| {
+            ["origin/main", "origin/master"]
+                .into_iter()
+                .find(|candidate| usable(candidate))
+                .map(str::to_string)
+        })
 }
 
 /// The four independent default-branch facts. Every fact costs one Git process spawn, and on
@@ -109,15 +129,16 @@ fn lost_requirements_reference(
     base_commit: Option<&str>,
     facts: Option<&DefaultBranchFacts>,
 ) -> Result<Option<String>, String> {
-    let fetched;
-    let facts = match facts {
-        Some(facts) => facts,
-        None => {
-            fetched = default_branch_facts(root);
-            &fetched
-        }
+    // The inline path (no warm facts) decides sequentially through
+    // `lost_requirements_default_ref` on the calling thread: `git_utils` memoises its queries,
+    // repeated asks in one command pay one set of spawns, and `origin/main`/`origin/master`
+    // are never probed when `origin/HEAD` answers. The concurrent speculative fetch stays on
+    // the strict check's warm handle, whose result is joined once.
+    let default = match facts {
+        Some(facts) => default_branch_from_facts(root, facts),
+        None => lost_requirements_default_ref(root),
     };
-    if let Some(default) = default_branch_from_facts(root, facts) {
+    if let Some(default) = default {
         return git_output_allow_empty(root, &["merge-base", "HEAD", default.as_str()])
             .map(|text| text.trim().to_string())
             .filter(|commit| is_canonical_commit_id(commit))

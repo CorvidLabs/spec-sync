@@ -13,9 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `specsync check --strict --force` on this repository's pre-push workload takes about 102ms, down from about 744ms. One run reuses the canonical root, file bytes, parsed frontmatter, directory listings and stats, and it overlaps coverage measurement and history-fragment reads with validation. The check's output stays the same (#1172).
+
 - Advance the main Action binary default to published 6.4.2 after supported-platform asset and Action checks. Immutable `@v6.4.2` remains at its qualified candidate SHA (`a275ab44`) with default 6.4.1; select `version: '6.4.2'` explicitly with that tag. Current install, migration, adoption and security guidance name 6.4.2.
 
 ### Fixed
+
+- The `parse_frontmatter` memo is bounded by the summed size of the documents it holds (4 MiB) and drops the oldest first. A document larger than the budget is parsed and not stored. Inserting a document that is already stored does not count its bytes twice, so a long-lived process cannot grow the memo without a limit (#1175, #1176).
 
 - `change ship-status` names the open change that has to be archived first, with the same sentence `change ship` prints, and exits 1. Its Next line points at that change, including before a review is recorded for a change that cannot ship yet (#1164).
 

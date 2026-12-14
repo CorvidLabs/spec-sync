@@ -24,16 +24,16 @@ changes. Changes archived before the journal began are in [.specsync/archive/cha
 
 Newest posts:
 
-- [Cover, as a second no-spec-change change in the 6.4.1 PR](journal/2026-11-20-cover-as-a-second-no-spec-change-change-in-the-6-4-1-pr.md) (2026-11-20, shipped)
-- [6.4.1: close the 14 low items left after GHSA-7q5v-8jcc-rx54](journal/2026-11-20-6-4-1-close-the-14-low-items-left-after-ghsa-7q5v-8jcc-rx54.md) (2026-11-20, shipped)
-- [hooks install, uninstall and status name the path and reason when a…](journal/2026-11-20-hooks-install-uninstall-and-status-name-the-path-and-reason.md) (2026-11-20, shipped)
-- [Every walk of a configured folder goes through the confined walk](journal/2026-11-20-every-walk-of-a-configured-folder-goes-through-the-confined.md) (2026-11-20, shipped)
-- [SpecSync keeps its cache](journal/2026-11-20-specsync-keeps-its-cache.md) (2026-11-20, shipped)
-- [SpecSync's hash cache](journal/2026-11-20-specsync-s-hash-cache.md) (2026-11-20, shipped)
-- [Writes, reads and caches a repository can steer stay inside its Git…](journal/2026-11-20-writes-reads-and-caches-a-repository-can-steer-stay-inside-its.md) (2026-11-20, shipped)
-- [SpecSync 6.4.0 release preparation on main](journal/2026-11-20-specsync-6-4-0-release-preparation-on-main.md) (2026-11-20, shipped)
-- [Journals SpecSync did not write are never replayed](journal/2026-11-19-journals-specsync-did-not-write-are-never-replayed.md) (2026-11-19, shipped)
-- [specsync change approve \<id\> --dry-run runs the approval's own checks](journal/2026-11-19-specsync-change-approve-id-dry-run-runs-the-approval-s-own.md) (2026-11-19, shipped)
+- [Prepare the SpecSync 6.4.3 candidate so its version pins are covered…](journal/2026-12-14-prepare-the-specsync-6-4-3-candidate-so-its-version-pins-are.md) (2026-12-14, shipped)
+- [The parse_frontmatter content memo is bounded by summed document bytes](journal/2026-12-14-the-parse-frontmatter-content-memo-is-bounded-by-summed.md) (2026-12-14, shipped)
+- [check reports a broken lesson file on a cached run](journal/2026-11-25-check-reports-a-broken-lesson-file-on-a-cached-run.md) (2026-11-25, shipped)
+- [The quickstart and two example pages read as published for 6.4.2](journal/2026-11-24-the-quickstart-and-two-example-pages-read-as-published-for-6-4.md) (2026-11-24, shipped)
+- [Advance the Action default and current guidance to published…](journal/2026-11-24-advance-the-action-default-and-current-guidance-to-published.md) (2026-11-24, shipped)
+- [Delta validation reads a living requirement's block as the…](journal/2026-11-24-delta-validation-reads-a-living-requirement-s-block-as-the.md) (2026-11-24, shipped)
+- [check reports a module's .3md lesson file that does not parse](journal/2026-11-24-check-reports-a-module-s-3md-lesson-file-that-does-not-parse.md) (2026-11-24, shipped)
+- [check names each undocumented export's file from one lookup](journal/2026-11-24-check-names-each-undocumented-export-s-file-from-one-lookup.md) (2026-11-24, shipped)
+- [A requirement whose SHALL sits at a line edge counts as a normative…](journal/2026-11-24-a-requirement-whose-shall-sits-at-a-line-edge-counts-as-a.md) (2026-11-24, shipped)
+- [6.4.2: 120 minutes for the macOS candidate lane](journal/2026-11-24-6-4-2-120-minutes-for-the-macos-candidate-lane.md) (2026-11-24, shipped)
 
 ## Where things live
 
@@ -188,15 +188,15 @@ Each module's lessons stay in its lesson source:
 - agents: [specs/agents/agents.3md](../specs/agents/agents.3md), 7 lessons
 - ai: [specs/ai/ai.3md](../specs/ai/ai.3md), 3 lessons
 - archive: [specs/archive/archive.3md](../specs/archive/archive.3md), 3 lessons
-- change: [specs/change/change.3md](../specs/change/change.3md), 56 lessons
+- change: [specs/change/change.3md](../specs/change/change.3md), 85 lessons
 - changelog: [specs/changelog/changelog.3md](../specs/changelog/changelog.3md), 3 lessons
 - cli: [specs/cli/cli.3md](../specs/cli/cli.3md), 8 lessons
 - cli_args: [specs/cli_args/cli_args.3md](../specs/cli_args/cli_args.3md), 7 lessons
 - cmd_agents: [specs/cmd_agents/cmd_agents.3md](../specs/cmd_agents/cmd_agents.3md), 4 lessons
 - cmd_archive_tasks: [specs/cmd_archive_tasks/cmd_archive_tasks.3md](../specs/cmd_archive_tasks/cmd_archive_tasks.3md), 4 lessons
-- cmd_change: [specs/cmd_change/cmd_change.3md](../specs/cmd_change/cmd_change.3md), 15 lessons
+- cmd_change: [specs/cmd_change/cmd_change.3md](../specs/cmd_change/cmd_change.3md), 19 lessons
 - cmd_changelog: [specs/cmd_changelog/cmd_changelog.3md](../specs/cmd_changelog/cmd_changelog.3md), 4 lessons
-- cmd_check: [specs/cmd_check/cmd_check.3md](../specs/cmd_check/cmd_check.3md), 6 lessons
+- cmd_check: [specs/cmd_check/cmd_check.3md](../specs/cmd_check/cmd_check.3md), 10 lessons
 - cmd_comment: [specs/cmd_comment/cmd_comment.3md](../specs/cmd_comment/cmd_comment.3md), 5 lessons
 - cmd_compact: [specs/cmd_compact/cmd_compact.3md](../specs/cmd_compact/cmd_compact.3md), 4 lessons
 - cmd_coverage: [specs/cmd_coverage/cmd_coverage.3md](../specs/cmd_coverage/cmd_coverage.3md), 4 lessons
@@ -228,14 +228,14 @@ Each module's lessons stay in its lesson source:
 - exports: [specs/exports/exports.3md](../specs/exports/exports.3md), 4 lessons
 - generator: [specs/generator/generator.3md](../specs/generator/generator.3md), 9 lessons
 - git_utils: [specs/git_utils/git_utils.3md](../specs/git_utils/git_utils.3md), 6 lessons
-- github: [specs/github/github.3md](../specs/github/github.3md), 12 lessons
-- hash_cache: [specs/hash_cache/hash_cache.3md](../specs/hash_cache/hash_cache.3md), 6 lessons
+- github: [specs/github/github.3md](../specs/github/github.3md), 13 lessons
+- hash_cache: [specs/hash_cache/hash_cache.3md](../specs/hash_cache/hash_cache.3md), 7 lessons
 - hooks: [specs/hooks/hooks.3md](../specs/hooks/hooks.3md), 7 lessons
 - ignore: [specs/ignore/ignore.3md](../specs/ignore/ignore.3md), 4 lessons
 - importer: [specs/importer/importer.3md](../specs/importer/importer.3md), 5 lessons
 - manifest: [specs/manifest/manifest.3md](../specs/manifest/manifest.3md), 13 lessons
 - mcp: [specs/mcp/mcp.3md](../specs/mcp/mcp.3md), 5 lessons
-- merge: [specs/merge/merge.3md](../specs/merge/merge.3md), 8 lessons
+- merge: [specs/merge/merge.3md](../specs/merge/merge.3md), 9 lessons
 - output: [specs/output/output.3md](../specs/output/output.3md), 5 lessons
 - parser: [specs/parser/parser.3md](../specs/parser/parser.3md), 4 lessons
 - registry: [specs/registry/registry.3md](../specs/registry/registry.3md), 4 lessons
@@ -244,7 +244,7 @@ Each module's lessons stay in its lesson source:
 - scoring: [specs/scoring/scoring.3md](../specs/scoring/scoring.3md), 4 lessons
 - types: [specs/types/types.3md](../specs/types/types.3md), 4 lessons
 - util: [specs/util/util.3md](../specs/util/util.3md), 9 lessons
-- validator: [specs/validator/validator.3md](../specs/validator/validator.3md), 11 lessons
+- validator: [specs/validator/validator.3md](../specs/validator/validator.3md), 12 lessons
 - view: [specs/view/view.3md](../specs/view/view.3md), 4 lessons
 - watch: [specs/watch/watch.3md](../specs/watch/watch.3md), 7 lessons
 
@@ -254,9 +254,9 @@ Lessons that span projects:
 
 Lesson bundles of the newest 3 archived changes:
 
-- [route-and-mark-the-listing-and-spawn-sites-the-6-4-1-scans-found-outside-the-hardening-change-s-paths](../.specsync/archive/changes/2026-11-20-route-and-mark-the-listing-and-spawn-sites-the-6-4-1-scans-found-outside-the-hardening-change-s-paths/lesson-bundle.md), Route and mark the listing and spawn sites the 6.4.1 scans found outside the hardening change's paths
-- [close-the-low-items-left-after-the-hash-cache-advisory-red-tests-first](../.specsync/archive/changes/2026-11-20-close-the-low-items-left-after-the-hash-cache-advisory-red-tests-first/lesson-bundle.md), Close the low items left after the hash-cache advisory, red tests first
-- [advance-the-action-default-and-current-guidance-to-published-specsync-6-4-0](../.specsync/archive/changes/2026-11-20-advance-the-action-default-and-current-guidance-to-published-specsync-6-4-0/lesson-bundle.md), Advance the Action default and current guidance to published SpecSync 6.4.0
+- [prepare-specsync-6-4-3-package-metadata-and-release-handoff](../.specsync/archive/changes/2026-12-14-prepare-specsync-6-4-3-package-metadata-and-release-handoff/lesson-bundle.md), Prepare SpecSync 6.4.3 package metadata and release handoff
+- [the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server](../.specsync/archive/changes/2026-12-14-the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server/lesson-bundle.md), The-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server-cannot-grow-it-unboundedly
+- [speed-up-strict-check-run-scoped-memos-warm-thread-git-coverage-overlap-t4-validation-record-pools-ring-sha-256-and-one](../.specsync/archive/changes/2026-12-14-speed-up-strict-check-run-scoped-memos-warm-thread-git-coverage-overlap-t4-validation-record-pools-ring-sha-256-and-one/lesson-bundle.md), Speed up strict check: run-scoped memos, warm-thread git/coverage overlap, T4 validation+record pools, ring SHA-256, and one-read-per-file scaffold markers cut check --strict --force from 744ms to 102ms median with byte-identical output
 
 ## Snapshots and briefs
 

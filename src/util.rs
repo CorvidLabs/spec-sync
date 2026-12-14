@@ -234,9 +234,62 @@ fn native_work_tree_facts(canonical_root: &Path) -> Option<(PathBuf, PathBuf)> {
             return None;
         }
     }
+    // Local Git config can move the work-tree answer away from this directory: `core.worktree`
+    // names another work tree, and `extensions.worktreeConfig` lets the separate
+    // `config.worktree` file do the same. When either is present — or the config cannot be
+    // read to rule them out — only Git can say what the work tree is, so the fast path
+    // declines and the spawn answers.
+    match std::fs::read_to_string(dot_git.join("config")) {
+        Ok(config) if !git_config_overrides_work_tree(&config) => {}
+        _ => return None,
+    }
     // Git reports the Git directory resolved through symlinks; so do we.
     let git_dir = dot_git.canonicalize().ok()?;
     Some((canonical_root.to_path_buf(), git_dir))
+}
+
+/// Whether a Git config text can override the work-tree answer: `core.worktree`, or
+/// `extensions.worktreeConfig` (which lets `.git/config.worktree` set `core.worktree` too).
+/// Section and key names are case-insensitive in Git config; comments and quoted values are
+/// handled as written. An unparseable-for-this-purpose text answers `false` — the caller only
+/// reaches here with a config Git itself would read.
+fn git_config_overrides_work_tree(config: &str) -> bool {
+    let mut section = String::new();
+    for line in config.lines() {
+        let line = line.trim();
+        if let Some(header) = line.strip_prefix('[') {
+            let end = header.find(']').unwrap_or(header.len());
+            section = header[..end].trim().to_ascii_lowercase();
+            continue;
+        }
+        if line.is_empty() || line.starts_with('#') || line.starts_with(';') {
+            continue;
+        }
+        let Some((key, value)) = line.split_once('=') else {
+            continue;
+        };
+        let key = key.trim().to_ascii_lowercase();
+        if section == "core" && key == "worktree" {
+            return true;
+        }
+        if section == "extensions" && key == "worktreeconfig" {
+            // A quoted value ends at its closing quote; an unquoted value ends at an inline
+            // comment marker. Over-detecting a comment only declines the fast path, which is
+            // the safe direction.
+            let raw = value.trim();
+            let val = match raw.strip_prefix('"') {
+                Some(rest) => match rest.find('"') {
+                    Some(i) => &raw[1..1 + i],
+                    None => raw,
+                },
+                None => &raw[..raw.find(['#', ';']).unwrap_or(raw.len())],
+            };
+            if val.trim().eq_ignore_ascii_case("true") {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 /// The folder the project file functions confine `canonical_root` to: the enclosing work tree's
@@ -591,14 +644,31 @@ fn create_new_project_file(path: &ProjectPath, contents: &[u8]) -> io::Result<()
 /// hash cache) re-checks on the next run instead.
 static READ_MEMO_ENABLED: AtomicBool = AtomicBool::new(false);
 
-/// Run-scoped confined-read memo: (confinement top, relative path) -> the bytes the first
-/// successful read of that path returned.
-type ReadMemo = HashMap<(PathBuf, PathBuf), Arc<Vec<u8>>>;
+/// One memo slot: a read in flight, or the bytes the claiming reader published. Readers that
+/// arrive while a slot is open park on [`read_memo_cond`] and take the published bytes, so
+/// every caller for one path inside a span sees the same bytes even when the file changed
+/// between two misses (the record phase then hashes exactly the bytes every validator used).
+enum MemoSlot {
+    Reading,
+    Published(Arc<Vec<u8>>),
+}
+
+/// Run-scoped confined-read memo: (confinement top, relative path) -> the read in flight or
+/// the bytes the first successful read of that path returned.
+type ReadMemo = HashMap<(PathBuf, PathBuf), MemoSlot>;
 
 static READ_MEMO: OnceLock<Mutex<ReadMemo>> = OnceLock::new();
 
 fn read_memo() -> &'static Mutex<ReadMemo> {
     READ_MEMO.get_or_init(Default::default)
+}
+
+/// Wakes the readers parked on an open slot when its reader publishes or abandons it. The wait
+/// uses the memo's own mutex, so a slot transition and the wake happen under one lock.
+static READ_MEMO_COND: OnceLock<std::sync::Condvar> = OnceLock::new();
+
+fn read_memo_cond() -> &'static std::sync::Condvar {
+    READ_MEMO_COND.get_or_init(Default::default)
 }
 
 /// Start recording confined reads for a single-run consistent view. Clears any previous
@@ -797,26 +867,74 @@ fn read_confined(path: &ProjectPath, max_bytes: u64) -> io::Result<Option<Vec<u8
     let memo_key = READ_MEMO_ENABLED
         .load(Ordering::Relaxed)
         .then(|| (path.top.clone(), path.relative.clone()));
-    // The lock is taken only to copy the Arc out; the content clone happens after the guard
-    // is dropped. Holding it across the clone would serialise every concurrent read behind a
-    // memcpy of the file.
-    let memo_hit = memo_key.as_ref().and_then(|key| {
-        let guard = read_memo().lock().unwrap_or_else(|p| p.into_inner());
-        guard.get(key).cloned()
-    });
-    if let Some(stored) = memo_hit {
-        let shown = path.shown(&path.relative);
+    let shown = path.shown(&path.relative);
+    let too_large = || refused_project_path(format!("{shown} is larger than {max_bytes} bytes"));
+
+    // Single-flight: the first reader of a path claims its slot and reads; a reader that
+    // arrives while the slot is open parks on the memo's condvar and takes the published
+    // bytes, so every caller for one path in a span sees the same bytes even when the file
+    // changed between two misses. The memo lock is held only for slot transitions; the read
+    // and the content clone both happen outside it (holding it across the clone serialises
+    // every concurrent read behind a memcpy).
+    let mut owns_slot = false;
+    let published = match memo_key.as_ref() {
+        None => None,
+        Some(key) => {
+            let cond = read_memo_cond();
+            let mut memo = read_memo().lock().unwrap_or_else(|p| p.into_inner());
+            loop {
+                enum Step {
+                    Hit(Arc<Vec<u8>>),
+                    Park,
+                    Claim,
+                }
+                let step = {
+                    match memo.get(key) {
+                        Some(MemoSlot::Published(bytes)) => Step::Hit(Arc::clone(bytes)),
+                        Some(MemoSlot::Reading) => Step::Park,
+                        None => Step::Claim,
+                    }
+                };
+                match step {
+                    Step::Hit(bytes) => break Some(bytes),
+                    Step::Park => {
+                        memo = cond.wait(memo).unwrap_or_else(|p| p.into_inner());
+                    }
+                    Step::Claim => {
+                        memo.insert(key.clone(), MemoSlot::Reading);
+                        owns_slot = true;
+                        break None;
+                    }
+                }
+            }
+        }
+    };
+    if let Some(stored) = published {
         if stored.len() as u64 > max_bytes {
-            return Err(refused_project_path(format!(
-                "{shown} is larger than {max_bytes} bytes"
-            )));
+            return Err(too_large());
         }
         return Ok(Some(stored.as_ref().clone()));
     }
+
+    // A reader that panics while its slot is open must not park every other reader for the
+    // path: the guard closes an unpublished slot when this call leaves without publishing.
+    struct SlotGuard(Option<(PathBuf, PathBuf)>);
+    impl Drop for SlotGuard {
+        fn drop(&mut self) {
+            if let Some(key) = self.0.take() {
+                let mut memo = read_memo().lock().unwrap_or_else(|p| p.into_inner());
+                if matches!(memo.get(&key), Some(MemoSlot::Reading)) {
+                    memo.remove(&key);
+                }
+                read_memo_cond().notify_all();
+            }
+        }
+    }
+    let mut slot = SlotGuard(memo_key.clone().filter(|_| owns_slot));
+
     if !project_file_exists(path)? {
         return Ok(None);
     }
-    let shown = path.shown(&path.relative);
     let mut options = OpenOptions::new();
     // Non-blocking, so a FIFO swapped in after the look above cannot hold the open.
     options.read(true)._cap_fs_ext_nonblock(true);
@@ -827,22 +945,22 @@ fn read_confined(path: &ProjectPath, max_bytes: u64) -> io::Result<Option<Vec<u8
             "{shown} is not a regular file"
         )));
     }
-    let over_bound = || refused_project_path(format!("{shown} is larger than {max_bytes} bytes"));
     if metadata.len() > max_bytes {
-        return Err(over_bound());
+        return Err(too_large());
     }
     let mut contents = Vec::new();
     file.take(max_bytes.saturating_add(1))
         .read_to_end(&mut contents)?;
     if contents.len() as u64 > max_bytes {
-        return Err(over_bound());
+        return Err(too_large());
     }
-    if let Some(key) = memo_key {
+    if let Some(key) = slot.0.take() {
         let stored = Arc::new(contents.clone());
-        read_memo()
-            .lock()
-            .unwrap_or_else(|p| p.into_inner())
-            .insert(key, stored);
+        {
+            let mut memo = read_memo().lock().unwrap_or_else(|p| p.into_inner());
+            memo.insert(key, MemoSlot::Published(Arc::clone(&stored)));
+        }
+        read_memo_cond().notify_all();
     }
     Ok(Some(contents))
 }
@@ -1913,5 +2031,68 @@ mod tests {
         assert!(memoized_path_exists(&link));
         end_consistent_reads();
         assert_eq!(memoized_stat_kind(&link), StatKind::Symlink);
+    }
+
+    #[test]
+    fn test_git_config_overrides_work_tree() {
+        assert!(git_config_overrides_work_tree(
+            "[core]\n\trepositoryformatversion = 0\n\tworktree = /elsewhere\n"
+        ));
+        assert!(git_config_overrides_work_tree(
+            "[CORE]\nWORKTREE = /elsewhere\n"
+        ));
+        assert!(git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig = true\n"
+        ));
+        assert!(git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig = \"true\" # comment\n"
+        ));
+        assert!(!git_config_overrides_work_tree(
+            "[core]\n\trepositoryformatversion = 0\n\tbare = false\n"
+        ));
+        assert!(!git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig = false\n"
+        ));
+        assert!(!git_config_overrides_work_tree(
+            "# [core]\n# worktree = /nope\n[core]\n\tlogallrefupdates = true\n"
+        ));
+        assert!(!git_config_overrides_work_tree(""));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn test_native_work_tree_fast_path_declines_worktree_overrides() {
+        // The fast path declines whenever any GIT_* variable is set; under a harness that sets
+        // them (test config shims), the environment preconditions cannot be met in-process.
+        if std::env::vars_os().any(|(key, _)| key.as_encoded_bytes().starts_with(b"GIT_")) {
+            return;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().canonicalize().unwrap();
+        let dot_git = root.join(".git");
+        std::fs::create_dir_all(dot_git.join("objects")).unwrap();
+        std::fs::create_dir_all(dot_git.join("refs")).unwrap();
+        std::fs::write(dot_git.join("HEAD"), b"ref: refs/heads/main\n").unwrap();
+
+        // No config at all: the fast path declines when it cannot rule an override out.
+        assert!(native_work_tree_facts(&root).is_none());
+
+        std::fs::write(
+            dot_git.join("config"),
+            b"[core]\n\trepositoryformatversion = 0\n",
+        )
+        .unwrap();
+        let facts = native_work_tree_facts(&root);
+        assert_eq!(facts.as_ref().map(|(top, _)| top), Some(&root));
+
+        std::fs::write(dot_git.join("config"), b"[core]\n\tworktree = /elsewhere\n").unwrap();
+        assert!(native_work_tree_facts(&root).is_none());
+
+        std::fs::write(
+            dot_git.join("config"),
+            b"[extensions]\n\tworktreeConfig = true\n",
+        )
+        .unwrap();
+        assert!(native_work_tree_facts(&root).is_none());
     }
 }

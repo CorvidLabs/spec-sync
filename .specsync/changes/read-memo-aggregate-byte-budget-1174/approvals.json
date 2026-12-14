@@ -1,0 +1,89 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797288733,
+      "digest": "4897b7b7883f40244a7c208476e5638b33fabb8036a11569cfe8d20e5e92c07d",
+      "note": "Approved by leif at the Chough gate \"Scope approval for read-memo-aggregate-byte-budget-1174 (#1174: run-scoped read memo aggregate byte budget, REQ-util-012)\": \"Yes\" (pi chat (this session), message 'Yes', 2026-12-14). Relayed and recorded by GLM-5.3-Flash orchestrator (pi, omlx) at 2026-12-14T22:52:11Z through chough gate record 76ca1243d6de; a relayed claim, not authenticated.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "read-memo-aggregate-byte-budget-1174",
+        "title": "Read-memo-aggregate-byte-budget-1174",
+        "description": "read-memo-aggregate-byte-budget-1174",
+        "kind": "feature",
+        "affected_specs": [
+          "util"
+        ],
+        "affected_paths": [
+          "changelog.d",
+          "specs/util",
+          "src/util.rs",
+          "tests"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "AC1: the run-scoped read memo tracks the summed bytes of published reads and stops memoising new reads once the aggregate budget is reached (later misses read live; existing published slots keep serving their bytes, so the span's one-view guarantee holds for already-published paths). AC2: the budget is a fixed constant in the few-hundred-MiB range per the issue sketch; every current workload (spec trees of a few MB) is unchanged. AC3: red-first unit pins cover stop-memoising, the live fallback, published-slot persistence and exact accounting; the fast path's decline-on-uncertainty and one-published-view-per-path invariants and their tests are untouched."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "Issue #1174 (Codex review finding 3216083327, triaged with Leif, deferred from #1172). Hard constraints: src/util.rs fast path is review-hardened — decline-on-uncertainty and one-published-view-per-path invariants and their tests hold unchanged; coverage traversal off limits; digest semantics frozen; no T4 re-sweeps; memory bound, not a speed claim. Pinned toolchain 1.89.0 (Homebrew cargo breaks dep-info guard tests); full suite = cargo test --release all targets, --skip fsmonitor, git-signing workaround.",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {
+        "util": "e69443889108fdaf6e077fb8d28c90dfea0c6b06335600e8009fe659bd7db462"
+      },
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "Yes",
+        "where": "pi chat (this session), message 'Yes', 2026-12-14",
+        "recorded_by": "GLM-5.3-Flash orchestrator (pi, omlx)"
+      }
+    },
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797288738,
+      "digest": "4897b7b7883f40244a7c208476e5638b33fabb8036a11569cfe8d20e5e92c07d",
+      "note": null,
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "read-memo-aggregate-byte-budget-1174",
+        "title": "Read-memo-aggregate-byte-budget-1174",
+        "description": "read-memo-aggregate-byte-budget-1174",
+        "kind": "feature",
+        "affected_specs": [
+          "util"
+        ],
+        "affected_paths": [
+          "changelog.d",
+          "specs/util",
+          "src/util.rs",
+          "tests"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "AC1: the run-scoped read memo tracks the summed bytes of published reads and stops memoising new reads once the aggregate budget is reached (later misses read live; existing published slots keep serving their bytes, so the span's one-view guarantee holds for already-published paths). AC2: the budget is a fixed constant in the few-hundred-MiB range per the issue sketch; every current workload (spec trees of a few MB) is unchanged. AC3: red-first unit pins cover stop-memoising, the live fallback, published-slot persistence and exact accounting; the fast path's decline-on-uncertainty and one-published-view-per-path invariants and their tests are untouched."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "Issue #1174 (Codex review finding 3216083327, triaged with Leif, deferred from #1172). Hard constraints: src/util.rs fast path is review-hardened — decline-on-uncertainty and one-published-view-per-path invariants and their tests hold unchanged; coverage traversal off limits; digest semantics frozen; no T4 re-sweeps; memory bound, not a speed claim. Pinned toolchain 1.89.0 (Homebrew cargo breaks dep-info guard tests); full suite = cargo test --release all targets, --skip fsmonitor, git-signing workaround.",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {
+        "util": "e69443889108fdaf6e077fb8d28c90dfea0c6b06335600e8009fe659bd7db462"
+      },
+      "approved_delta_bases": {}
+    }
+  ],
+  "reopenings": []
+}

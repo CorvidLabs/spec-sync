@@ -1,0 +1,89 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797227333,
+      "digest": "5ad0c5dc40f6e1aab3940137d76653c2772992956008fda5fbfbd5c433bfbff9",
+      "note": "Approved by leif at the Chough gate \"Scope approval for the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server (issue #1175: parse memo byte budget)\": \"yes\" (pi chat (this session), message 'yes', 2026-12-14). Relayed and recorded by GLM-5.3-Flash orchestrator (pi, omlx) at 2026-12-14T05:48:51Z through chough gate record cb2fe4bb795a; a relayed claim, not authenticated.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server",
+        "title": "The-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server-cannot-grow-it-unboundedly",
+        "description": "the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server-cannot-grow-it-unboundedly",
+        "kind": "feature",
+        "affected_specs": [
+          "parser"
+        ],
+        "affected_paths": [
+          "changelog.d",
+          "specs/parser",
+          "src/parser.rs",
+          "tests"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "AC1: the parse_frontmatter content memo is bounded by a summed byte budget over memoised documents, not entry count alone. AC2: documents above a size threshold are not memoised (or evict per the budget); repeated large snapshots never grow the memo past the budget. AC3: CLI check-run behavior is unchanged (same memo hits on the 181-spec workload); cargo test --release all targets passes."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "Issue #1175 (Codex review finding 3216083330, triaged with Leif, deferred from #1172). Constraints: no T4 re-sweeps; coverage traversal off limits; digest semantics frozen; syscall/spawn cuts pay on this host; paired A/B >=13 pairs quiet window for any benchmark claim.",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {
+        "parser": "e72f50f6061ad86c36e73d5d73476915353b05424fe33ea50c905be1074f2762"
+      },
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "yes",
+        "where": "pi chat (this session), message 'yes', 2026-12-14",
+        "recorded_by": "GLM-5.3-Flash orchestrator (pi, omlx)"
+      }
+    },
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797227335,
+      "digest": "5ad0c5dc40f6e1aab3940137d76653c2772992956008fda5fbfbd5c433bfbff9",
+      "note": null,
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server",
+        "title": "The-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server-cannot-grow-it-unboundedly",
+        "description": "the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server-cannot-grow-it-unboundedly",
+        "kind": "feature",
+        "affected_specs": [
+          "parser"
+        ],
+        "affected_paths": [
+          "changelog.d",
+          "specs/parser",
+          "src/parser.rs",
+          "tests"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "AC1: the parse_frontmatter content memo is bounded by a summed byte budget over memoised documents, not entry count alone. AC2: documents above a size threshold are not memoised (or evict per the budget); repeated large snapshots never grow the memo past the budget. AC3: CLI check-run behavior is unchanged (same memo hits on the 181-spec workload); cargo test --release all targets passes."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "Issue #1175 (Codex review finding 3216083330, triaged with Leif, deferred from #1172). Constraints: no T4 re-sweeps; coverage traversal off limits; digest semantics frozen; syscall/spawn cuts pay on this host; paired A/B >=13 pairs quiet window for any benchmark claim.",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {
+        "parser": "e72f50f6061ad86c36e73d5d73476915353b05424fe33ea50c905be1074f2762"
+      },
+      "approved_delta_bases": {}
+    }
+  ],
+  "reopenings": []
+}

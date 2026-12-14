@@ -239,6 +239,8 @@ fn native_work_tree_facts(canonical_root: &Path) -> Option<(PathBuf, PathBuf)> {
     // `config.worktree` file do the same. When either is present — or the config cannot be
     // read to rule them out — only Git can say what the work tree is, so the fast path
     // declines and the spawn answers.
+    // git writes no project file: this statement only READS the config text to rule the
+    // override out; the work tree itself is answered by the spawn fallback when it declines.
     match std::fs::read_to_string(dot_git.join("config")) {
         Ok(config) if !git_config_overrides_work_tree(&config) => {}
         _ => return None,

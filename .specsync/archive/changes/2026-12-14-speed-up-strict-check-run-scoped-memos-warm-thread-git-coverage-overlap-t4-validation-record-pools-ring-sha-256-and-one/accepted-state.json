@@ -7,11 +7,11 @@
   "title": "Speed up strict check: run-scoped memos, warm-thread git/coverage overlap, T4 validation+record pools, ring SHA-256, and one-read-per-file scaffold markers cut check --strict --force from 744ms to 102ms median with byte-identical output",
   "description": "Speed up strict check: run-scoped memos, warm-thread git/coverage overlap, T4 validation+record pools, ring SHA-256, and one-read-per-file scaffold markers cut check --strict --force from 744ms to 102ms median with byte-identical output",
   "kind": "refactor",
-  "state": "verifying",
+  "state": "accepted",
   "canonical_applied": true,
   "base_commit": "35f705f657c28edb023f69f22e801ed0c9d8d7b4",
   "created_at": 1797208900,
-  "updated_at": 1797209254,
+  "updated_at": 1797209300,
   "affected_specs": [
     "hash_cache",
     "util",

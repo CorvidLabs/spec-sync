@@ -1,6 +1,6 @@
 ---
 id: speed-up-strict-check-run-scoped-memos-warm-thread-git-coverage-overlap-t4-validation-record-pools-ring-sha-256-and-one
-state: verifying
+state: archived
 type: refactor
 base_commit: 35f705f657c28edb023f69f22e801ed0c9d8d7b4
 ---

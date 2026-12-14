@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "speed-up-strict-check-run-scoped-memos-warm-thread-git-coverage-overlap-t4-validation-record-pools-ring-sha-256-and-one",
+  "implementation_commit": "8ae20e1dea4c446a1a87abfd0a342a3ac23d19bd",
+  "implementation_tree": "37e3f3e92d7c4badf383649ba8bb8dc04394c676",
+  "contract_digest": "3166919ec1add7d15502196598c60173734bbdc00a3206a7be638bb5c7372372",
+  "workspace_digest": "89c82eebe6c213ebd3140dc4fcaadb8f1ed3be4788bf55f8fe6529806b55106d",
+  "closing_digest": "cc5517fc6dcaa0d67b8de3c3c3b830610ff98bd42aa92b5c272e5e2dd678e9d9",
+  "review_digest": "4c9d6e9e2d438751529681366bd34575e6b32767184c627c261f0f898ff2996e",
+  "finalization_digest": "d8201c9103b1e484f78da7252bfc3ea4ee3a418abb11eb62c168c3085c85992f",
+  "timestamp": 1797209300
+}

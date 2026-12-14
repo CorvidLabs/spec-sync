@@ -81,6 +81,13 @@
         "where": "pi chat (CorvidLabs/spec-sync session), reply to the approve+review gate question for change speed-up-strict-check-run-scoped-memos-warm-thread-git-coverage-overlap-t4-validation-record-pools-ring-sha-256-and-one, 2026-12-13 ~17:55 local",
         "recorded_by": "pi/Qwen4-35B-A3B-oQ6e-mtp"
       }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797209300,
+      "digest": "cc5517fc6dcaa0d67b8de3c3c3b830610ff98bd42aa92b5c272e5e2dd678e9d9",
+      "note": "Same-PR finalization closing digest"
     }
   ],
   "reopenings": []

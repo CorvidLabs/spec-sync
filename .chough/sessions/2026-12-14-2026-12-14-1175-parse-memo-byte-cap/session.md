@@ -5,7 +5,7 @@ aliases: [2026-12-14-1175-parse-memo-byte-cap]
 objective: "The parse_frontmatter content memo is bounded by summed document bytes, not entry count, so a long-lived MCP server cannot grow it unboundedly with large documents (#1175, REQ-util-008 scope: src/parser.rs)"
 intent_scope: parser
 modules: []
-stage: accept
+stage: done
 stage_status: active
 iteration: 1
 callers: []
@@ -19,13 +19,9 @@ files: []
 observations: []
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: Implementation review of the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
-    holds: accept
-    drives: review
-    opened: 2026-12-14T14:27:42Z
+waiting_on_human: []
 run_consents: []
-next: Continue accept
+next: Continue done
 ---
 # The parse_frontmatter content memo is bounded by summed document bytes, not entry count, so a long-lived MCP server cannot grow it unboundedly with large documents (#1175, REQ-util-008 scope: src/parser.rs)
 
@@ -39,6 +35,7 @@ The parse_frontmatter content memo is bounded by summed document bytes, not entr
 
 - leif decided "Scope approval for the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server (issue #1175: parse memo byte budget)": "yes" (pi chat (this session), message 'yes', 2026-12-14); recorded by GLM-5.3-Flash orchestrator (pi, omlx); a relayed claim, not authenticated; ran specsync change approve the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server as 0xLeif
 - leif decided "Review gate for #1175 parse-memo byte budget (REQ-parser-005): implementation verified, both reviewer families ran": "ship 1175" (pi chat (this session), message 'Merge 464, yes, and ship 1175', 2026-12-14); recorded by GLM-5.3-Flash orchestrator (pi, omlx); a relayed claim, not authenticated; ran specsync change review the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server as 0xLeif with verdict pass
+- leif decided "Implementation review of the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server": "ship 1175" (pi chat (this session), message 'Merge 464, yes, and ship 1175', 2026-12-14); recorded by GLM-5.3-Flash orchestrator (pi, omlx); a relayed claim, not authenticated; the scoped review of the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server was already current, so no review ran
 
 ## What was verified
 
@@ -124,4 +121,20 @@ The parse_frontmatter content memo is bounded by summed document bytes, not entr
   - revision: 9fde7c5d3a437e7539408e3c03b5367e798f7d6c
   - holds: accept
   - drives: review
+  - by: unknown agent (hc t1t7)
+- 2026-12-14T14:31:33Z · gate-closed · accept → accept · Implementation review of the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server ^t-26fdfd
+  - native_change: the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
+  - revision: 2d05467c2a4febf2bde8ea33fb310ba37b2bc678
+  - relayed_by:
+    - decided_by: leif
+    - words: ship 1175
+    - where: pi chat (this session), message 'Merge 464, yes, and ship 1175', 2026-12-14
+    - recorded_by: GLM-5.3-Flash orchestrator (pi, omlx)
+    - summary_digest: 460297a149013da8072019a8691b04195fec9843f4bbb09b3cbad63ffda6a411
+    - list: 44b87e9db4a2
+  - by: unknown agent (hc t1t7)
+- 2026-12-14T14:31:35Z · advance · accept → done · native:archived ^t-80619b
+  - native_change: the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
+  - gate: native:archived
+  - revision: 2d05467c2a4febf2bde8ea33fb310ba37b2bc678
   - by: unknown agent (hc t1t7)

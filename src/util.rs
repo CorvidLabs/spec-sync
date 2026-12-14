@@ -267,26 +267,37 @@ fn git_config_overrides_work_tree(config: &str) -> bool {
         if line.is_empty() || line.starts_with('#') || line.starts_with(';') {
             continue;
         }
-        let Some((key, value)) = line.split_once('=') else {
-            continue;
+        // A key with no `=` is Git's valueless-boolean form, which reads as true.
+        let (key, raw_value) = match line.split_once('=') {
+            Some((key, value)) => (key.trim().to_ascii_lowercase(), Some(value.trim())),
+            None => (line.to_ascii_lowercase(), None),
         };
-        let key = key.trim().to_ascii_lowercase();
         if section == "core" && key == "worktree" {
             return true;
         }
         if section == "extensions" && key == "worktreeconfig" {
-            // A quoted value ends at its closing quote; an unquoted value ends at an inline
-            // comment marker. Over-detecting a comment only declines the fast path, which is
+            // Git reads every spelling as true except false/no/off/0, and an empty value is
+            // true too. Everything that is not plainly false declines the fast path, which is
             // the safe direction.
-            let raw = value.trim();
-            let val = match raw.strip_prefix('"') {
-                Some(rest) => match rest.find('"') {
-                    Some(i) => &raw[1..1 + i],
-                    None => raw,
-                },
-                None => &raw[..raw.find(['#', ';']).unwrap_or(raw.len())],
+            let plainly_false = match raw_value {
+                None => false,
+                Some(value) => {
+                    // A quoted value ends at its closing quote; an unquoted value ends at an
+                    // inline comment marker.
+                    let val = match value.strip_prefix('"') {
+                        Some(rest) => match rest.find('"') {
+                            Some(i) => &value[1..1 + i],
+                            None => value,
+                        },
+                        None => &value[..value.find(['#', ';']).unwrap_or(value.len())],
+                    };
+                    matches!(
+                        val.trim().to_ascii_lowercase().as_str(),
+                        "false" | "no" | "off" | "0"
+                    )
+                }
             };
-            if val.trim().eq_ignore_ascii_case("true") {
+            if !plainly_false {
                 return true;
             }
         }
@@ -724,15 +735,30 @@ fn file_hash_memo() -> &'static Mutex<HashMap<PathBuf, Option<String>>> {
     FILE_HASH_MEMO.get_or_init(Default::default)
 }
 
-static DIR_MEMO: OnceLock<Mutex<HashMap<PathBuf, Arc<DirMemoVal>>>> = OnceLock::new();
+static DIR_MEMO: OnceLock<Mutex<HashMap<PathBuf, DirSlot>>> = OnceLock::new();
+
+/// One directory-memo slot: a listing in flight, or the published listing. Single-flight like
+/// the file memo, so the warm fragment scan and the validation scan of one directory cannot
+/// split into two independently-read listings when the directory changes between two misses.
+enum DirSlot {
+    Reading,
+    Published(Arc<DirMemoVal>),
+}
 
 enum DirMemoVal {
     Listed(Vec<PathBuf>),
     Absent(String),
 }
 
-fn dir_memo() -> &'static Mutex<HashMap<PathBuf, Arc<DirMemoVal>>> {
+fn dir_memo() -> &'static Mutex<HashMap<PathBuf, DirSlot>> {
     DIR_MEMO.get_or_init(Default::default)
+}
+
+/// Wakes the readers parked on an open listing slot, under the directory memo's own mutex.
+static DIR_MEMO_COND: OnceLock<std::sync::Condvar> = OnceLock::new();
+
+fn dir_memo_cond() -> &'static std::sync::Condvar {
+    DIR_MEMO_COND.get_or_init(Default::default)
 }
 
 /// What `fs::symlink_metadata` says about a path without following a final symlink, as the
@@ -1175,22 +1201,71 @@ pub fn remove_empty_project_dir(root: &Path, path: &Path) -> io::Result<()> {
 pub fn read_project_dir(root: &Path, path: &Path) -> io::Result<Vec<PathBuf>> {
     // Within a consistent-reads span a directory listing cannot change under the run, and the
     // digest passes list the same history/lesson directories several times per run. Memoise the
-    // listing — and a confirmed absence — for the span; refusals are never memoised.
+    // listing — and a confirmed absence — for the span; refusals are never memoised. The read is
+    // single-flight like the file memo: a reader arriving while a listing is in flight parks and
+    // takes the published listing, so two concurrent readers of one directory always see one
+    // listing even when the directory changes between two misses.
     let memo_key = READ_MEMO_ENABLED
         .load(Ordering::Relaxed)
         .then(|| path.to_path_buf());
-    let memo_hit = memo_key.as_ref().and_then(|key| {
-        let guard = dir_memo().lock().unwrap_or_else(|p| p.into_inner());
-        guard.get(key).cloned()
-    });
-    if let Some(hit) = memo_hit {
-        return match hit.as_ref() {
+    let mut owns_slot = false;
+    let published = match memo_key.as_ref() {
+        None => None,
+        Some(key) => {
+            let cond = dir_memo_cond();
+            let mut memo = dir_memo().lock().unwrap_or_else(|p| p.into_inner());
+            loop {
+                enum Step {
+                    Hit(Arc<DirMemoVal>),
+                    Park,
+                    Claim,
+                }
+                let step = {
+                    match memo.get(key) {
+                        Some(DirSlot::Published(val)) => Step::Hit(Arc::clone(val)),
+                        Some(DirSlot::Reading) => Step::Park,
+                        None => Step::Claim,
+                    }
+                };
+                match step {
+                    Step::Hit(val) => break Some(val),
+                    Step::Park => {
+                        memo = cond.wait(memo).unwrap_or_else(|p| p.into_inner());
+                    }
+                    Step::Claim => {
+                        memo.insert(key.clone(), DirSlot::Reading);
+                        owns_slot = true;
+                        break None;
+                    }
+                }
+            }
+        }
+    };
+    if let Some(val) = published {
+        return match val.as_ref() {
             DirMemoVal::Listed(found) => Ok(found.clone()),
             DirMemoVal::Absent(message) => {
                 Err(io::Error::new(io::ErrorKind::NotFound, message.clone()))
             }
         };
     }
+
+    // A reader that panics while its slot is open must not park every other reader: the guard
+    // closes an unpublished slot when this call leaves without publishing.
+    struct SlotGuard(Option<PathBuf>);
+    impl Drop for SlotGuard {
+        fn drop(&mut self) {
+            if let Some(key) = self.0.take() {
+                let mut memo = dir_memo().lock().unwrap_or_else(|p| p.into_inner());
+                if matches!(memo.get(&key), Some(DirSlot::Reading)) {
+                    memo.remove(&key);
+                }
+                dir_memo_cond().notify_all();
+            }
+        }
+    }
+    let mut slot = SlotGuard(memo_key.clone().filter(|_| owns_slot));
+
     let canonical_root = cached_canonical_root(root)?;
     let entries = if path == root || path == canonical_root {
         cached_ambient_dir(root)?.read_dir(".")?
@@ -1200,7 +1275,7 @@ pub fn read_project_dir(root: &Path, path: &Path) -> io::Result<Vec<PathBuf>> {
             ProjectTarget::Directory => {}
             ProjectTarget::Absent => {
                 let message = format!("{} does not exist", directory.shown(&directory.relative));
-                let _ = remember_dir(memo_key, DirMemoVal::Absent(message.clone()));
+                publish_dir(slot.0.take(), DirMemoVal::Absent(message.clone()));
                 return Err(io::Error::new(io::ErrorKind::NotFound, message));
             }
             ProjectTarget::File => {
@@ -1217,21 +1292,22 @@ pub fn read_project_dir(root: &Path, path: &Path) -> io::Result<Vec<PathBuf>> {
         found.push(path.join(entry?.file_name()));
     }
     found.sort();
-    let _ = remember_dir(memo_key, DirMemoVal::Listed(found.clone()));
+    publish_dir(slot.0.take(), DirMemoVal::Listed(found.clone()));
     Ok(found)
 }
 
-/// Store a directory listing (or a confirmed absence) in the span memo. The clone happens
-/// outside the lock — holding it across a Vec copy would serialise concurrent readers.
-fn remember_dir(key: Option<PathBuf>, value: DirMemoVal) -> io::Result<()> {
+/// Publish a listing (or a confirmed absence) and wake the parked readers, or close the open
+/// slot when the span is off. The clone happens outside the lock — holding it across a Vec copy
+/// would serialise concurrent readers.
+fn publish_dir(key: Option<PathBuf>, value: DirMemoVal) {
     if let Some(key) = key {
         let stored = Arc::new(value);
-        dir_memo()
-            .lock()
-            .unwrap_or_else(|p| p.into_inner())
-            .insert(key, stored);
+        {
+            let mut memo = dir_memo().lock().unwrap_or_else(|p| p.into_inner());
+            memo.insert(key, DirSlot::Published(Arc::clone(&stored)));
+        }
+        dir_memo_cond().notify_all();
     }
-    Ok(())
 }
 
 /// One entry of a project directory listed through [`read_project_dir`], with the parts of
@@ -2049,8 +2125,28 @@ mod tests {
         assert!(git_config_overrides_work_tree(
             "[extensions]\n\tworktreeConfig = \"true\" # comment\n"
         ));
+        // Git's valueless boolean and every non-false spelling read as true.
+        assert!(git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig\n"
+        ));
+        assert!(git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig =\n"
+        ));
+        assert!(git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig = 1\n"
+        ));
+        assert!(git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig = yes\n"
+        ));
+        assert!(git_config_overrides_work_tree("[core]\n\tworktree\n"));
         assert!(!git_config_overrides_work_tree(
             "[core]\n\trepositoryformatversion = 0\n\tbare = false\n"
+        ));
+        assert!(!git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig = \"0\"\n"
+        ));
+        assert!(!git_config_overrides_work_tree(
+            "[extensions]\n\tworktreeConfig = off # comment\n"
         ));
         assert!(!git_config_overrides_work_tree(
             "[extensions]\n\tworktreeConfig = false\n"

@@ -376,10 +376,20 @@ impl FrontmatterMemo {
 
     /// Record the parse for `content`, evicting oldest entries first until it
     /// fits the budget. A document above the budget is never recorded.
+    ///
+    /// A duplicate insert (two threads can both miss the memo and both insert
+    /// the same content) removes the previous entry and its order position
+    /// first, so bytes are never double-counted and no stale slot accumulates.
     fn insert(&mut self, content: &str, parsed: Option<ParsedSpec>) {
         let bytes = content.len();
         if bytes > self.budget {
             return;
+        }
+        if let Some(old) = self.entries.remove(content) {
+            self.total_bytes -= old.bytes;
+            // O(n) over the budget-bounded entry count, keeping the one-slot-per-entry
+            // invariant exact.
+            self.order.retain(|key| key != content);
         }
         while self.total_bytes + bytes > self.budget {
             match self.order.pop_front() {
@@ -2684,6 +2694,60 @@ private_extension:
         let hit = memo.get(doc);
         assert!(hit.is_some(), "malformed result must be memoised");
         assert!(hit.unwrap().is_none(), "memoised malformed result is None");
+    }
+
+    /// Test invariant: `order` holds exactly one slot per entry, and
+    /// `total_bytes` equals the sum of the entries' bytes.
+    fn assert_memo_consistent(memo: &FrontmatterMemo) {
+        assert_eq!(memo.order.len(), memo.entries.len());
+        for key in &memo.order {
+            assert!(
+                memo.entries.contains_key(key),
+                "stale order slot for {}",
+                key
+            );
+        }
+        let sum: usize = memo.entries.values().map(|entry| entry.bytes).sum();
+        assert_eq!(memo.total_bytes, sum);
+    }
+
+    #[test]
+    fn duplicate_insert_does_not_double_count() {
+        // Two threads can both miss the memo and insert the same content (the
+        // get-then-insert in `parse_frontmatter` is not atomic): the second
+        // insert must not double-count the bytes or leave a stale order slot.
+        let mut memo = FrontmatterMemo::new(1024);
+        let doc = "a".repeat(10);
+        memo.insert(&doc, Some(memo_test_parsed()));
+        memo.insert(&doc, Some(memo_test_parsed()));
+        assert_eq!(memo.entries.len(), 1);
+        assert_eq!(memo.order.len(), 1);
+        assert_eq!(memo.total_bytes, 10);
+        assert!(memo.get(&doc).is_some());
+    }
+
+    #[test]
+    fn duplicate_inserts_and_evictions_keep_accounting_exact() {
+        // A mix of duplicate inserts, fresh keys, and evictions must leave the
+        // accounting exact at every step. The budget is large enough that
+        // duplicates accumulate before any eviction, so double-counting cannot
+        // be masked by the eviction loop.
+        let mut memo = FrontmatterMemo::new(1000);
+        let mut docs: Vec<String> = Vec::new();
+        for i in 0..50 {
+            if i % 3 == 0 {
+                let doc = memo_test_document(i, 20);
+                docs.push(doc.clone());
+                memo.insert(&doc, Some(memo_test_parsed()));
+            } else {
+                // Duplicate of an earlier document (it may have been evicted
+                // already — inserting it then is a fresh insert, which is fine).
+                let doc = docs[i % docs.len()].clone();
+                memo.insert(&doc, Some(memo_test_parsed()));
+            }
+            assert_memo_consistent(&memo);
+        }
+        assert!(memo.total_bytes <= memo.budget);
     }
 
     #[test]

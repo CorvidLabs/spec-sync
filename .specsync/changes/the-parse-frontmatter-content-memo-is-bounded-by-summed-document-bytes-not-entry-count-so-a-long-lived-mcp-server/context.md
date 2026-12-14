@@ -16,3 +16,9 @@ the T4 validation/record-pool widths; coverage traversal is off limits; digest s
 are frozen; on this host only syscall/spawn-count cuts pay. This change is a memory bound,
 not a speed claim, so no A/B benchmark is required beyond confirming the CLI workload's
 hit rate is unchanged.
+
+Review round 2 (glm53-reviewer) found a race: the get-then-insert in `parse_frontmatter`
+is not atomic, so two threads could both miss and insert the same content, double-counting
+its bytes and leaving a stale order slot (over-eviction). Fixed in `FrontmatterMemo::insert`
+by removing the previous entry and its order position before inserting; pinned by
+`duplicate_insert_does_not_double_count` and `duplicate_inserts_and_evictions_keep_accounting_exact`.

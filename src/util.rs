@@ -215,6 +215,7 @@ fn work_tree_confinement(canonical_root: &Path) -> Option<Confinement> {
 ///   and a root we do not own always goes to Git),
 /// - a `.git` that is not a directory (a submodule or linked worktree's gitfile), or one that
 ///   lacks the HEAD/objects/refs skeleton Git requires to treat a directory as a repository.
+///
 /// A non-`.git`-named or case-variant Git directory on a case-sensitive volume also declines,
 /// because `join(".git")` would not find it — exactly when the spawn path must decide.
 #[cfg(unix)]
@@ -589,9 +590,14 @@ fn create_new_project_file(path: &ProjectPath, contents: &[u8]) -> io::Result<()
 /// read after the change, and anything comparing against state written before the run (the
 /// hash cache) re-checks on the next run instead.
 static READ_MEMO_ENABLED: AtomicBool = AtomicBool::new(false);
-static READ_MEMO: OnceLock<Mutex<HashMap<(PathBuf, PathBuf), Arc<Vec<u8>>>>> = OnceLock::new();
 
-fn read_memo() -> &'static Mutex<HashMap<(PathBuf, PathBuf), Arc<Vec<u8>>>> {
+/// Run-scoped confined-read memo: (confinement top, relative path) -> the bytes the first
+/// successful read of that path returned.
+type ReadMemo = HashMap<(PathBuf, PathBuf), Arc<Vec<u8>>>;
+
+static READ_MEMO: OnceLock<Mutex<ReadMemo>> = OnceLock::new();
+
+fn read_memo() -> &'static Mutex<ReadMemo> {
     READ_MEMO.get_or_init(Default::default)
 }
 
@@ -633,6 +639,9 @@ pub fn end_consistent_reads() {
 }
 
 /// Whether a consistent-reads span is active.
+// Public API surface (documented in the util spec) used by this crate's tests; the release
+// binary itself never asks.
+#[allow(dead_code)]
 pub fn consistent_reads_active() -> bool {
     READ_MEMO_ENABLED.load(Ordering::Relaxed)
 }
@@ -771,7 +780,7 @@ pub fn memoized_file_hash(
         .lock()
         .unwrap_or_else(|p| p.into_inner())
         .insert(key, computed.clone());
-    Some(computed?)
+    computed
 }
 
 /// The bound for policy, config and state files and for change records (REQ-util-003).

@@ -289,29 +289,31 @@ fn record_validation_snapshots(
         .map(|n| n.get())
         .unwrap_or(1)
         .clamp(1, 4);
-    let collect = || -> Vec<(
+    type Collected = (
         String,
         Option<hash_cache::CachedValidationSnapshot>,
         std::collections::BTreeMap<String, Option<String>>,
-    )> {
-        outcomes.into_par_iter()
-        .map(|outcome| {
-            let mut recent = std::collections::BTreeMap::new();
-            let (rel, snapshot) = hash_cache::build_recorded_snapshot(
-                root,
-                &outcome.spec_file,
-                global_inputs,
-                inventory,
-                hash_cache::ValidationDiagnostics {
-                    errors: outcome.errors,
-                    warnings: outcome.warnings,
-                    notices: outcome.notices,
-                },
-                &mut recent,
-            );
-            (rel, snapshot, recent)
-        })
-        .collect()
+    );
+    let collect = || -> Vec<Collected> {
+        outcomes
+            .into_par_iter()
+            .map(|outcome| {
+                let mut recent = std::collections::BTreeMap::new();
+                let (rel, snapshot) = hash_cache::build_recorded_snapshot(
+                    root,
+                    &outcome.spec_file,
+                    global_inputs,
+                    inventory,
+                    hash_cache::ValidationDiagnostics {
+                        errors: outcome.errors,
+                        warnings: outcome.warnings,
+                        notices: outcome.notices,
+                    },
+                    &mut recent,
+                );
+                (rel, snapshot, recent)
+            })
+            .collect()
     };
     let recorded = match rayon::ThreadPoolBuilder::new()
         .num_threads(record_threads)

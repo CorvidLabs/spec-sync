@@ -800,12 +800,13 @@ pub(super) fn run_validation_with_suppressions(
             })
             .collect()
     };
-    let validated: Vec<(
+    type ValidatedSpec = (
         types::ValidationResult,
         Vec<String>,
         HashSet<crate::ignore::WarningCategory>,
         Vec<serde_json::Value>,
-    )> = match rayon::ThreadPoolBuilder::new()
+    );
+    let validated: Vec<ValidatedSpec> = match rayon::ThreadPoolBuilder::new()
         .num_threads(validation_threads)
         .build()
     {

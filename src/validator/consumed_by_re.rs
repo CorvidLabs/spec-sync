@@ -3035,7 +3035,7 @@ fn validate_companion_scaffold_markers(
             }
         }
         matches.sort_by_key(|(position, _, _)| *position);
-        for (position, line_number, correction) in matches {
+        for (_position, line_number, correction) in matches {
             let relative = path
                 .strip_prefix(root)
                 .unwrap_or(&path)

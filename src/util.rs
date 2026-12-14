@@ -275,34 +275,45 @@ fn git_config_overrides_work_tree(config: &str) -> bool {
         if section == "core" && key == "worktree" {
             return true;
         }
+        // A bare repository has no working directory: `git rev-parse --show-toplevel` errors,
+        // so the fast path must not claim the root is a work tree.
+        if section == "core" && key == "bare" && !git_config_value_plainly_false(raw_value) {
+            return true;
+        }
         if section == "extensions" && key == "worktreeconfig" {
             // Git reads every spelling as true except false/no/off/0, and an empty value is
             // true too. Everything that is not plainly false declines the fast path, which is
             // the safe direction.
-            let plainly_false = match raw_value {
-                None => false,
-                Some(value) => {
-                    // A quoted value ends at its closing quote; an unquoted value ends at an
-                    // inline comment marker.
-                    let val = match value.strip_prefix('"') {
-                        Some(rest) => match rest.find('"') {
-                            Some(i) => &value[1..1 + i],
-                            None => value,
-                        },
-                        None => &value[..value.find(['#', ';']).unwrap_or(value.len())],
-                    };
-                    matches!(
-                        val.trim().to_ascii_lowercase().as_str(),
-                        "false" | "no" | "off" | "0"
-                    )
-                }
-            };
-            if !plainly_false {
+            if !git_config_value_plainly_false(raw_value) {
                 return true;
             }
         }
     }
     false
+}
+
+/// Git's boolean reading of a config value: a valueless key and an empty value are true; every
+/// spelling is true except false/no/off/0. Over-detecting true only declines the fast path,
+/// which is the safe direction.
+fn git_config_value_plainly_false(raw_value: Option<&str>) -> bool {
+    match raw_value {
+        None => false,
+        Some(value) => {
+            // A quoted value ends at its closing quote; an unquoted value ends at an inline
+            // comment marker.
+            let val = match value.strip_prefix('"') {
+                Some(rest) => match rest.find('"') {
+                    Some(i) => &value[1..1 + i],
+                    None => value,
+                },
+                None => &value[..value.find(['#', ';']).unwrap_or(value.len())],
+            };
+            matches!(
+                val.trim().to_ascii_lowercase().as_str(),
+                "false" | "no" | "off" | "0"
+            )
+        }
+    }
 }
 
 /// The folder the project file functions confine `canonical_root` to: the enclosing work tree's
@@ -664,6 +675,10 @@ static READ_MEMO_ENABLED: AtomicBool = AtomicBool::new(false);
 enum MemoSlot {
     Reading,
     Published(Arc<Vec<u8>>),
+    /// The first read of the path found nothing there. Publishing the absence keeps the whole
+    /// span on one view: a file created after validation saw it missing is still missing to the
+    /// record phase, so the recorded snapshot binds the diagnostics validation produced.
+    Absent,
 }
 
 /// Run-scoped confined-read memo: (confinement top, relative path) -> the read in flight or
@@ -904,6 +919,10 @@ fn read_confined(path: &ProjectPath, max_bytes: u64) -> io::Result<Option<Vec<u8
     // changed between two misses. The memo lock is held only for slot transitions; the read
     // and the content clone both happen outside it (holding it across the clone serialises
     // every concurrent read behind a memcpy).
+    enum MemoView {
+        Content(Arc<Vec<u8>>),
+        Absent,
+    }
     let mut owns_slot = false;
     let published = match memo_key.as_ref() {
         None => None,
@@ -912,19 +931,22 @@ fn read_confined(path: &ProjectPath, max_bytes: u64) -> io::Result<Option<Vec<u8
             let mut memo = read_memo().lock().unwrap_or_else(|p| p.into_inner());
             loop {
                 enum Step {
-                    Hit(Arc<Vec<u8>>),
+                    Hit(MemoView),
                     Park,
                     Claim,
                 }
                 let step = {
                     match memo.get(key) {
-                        Some(MemoSlot::Published(bytes)) => Step::Hit(Arc::clone(bytes)),
+                        Some(MemoSlot::Published(bytes)) => {
+                            Step::Hit(MemoView::Content(Arc::clone(bytes)))
+                        }
+                        Some(MemoSlot::Absent) => Step::Hit(MemoView::Absent),
                         Some(MemoSlot::Reading) => Step::Park,
                         None => Step::Claim,
                     }
                 };
                 match step {
-                    Step::Hit(bytes) => break Some(bytes),
+                    Step::Hit(view) => break Some(view),
                     Step::Park => {
                         memo = cond.wait(memo).unwrap_or_else(|p| p.into_inner());
                     }
@@ -937,11 +959,16 @@ fn read_confined(path: &ProjectPath, max_bytes: u64) -> io::Result<Option<Vec<u8
             }
         }
     };
-    if let Some(stored) = published {
-        if stored.len() as u64 > max_bytes {
-            return Err(too_large());
-        }
-        return Ok(Some(stored.as_ref().clone()));
+    if let Some(view) = published {
+        return match view {
+            MemoView::Content(stored) => {
+                if stored.len() as u64 > max_bytes {
+                    return Err(too_large());
+                }
+                Ok(Some(stored.as_ref().clone()))
+            }
+            MemoView::Absent => Ok(None),
+        };
     }
 
     // A reader that panics while its slot is open must not park every other reader for the
@@ -961,6 +988,13 @@ fn read_confined(path: &ProjectPath, max_bytes: u64) -> io::Result<Option<Vec<u8
     let mut slot = SlotGuard(memo_key.clone().filter(|_| owns_slot));
 
     if !project_file_exists(path)? {
+        // Publish the absence so the rest of the span — including the record phase's digests —
+        // answers from the same view validation used.
+        if let Some(key) = slot.0.take() {
+            let mut memo = read_memo().lock().unwrap_or_else(|p| p.into_inner());
+            memo.insert(key, MemoSlot::Absent);
+            read_memo_cond().notify_all();
+        }
         return Ok(None);
     }
     let mut options = OpenOptions::new();
@@ -2155,6 +2189,45 @@ mod tests {
             "# [core]\n# worktree = /nope\n[core]\n\tlogallrefupdates = true\n"
         ));
         assert!(!git_config_overrides_work_tree(""));
+        // A bare repository has no working directory: the fast path must decline.
+        assert!(git_config_overrides_work_tree("[core]\n\tbare = true\n"));
+        assert!(git_config_overrides_work_tree("[core]\n\tbare\n"));
+        assert!(git_config_overrides_work_tree("[core]\n\tbare = 1\n"));
+        assert!(!git_config_overrides_work_tree("[core]\n\tbare = false\n"));
+        assert!(!git_config_overrides_work_tree(
+            "[core]\n\tbare = 0 # not bare\n"
+        ));
+    }
+
+    #[test]
+    fn test_absent_read_publishes_for_the_span() {
+        let _guard = STAT_MEMO_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let companion = root.join("context.md");
+
+        begin_consistent_reads();
+        // The first read finds nothing and publishes the absence: the record phase's digests
+        // answer from the same view validation used, so a file created mid-run cannot bind new
+        // bytes to diagnostics produced while it was missing.
+        assert_eq!(
+            read_project_file(root, &companion, MAX_SPEC_FILE_BYTES).unwrap(),
+            None
+        );
+        std::fs::write(&companion, b"created mid-run").unwrap();
+        assert_eq!(
+            read_project_file(root, &companion, MAX_SPEC_FILE_BYTES).unwrap(),
+            None
+        );
+        end_consistent_reads();
+
+        // After the span: the live tree again.
+        assert_eq!(
+            read_project_file(root, &companion, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(b"created mid-run".to_vec())
+        );
     }
 
     #[cfg(unix)]

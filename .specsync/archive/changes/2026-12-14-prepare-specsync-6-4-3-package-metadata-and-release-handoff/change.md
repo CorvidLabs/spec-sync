@@ -1,6 +1,6 @@
 ---
 id: prepare-specsync-6-4-3-package-metadata-and-release-handoff
-state: verifying
+state: archived
 type: operations
 base_commit: ba87fbfa65967825018dbcf09a032ba7a2aa8176
 ---

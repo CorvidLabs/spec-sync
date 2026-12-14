@@ -19,7 +19,11 @@ files: []
 observations: []
 bugs: []
 blockers: []
-waiting_on_human: []
+waiting_on_human:
+  - gate: Implementation review of prepare-specsync-6-4-3-package-metadata-and-release-handoff
+    holds: accept
+    drives: review
+    opened: 2026-12-14T23:07:16Z
 run_consents: []
 next: Continue accept
 ---
@@ -83,4 +87,10 @@ Prepare the SpecSync 6.4.3 candidate so its version pins are covered by one oper
   - native_change: prepare-specsync-6-4-3-package-metadata-and-release-handoff
   - gate: native:verifying
   - revision: 1f1e5592c2aade6b1de1286723538c4f078c8d69
+  - by: unknown agent (hc t1x6)
+- 2026-12-14T23:07:16Z · gate-opened · accept → accept · Implementation review of prepare-specsync-6-4-3-package-metadata-and-release-handoff ^t-0615e3
+  - native_change: prepare-specsync-6-4-3-package-metadata-and-release-handoff
+  - revision: 4aeac6c7f12105f19486db8772cac3d59eef2f17
+  - holds: accept
+  - drives: review
   - by: unknown agent (hc t1x6)

@@ -7,11 +7,11 @@
   "title": "Prepare SpecSync 6.4.3 package metadata and release handoff",
   "description": "Prepare SpecSync 6.4.3 package metadata and release handoff",
   "kind": "operations",
-  "state": "verifying",
+  "state": "archived",
   "canonical_applied": true,
   "base_commit": "ba87fbfa65967825018dbcf09a032ba7a2aa8176",
   "created_at": 1797269997,
-  "updated_at": 1797289627,
+  "updated_at": 1797289673,
   "affected_specs": [],
   "affected_paths": [
     "Cargo.toml",

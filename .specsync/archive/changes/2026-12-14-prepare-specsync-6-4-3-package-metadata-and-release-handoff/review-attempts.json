@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "prepare-specsync-6-4-3-package-metadata-and-release-handoff",
+      "reviewer": "0xLeif",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "4aeac6c7f12105f19486db8772cac3d59eef2f17",
+      "contract_digest": "fe4fadc92a0da31fec853cedc2ca009780dba2a1700007cf1b354f9c27616123",
+      "execution_digest": "e5006d0f0fbc5d3e0bd35166f4596b46a5a6074d0af8cb900a4c507c3b381e8f",
+      "workspace_digest": "e28d23c680d6756719a2540364ae795185d73334cea7e33eda0243e0d11d48e8",
+      "timestamp": 1797289647,
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "get spec-sync tagged and released and published",
+        "where": "Grok chat, 2026-12-14. Leif wrote that sentence. Relayed by grok.",
+        "recorded_by": "grok"
+      }
+    }
+  ]
+}

@@ -358,8 +358,7 @@ pub fn parse_frontmatter(content: &str) -> Option<ParsedSpec> {
     // pre-passes). The map is bounded — past the cap it starts over — so long-lived processes
     // cannot grow it without limit. Malformed results (no frontmatter) are memoised too.
     const PARSE_MEMO_MAX: usize = 512;
-    static PARSE_MEMO: OnceLock<Mutex<HashMap<String, Option<Arc<ParsedSpec>>>>> =
-        OnceLock::new();
+    static PARSE_MEMO: OnceLock<Mutex<HashMap<String, Option<Arc<ParsedSpec>>>>> = OnceLock::new();
     let memo = PARSE_MEMO.get_or_init(Default::default);
     {
         let guard = memo.lock().unwrap_or_else(|p| p.into_inner());

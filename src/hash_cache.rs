@@ -1,6 +1,6 @@
 use crate::util::local_state::LocalState;
-use serde::{Deserialize, Serialize};
 use ring::digest;
+use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::fs;
@@ -401,7 +401,6 @@ fn update_digest(hasher: &mut digest::Context, field: &str, value: &str) {
     hasher.update(&(value.len() as u64).to_le_bytes());
     hasher.update(value.as_bytes());
 }
-
 
 /// Hex encoding of a SHA-256 digest, matching the `{:x}` formatting of the sha2 backend the
 /// stored `sha256:<hex>` hashes were written with (the digests are byte-identical either way).

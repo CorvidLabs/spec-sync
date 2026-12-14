@@ -811,7 +811,11 @@ pub fn cmd_check(
         std::thread::Builder::new()
             .name("coverage-warm".to_string())
             .spawn(move || {
-                let _ = tx.send(compute_coverage_checked(&warm_root, &warm_specs, &warm_config));
+                let _ = tx.send(compute_coverage_checked(
+                    &warm_root,
+                    &warm_specs,
+                    &warm_config,
+                ));
             })
             .is_ok()
             .then_some(rx)
@@ -1021,10 +1025,9 @@ pub fn cmd_check(
     let effective_warnings = total_warnings + staleness_warnings + git_stale_warnings;
     let coverage = match coverage_warm.and_then(|rx| rx.recv().ok()) {
         Some(result) => coverage_result_or_exit(result, format),
-        None => coverage_result_or_exit(
-            compute_coverage_checked(root, &spec_files, &config),
-            format,
-        ),
+        None => {
+            coverage_result_or_exit(compute_coverage_checked(root, &spec_files, &config), format)
+        }
     };
 
     // Update hash cache after validation (only when no errors).

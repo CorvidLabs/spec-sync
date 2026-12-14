@@ -220,9 +220,7 @@ fn work_tree_confinement(canonical_root: &Path) -> Option<Confinement> {
 #[cfg(unix)]
 fn native_work_tree_facts(canonical_root: &Path) -> Option<(PathBuf, PathBuf)> {
     use std::os::unix::fs::MetadataExt;
-    if std::env::vars_os()
-        .any(|(key, _)| key.as_encoded_bytes().starts_with(b"GIT_"))
-    {
+    if std::env::vars_os().any(|(key, _)| key.as_encoded_bytes().starts_with(b"GIT_")) {
         return None;
     }
     let dot_git = canonical_root.join(".git");
@@ -600,20 +598,38 @@ fn read_memo() -> &'static Mutex<HashMap<(PathBuf, PathBuf), Arc<Vec<u8>>>> {
 /// Start recording confined reads for a single-run consistent view. Clears any previous
 /// span so consecutive runs in one process (tests) never share content.
 pub fn begin_consistent_reads() {
-    read_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
-    file_hash_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
+    read_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .clear();
+    file_hash_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .clear();
     dir_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
-    stat_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
+    stat_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .clear();
     READ_MEMO_ENABLED.store(true, Ordering::SeqCst);
 }
 
 /// Stop the consistent view. Reads after this point observe the live tree again.
 pub fn end_consistent_reads() {
     READ_MEMO_ENABLED.store(false, Ordering::SeqCst);
-    read_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
-    file_hash_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
+    read_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .clear();
+    file_hash_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .clear();
     dir_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
-    stat_memo().lock().unwrap_or_else(|p| p.into_inner()).clear();
+    stat_memo()
+        .lock()
+        .unwrap_or_else(|p| p.into_inner())
+        .clear();
 }
 
 /// Whether a consistent-reads span is active.
@@ -735,7 +751,10 @@ pub fn memoized_stat_kind(path: &Path) -> StatKind {
 /// the repeated SHA-256 passes (the record digests hash every shared input once per spec).
 /// Outside a span this is a plain call. Cleared with the span; the stale direction is always
 /// safe here — a wrong-or-missing memo entry only ever costs a re-hash or a re-validation.
-pub fn memoized_file_hash(key: PathBuf, compute: impl FnOnce() -> Option<String>) -> Option<String> {
+pub fn memoized_file_hash(
+    key: PathBuf,
+    compute: impl FnOnce() -> Option<String>,
+) -> Option<String> {
     if !READ_MEMO_ENABLED.load(Ordering::Relaxed) {
         return compute();
     }
@@ -1833,7 +1852,9 @@ mod tests {
 
     #[test]
     fn test_stat_memo_serves_the_span_and_ends_with_it() {
-        let _guard = STAT_MEMO_TEST_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+        let _guard = STAT_MEMO_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
         std::fs::create_dir(root.join("sub")).unwrap();
@@ -1866,7 +1887,9 @@ mod tests {
 
     #[test]
     fn test_stat_memo_kind_does_not_follow_symlinks() {
-        let _guard = STAT_MEMO_TEST_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+        let _guard = STAT_MEMO_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
         let target = root.join("target.md");

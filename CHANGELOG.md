@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.4.3] - 2026-12-14
+
 ### Added
 
 - `specsync check` warns on a module's `<module>.3md` lesson file that does not parse or that it cannot read, such as one over the 8 MiB read bound, naming the file, the error and that `context.md` is used instead, so `check --strict` fails on it, as does a strict lifecycle check (`change check --strict`); reading a module's lessons still falls back to `context.md` and never fails a lifecycle command. The file checked is the one named for the spec's module, an entry of that name that is not a regular file is reported too, and a plain `check` reports it after an earlier clean run because every `.3md` beside a spec is now an input of its cached verdict. The change briefing falls back to `context.md` without naming the file it skipped; naming it there is not part of this change (#1060).
@@ -3951,7 +3953,8 @@ Published from candidate `v6.1.2-rc.2` (d08d2746), qualified on Ubuntu and macOS
   phantom documentation for non-existent exports (errors).
 - Dependency spec cross-referencing and Consumed By section validation.
 
-[Unreleased]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.2...HEAD
+[Unreleased]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.3...HEAD
+[6.4.3]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.2...v6.4.3
 [6.4.2]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.1...v6.4.2
 [6.4.1]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.0...v6.4.1
 [6.4.0]: https://github.com/CorvidLabs/spec-sync/compare/v6.3.0...v6.4.0

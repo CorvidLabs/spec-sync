@@ -5,7 +5,7 @@ aliases: [2026-12-14-1175-parse-memo-byte-cap]
 objective: "The parse_frontmatter content memo is bounded by summed document bytes, not entry count, so a long-lived MCP server cannot grow it unboundedly with large documents (#1175, REQ-util-008 scope: src/parser.rs)"
 intent_scope: parser
 modules: []
-stage: design
+stage: accept
 stage_status: active
 iteration: 1
 callers: []
@@ -19,9 +19,13 @@ files: []
 observations: []
 bugs: []
 blockers: []
-waiting_on_human: []
+waiting_on_human:
+  - gate: Implementation review of the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
+    holds: accept
+    drives: review
+    opened: 2026-12-14T14:27:42Z
 run_consents: []
-next: Read scoped intent and native status, then choose the next action within the authorized scope.
+next: Continue accept
 ---
 # The parse_frontmatter content memo is bounded by summed document bytes, not entry count, so a long-lived MCP server cannot grow it unboundedly with large documents (#1175, REQ-util-008 scope: src/parser.rs)
 
@@ -34,6 +38,7 @@ The parse_frontmatter content memo is bounded by summed document bytes, not entr
 ## Decisions and why
 
 - leif decided "Scope approval for the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server (issue #1175: parse memo byte budget)": "yes" (pi chat (this session), message 'yes', 2026-12-14); recorded by GLM-5.3-Flash orchestrator (pi, omlx); a relayed claim, not authenticated; ran specsync change approve the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server as 0xLeif
+- leif decided "Review gate for #1175 parse-memo byte budget (REQ-parser-005): implementation verified, both reviewer families ran": "ship 1175" (pi chat (this session), message 'Merge 464, yes, and ship 1175', 2026-12-14); recorded by GLM-5.3-Flash orchestrator (pi, omlx); a relayed claim, not authenticated; ran specsync change review the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server as 0xLeif with verdict pass
 
 ## What was verified
 
@@ -64,4 +69,59 @@ The parse_frontmatter content memo is bounded by summed document bytes, not entr
     - list: cb2fe4bb795a
     - native: specsync change approve the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
     - actor: 0xLeif
+  - by: unknown agent (hc t1t7)
+- 2026-12-14T10:29:34Z · direct-native-write · design → design · the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server's lifecycle records changed outside Chough: state.json changed, approvals.json changed, verification.json added, verification-attempts.json added; state approved → verifying ^t-13dfa5
+  - native_change: the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
+  - revision: 9fde7c5d3a437e7539408e3c03b5367e798f7d6c
+  - direct_write:
+    - change: the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
+    - files:
+      - state.json: changed
+      - approvals.json: changed
+      - verification.json: added
+      - verification-attempts.json: added
+    - before_state: approved
+    - after_state: verifying
+  - by: unknown agent (hc t1t7)
+- 2026-12-14T10:29:34Z · advance · design → plan ·  ^t-e8b942
+  - native_change: the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
+  - revision: 9fde7c5d3a437e7539408e3c03b5367e798f7d6c
+  - by: unknown agent (hc t1t7)
+- 2026-12-14T10:29:34Z · advance · plan → build · native:verifying ^t-84fce1
+  - native_change: the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
+  - gate: native:verifying
+  - revision: 9fde7c5d3a437e7539408e3c03b5367e798f7d6c
+  - by: unknown agent (hc t1t7)
+- 2026-12-14T10:29:36Z · advance · build → test · native:verifying ^t-73eb89
+  - native_change: the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
+  - gate: native:verifying
+  - revision: 9fde7c5d3a437e7539408e3c03b5367e798f7d6c
+  - by: unknown agent (hc t1t7)
+- 2026-12-14T10:29:36Z · gate-opened · test → test · Review gate for #1175 parse-memo byte budget (REQ-parser-005): implementation verified, both reviewer families ran ^t-1c0d53
+  - native_change: the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
+  - revision: 9fde7c5d3a437e7539408e3c03b5367e798f7d6c
+  - holds: test
+  - drives: review
+  - by: unknown agent (hc t1t7)
+- 2026-12-14T14:27:08Z · gate-closed · test → test · Review gate for #1175 parse-memo byte budget (REQ-parser-005): implementation verified, both reviewer families ran ^t-91c59a
+  - native_change: the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
+  - revision: 9fde7c5d3a437e7539408e3c03b5367e798f7d6c
+  - relayed_by:
+    - decided_by: leif
+    - words: ship 1175
+    - where: pi chat (this session), message 'Merge 464, yes, and ship 1175', 2026-12-14
+    - recorded_by: GLM-5.3-Flash orchestrator (pi, omlx)
+    - native: specsync change review the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
+    - actor: 0xLeif
+  - by: unknown agent (hc t1t7)
+- 2026-12-14T14:27:20Z · advance · test → accept · native:verifying ^t-0300e8
+  - native_change: the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
+  - gate: native:verifying
+  - revision: 9fde7c5d3a437e7539408e3c03b5367e798f7d6c
+  - by: unknown agent (hc t1t7)
+- 2026-12-14T14:27:42Z · gate-opened · accept → accept · Implementation review of the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server ^t-1059bb
+  - native_change: the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server
+  - revision: 9fde7c5d3a437e7539408e3c03b5367e798f7d6c
+  - holds: accept
+  - drives: review
   - by: unknown agent (hc t1t7)

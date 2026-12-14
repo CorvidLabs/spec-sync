@@ -1,4 +1,50 @@
 {
-  "approvals": [],
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797289532,
+      "digest": "fe4fadc92a0da31fec853cedc2ca009780dba2a1700007cf1b354f9c27616123",
+      "note": "Approved by 0xLeif at the Chough gate \"Approve the scope of prepare-specsync-6-4-3-package-metadata-and-release-handoff\": \"get spec-sync tagged and released and published\" (Grok chat, 2026-12-14. Leif wrote that sentence. Relayed by grok.). Relayed and recorded by grok at 2026-12-14T23:05:31Z through chough checkpoint --close-gate; a relayed claim, not authenticated.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "prepare-specsync-6-4-3-package-metadata-and-release-handoff",
+        "title": "Prepare SpecSync 6.4.3 package metadata and release handoff",
+        "description": "Prepare SpecSync 6.4.3 package metadata and release handoff",
+        "kind": "operations",
+        "affected_specs": [],
+        "affected_paths": [
+          ".github/scripts/test-validate-release-candidate.py",
+          ".github/workflows/ci.yml",
+          ".github/workflows/trust.yml",
+          "CHANGELOG.md",
+          "Cargo.lock",
+          "Cargo.toml",
+          "README.md",
+          "docs/releases/6.4.3.md",
+          "site/src/content/"
+        ],
+        "no_spec_change": true,
+        "no_spec_change_rationale": "The patch release packages fixes already merged on main. It changes version metadata, Action example pins, the changelog, and the release-candidate validator fixtures. It does not change a canonical spec. The published Action default stays 6.4.2 until that binary exists.",
+        "acceptance_criteria": [
+          "Cargo metadata and the self-built CI and Trust pins select 6.4.3. Action examples name 6.4.3. The published Action default stays 6.4.2. The changelog names the check speedup and the frontmatter memo bound. docs/releases/6.4.3.md says this version is not published and lists qualify, promote, and the later Action-default move. The version validator and its published-default tests pass on this revision."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {},
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "get spec-sync tagged and released and published",
+        "where": "Grok chat, 2026-12-14. Leif wrote that sentence. Relayed by grok.",
+        "recorded_by": "grok"
+      }
+    }
+  ],
   "reopenings": []
 }

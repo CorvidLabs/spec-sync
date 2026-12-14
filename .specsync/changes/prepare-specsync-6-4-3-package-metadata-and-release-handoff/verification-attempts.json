@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "attempts": [
+    {
+      "timestamp": 1797289562,
+      "commit": "1f1e5592c2aade6b1de1286723538c4f078c8d69",
+      "contract_digest": "",
+      "workspace_digest": "",
+      "passed": false,
+      "commands": [],
+      "requirement_ids": [],
+      "refusal": "tasks.md contains incomplete tasks: finish the 2 open tasks in `.specsync/changes/prepare-specsync-6-4-3-package-metadata-and-release-handoff/tasks.md` (line 10: \"Record scope approval, then archive this change on the pull request.\"; line 11: \"After the archived tip is on origin/main, qualify 'v6.4.3-rc.1' before promoting...\") and mark each one `[x]`, then re-run `specsync change check prepare-specsync-6-4-3-package-metadata-and-release-handoff`"
+    },
+    {
+      "timestamp": 1797289584,
+      "commit": "1f1e5592c2aade6b1de1286723538c4f078c8d69",
+      "contract_digest": "fe4fadc92a0da31fec853cedc2ca009780dba2a1700007cf1b354f9c27616123",
+      "execution_digest": "e5006d0f0fbc5d3e0bd35166f4596b46a5a6074d0af8cb900a4c507c3b381e8f",
+      "workspace_digest": "e28d23c680d6756719a2540364ae795185d73334cea7e33eda0243e0d11d48e8",
+      "passed": true,
+      "commands": [
+        {
+          "command": "specsync check (no spec in scope)",
+          "success": true,
+          "exit_code": 0
+        }
+      ],
+      "requirement_ids": []
+    },
+    {
+      "timestamp": 1797289620,
+      "commit": "1f1e5592c2aade6b1de1286723538c4f078c8d69",
+      "contract_digest": "fe4fadc92a0da31fec853cedc2ca009780dba2a1700007cf1b354f9c27616123",
+      "execution_digest": "e5006d0f0fbc5d3e0bd35166f4596b46a5a6074d0af8cb900a4c507c3b381e8f",
+      "workspace_digest": "e28d23c680d6756719a2540364ae795185d73334cea7e33eda0243e0d11d48e8",
+      "passed": true,
+      "commands": [
+        {
+          "command": "specsync check (no spec in scope)",
+          "success": true,
+          "exit_code": 0
+        }
+      ],
+      "requirement_ids": []
+    }
+  ]
+}

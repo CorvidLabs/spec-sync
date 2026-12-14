@@ -56,6 +56,42 @@
       "requirement_ids": [
         "REQ-parser-005"
       ]
+    },
+    {
+      "timestamp": 1797242789,
+      "commit": "b22a5395f2ab4606507cbc65ba112d0fe4462fb8",
+      "contract_digest": "5ad0c5dc40f6e1aab3940137d76653c2772992956008fda5fbfbd5c433bfbff9",
+      "execution_digest": "3ad75818dae03056c6114c57e12594bb631a7107b3982c935e8f33d98739918c",
+      "workspace_digest": "a073c0e318efd135c410d06c9498890f5375e96c5f67a96382a686980cdf90fe",
+      "passed": true,
+      "commands": [
+        {
+          "command": "specsync check --spec parser",
+          "success": true,
+          "exit_code": 0
+        }
+      ],
+      "requirement_ids": [
+        "REQ-parser-005"
+      ]
+    },
+    {
+      "timestamp": 1797242844,
+      "commit": "6b01f5e218be447c85877afbc70ae40b3ecb1626",
+      "contract_digest": "5ad0c5dc40f6e1aab3940137d76653c2772992956008fda5fbfbd5c433bfbff9",
+      "execution_digest": "3ad75818dae03056c6114c57e12594bb631a7107b3982c935e8f33d98739918c",
+      "workspace_digest": "113671a4fb76e67b17fa50442579bacb6cb421ac10b68a2b2c4dcdad4bc85b28",
+      "passed": true,
+      "commands": [
+        {
+          "command": "specsync check --spec parser",
+          "success": true,
+          "exit_code": 0
+        }
+      ],
+      "requirement_ids": [
+        "REQ-parser-005"
+      ]
     }
   ]
 }

@@ -21,10 +21,9 @@ Rust · single binary · 33 language families · no SpecSync API key required
 
 ## Install
 
-The GitHub **6.4.2** release is the published binary, and crates.io serves 6.4.2.
-The Action examples below pin `@v6.4.3` and `version: '6.4.3'` for the candidate
-being prepared. The main wrapper still defaults to published 6.4.2. GitHub asset
-publication does not itself establish Homebrew publication. See [the 6.4.2 release handoff](docs/releases/6.4.2.md).
+The GitHub **6.4.3** release is the published binary. crates.io and Homebrew
+(`CorvidLabs/tap/spec-sync`) serve 6.4.3. The main wrapper defaults to published
+6.4.3. See [the 6.4.3 release handoff](docs/releases/6.4.3.md).
 Confirm what you received with `specsync --version`, and pin all lifecycle writers and CI to
 the same 6.x version.
 
@@ -50,13 +49,13 @@ brew install CorvidLabs/tap/spec-sync
     require-coverage: '100'
 ```
 
-Use the explicit `@v6.4.3` Action and binary pins shown above for this candidate.
+Use the explicit `@v6.4.3` Action and binary pins shown above.
 `@v6.0.0` still defaults the download to `6.0.0-rc.14`, so pass `version: '6.0.0'` only
 when using that older tag. This main wrapper's omitted-input default is published
-`6.4.2`, following supported-platform asset and Action checks. The immutable
-`@v6.4.2` tag still embeds default `6.4.1`: explicitly pass `version: '6.4.2'` with
+`6.4.3`, following supported-platform asset and Action checks. The immutable
+`@v6.4.3` tag still embeds default `6.4.2`: explicitly pass `version: '6.4.3'` with
 that tag for its new binary. Floating `@v6` advances to this wrapper commit only after
-its actual consumer checks pass; the immutable `@v6.4.2` ref is never moved here.
+its actual consumer checks pass; the immutable `@v6.4.3` ref is not moved here.
 
 Minimal immutable configuration:
 

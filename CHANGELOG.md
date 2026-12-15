@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Advance the main Action binary default to published 6.4.3 after GitHub release v6.4.3, crates.io, and Homebrew all carry 6.4.3. Immutable `@v6.4.3` remains at its qualified candidate SHA (`12a92700`) with default 6.4.2; select `version: '6.4.3'` explicitly with that tag. Current install, migration, adoption and security guidance name 6.4.3.
+
 ## [6.4.3] - 2026-12-14
 
 ### Added

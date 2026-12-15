@@ -20,16 +20,16 @@ Run SpecSync in CI with zero setup. Auto-detects OS/arch, downloads the binary, 
 
 ---
 
-The stable GitHub `6.4.2` binary is published. The examples on this page pin
-`@v6.4.3` and `version: '6.4.3'` for the candidate being prepared. The main
-wrapper's omitted-input default remains published `6.4.2`. Immutable `@v6.4.2`
-still embeds default `6.4.1`.
+The stable GitHub `6.4.3` binary is published. crates.io and Homebrew serve
+6.4.3. The examples on this page pin `@v6.4.3` and `version: '6.4.3'`. The main
+wrapper's omitted-input default is published `6.4.3`. Immutable `@v6.4.3`
+still embeds default `6.4.2`.
 
 ## Inputs
 
 | Input | Default | Description |
 |:------|:--------|:------------|
-| `version` | `6.4.2` | Release version to download. Pin an exact release for gates; `latest` follows the newest release and can change underneath you. The published `@v6.0.0` Action tag still defaults to `6.0.0-rc.14`; always pass `version: '6.0.0'` when using that tag. |
+| `version` | `6.4.3` | Release version to download. Pin an exact release for gates; `latest` follows the newest release and can change underneath you. The published `@v6.0.0` Action tag still defaults to `6.0.0-rc.14`; always pass `version: '6.0.0'` when using that tag. |
 | `download-base-url` | `''` | Optional trusted release mirror URL for enterprise mirrors and release validation |
 | `strict` | `false` | Treat warnings as errors |
 | `require-coverage` | `0` | Minimum file coverage % (0–100) |
@@ -67,7 +67,7 @@ Release archives and their `.sha256` files are both fetched from the selected so
 
 Pin both the Action ref and its binary version. The YAML examples pin `@v6.4.3` with
 `version: '6.4.3'`. This separately verified main wrapper defaults to the published
-`6.4.2` binary; the immutable `@v6.4.2` tag retains default `6.4.1`.
+`6.4.3` binary; the immutable `@v6.4.3` tag retains default `6.4.2`.
 
 ```yaml
 - uses: CorvidLabs/spec-sync@v6.4.3
@@ -78,11 +78,11 @@ Pin both the Action ref and its binary version. The YAML examples pin `@v6.4.3` 
 
 Always pass `version: '6.0.0'` with `@v6.0.0`. That tag's composite Action still embeds
 default `6.0.0-rc.14` (the last RC with assets when the tag was cut). Omitting `version` on
-that tag downloads the RC binary. Immutable `@v6.4.2` retains default `6.4.1`;
-explicitly pass `version: '6.4.2'` with it for the 6.4.2 stable binary. This later main
-wrapper defaults to `6.4.2` after actual stable asset and supported-platform Action
+that tag downloads the RC binary. Immutable `@v6.4.3` retains default `6.4.2`;
+explicitly pass `version: '6.4.3'` with it for the 6.4.3 stable binary. This later main
+wrapper defaults to `6.4.3` after actual stable asset and supported-platform Action
 checks. Floating `@v6` advances only after consumer checks of this exact wrapper
-commit. Neither immutable `@v6.4.2` nor `@v6.0.0` is retargeted.
+commit. Neither immutable `@v6.4.3` nor `@v6.0.0` is retargeted.
 
 ---
 
@@ -244,7 +244,7 @@ jobs:
 ```yaml
 - name: Install specsync
   run: |
-    curl -sL https://github.com/CorvidLabs/spec-sync/releases/download/v6.4.2/specsync-linux-x86_64.tar.gz | tar xz
+    curl -sL https://github.com/CorvidLabs/spec-sync/releases/download/v6.4.3/specsync-linux-x86_64.tar.gz | tar xz
     sudo mv specsync-linux-x86_64 /usr/local/bin/specsync
 
 - name: Spec check

@@ -682,8 +682,41 @@ enum MemoSlot {
 }
 
 /// Run-scoped confined-read memo: (confinement top, relative path) -> the read in flight or
-/// the bytes the first successful read of that path returned.
-type ReadMemo = HashMap<(PathBuf, PathBuf), MemoSlot>;
+/// the bytes the first successful read of that path returned. `published_bytes` is the summed
+/// byte length of the reads the memo has published, tracked against the fixed `budget`
+/// (REQ-util-012): once the sum reaches the budget, new reads are no longer memoised, but the
+/// already-published slots keep serving until the span ends.
+struct ReadMemo {
+    slots: HashMap<(PathBuf, PathBuf), MemoSlot>,
+    /// The summed byte length of the reads this memo has published.
+    published_bytes: u64,
+    /// The fixed aggregate budget in bytes.
+    budget: u64,
+}
+
+impl Default for ReadMemo {
+    fn default() -> Self {
+        Self {
+            slots: HashMap::new(),
+            published_bytes: 0,
+            budget: READ_MEMO_BYTE_BUDGET,
+        }
+    }
+}
+
+/// The memo forwards slot lookups to its map so the claim and publish paths keep their shape.
+impl std::ops::Deref for ReadMemo {
+    type Target = HashMap<(PathBuf, PathBuf), MemoSlot>;
+    fn deref(&self) -> &Self::Target {
+        &self.slots
+    }
+}
+
+impl std::ops::DerefMut for ReadMemo {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.slots
+    }
+}
 
 static READ_MEMO: OnceLock<Mutex<ReadMemo>> = OnceLock::new();
 
@@ -702,10 +735,7 @@ fn read_memo_cond() -> &'static std::sync::Condvar {
 /// Start recording confined reads for a single-run consistent view. Clears any previous
 /// span so consecutive runs in one process (tests) never share content.
 pub fn begin_consistent_reads() {
-    read_memo()
-        .lock()
-        .unwrap_or_else(|p| p.into_inner())
-        .clear();
+    *read_memo().lock().unwrap_or_else(|p| p.into_inner()) = ReadMemo::default();
     file_hash_memo()
         .lock()
         .unwrap_or_else(|p| p.into_inner())
@@ -721,10 +751,7 @@ pub fn begin_consistent_reads() {
 /// Stop the consistent view. Reads after this point observe the live tree again.
 pub fn end_consistent_reads() {
     READ_MEMO_ENABLED.store(false, Ordering::SeqCst);
-    read_memo()
-        .lock()
-        .unwrap_or_else(|p| p.into_inner())
-        .clear();
+    *read_memo().lock().unwrap_or_else(|p| p.into_inner()) = ReadMemo::default();
     file_hash_memo()
         .lock()
         .unwrap_or_else(|p| p.into_inner())
@@ -904,6 +931,10 @@ pub const MAX_SPEC_FILE_BYTES: u64 = 8 * 1024 * 1024;
 pub const MAX_SOURCE_FILE_BYTES: u64 = 8 * 1024 * 1024;
 /// The bound for the transaction journal, the hash cache and other whole project inputs.
 pub const MAX_PROJECT_INPUT_BYTES: u64 = 64 * 1024 * 1024;
+/// The aggregate byte budget of the run-scoped read memo: once the summed bytes of the reads
+/// it has published reach this, new reads are no longer memoised and read live, while the
+/// already-published slots keep serving until the span ends (REQ-util-012).
+const READ_MEMO_BYTE_BUDGET: u64 = 256 * 1024 * 1024;
 
 /// The bounded read behind [`read_project_file`] and [`read_file_within`].
 fn read_confined(path: &ProjectPath, max_bytes: u64) -> io::Result<Option<Vec<u8>>> {
@@ -951,6 +982,12 @@ fn read_confined(path: &ProjectPath, max_bytes: u64) -> io::Result<Option<Vec<u8
                         memo = cond.wait(memo).unwrap_or_else(|p| p.into_inner());
                     }
                     Step::Claim => {
+                        // The aggregate budget is met: read live and record nothing, so the
+                        // memo's retained bytes never exceed the budget (plus the reads already
+                        // in flight when it was met). Already-published slots keep serving.
+                        if memo.published_bytes >= memo.budget {
+                            break None;
+                        }
                         memo.insert(key.clone(), MemoSlot::Reading);
                         owns_slot = true;
                         break None;
@@ -1021,6 +1058,7 @@ fn read_confined(path: &ProjectPath, max_bytes: u64) -> io::Result<Option<Vec<u8
         {
             let mut memo = read_memo().lock().unwrap_or_else(|p| p.into_inner());
             memo.insert(key, MemoSlot::Published(Arc::clone(&stored)));
+            memo.published_bytes += stored.len() as u64;
         }
         read_memo_cond().notify_all();
     }
@@ -2228,6 +2266,193 @@ mod tests {
             read_project_file(root, &companion, MAX_SPEC_FILE_BYTES).unwrap(),
             Some(b"created mid-run".to_vec())
         );
+    }
+
+    /// Test-only accessors for the read-memo budget state: the production budget is a fixed
+    /// constant, so tests inject a small one to exercise the aggregate without a 256 MiB tree.
+    fn set_read_memo_budget(bytes: u64) {
+        let mut memo = read_memo().lock().unwrap_or_else(|p| p.into_inner());
+        memo.budget = bytes;
+    }
+
+    fn read_memo_published_bytes() -> u64 {
+        read_memo()
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .published_bytes
+    }
+
+    /// The summed byte length of the published slots, computed independently of the tracker,
+    /// so the tests can verify the tracker counts each published slot exactly once.
+    fn read_memo_published_slot_bytes() -> u64 {
+        read_memo()
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .iter()
+            .filter_map(|(_, slot)| match slot {
+                MemoSlot::Published(bytes) => Some(bytes.len() as u64),
+                _ => None,
+            })
+            .sum()
+    }
+
+    #[test]
+    fn test_read_memo_stops_memoising_at_budget() {
+        let _guard = STAT_MEMO_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let a = root.join("a.md");
+        let b = root.join("b.md");
+        std::fs::write(&a, b"abc").unwrap();
+        std::fs::write(&b, b"def").unwrap();
+
+        begin_consistent_reads();
+        // A 3-byte budget: the first read fills it, so the next new path must not be memoised.
+        set_read_memo_budget(3);
+        assert_eq!(
+            read_project_file(root, &a, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(b"abc".to_vec())
+        );
+        assert_eq!(
+            read_project_file(root, &b, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(b"def".to_vec())
+        );
+        // b was read live (not recorded): a mid-run change is visible to the next read.
+        std::fs::write(&b, b"ghi").unwrap();
+        assert_eq!(
+            read_project_file(root, &b, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(b"ghi".to_vec())
+        );
+        end_consistent_reads();
+    }
+
+    #[test]
+    fn test_read_memo_budget_refused_matches_live() {
+        let _guard = STAT_MEMO_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let a = root.join("a.md");
+        std::fs::write(&a, b"hello").unwrap();
+
+        // A non-memoised read (outside any span) of the same bytes.
+        let live = read_project_file(root, &a, MAX_SPEC_FILE_BYTES).unwrap();
+        assert_eq!(live, Some(b"hello".to_vec()));
+
+        // A budget-refused read (budget 0) must return the same live bytes.
+        begin_consistent_reads();
+        set_read_memo_budget(0);
+        assert_eq!(
+            read_project_file(root, &a, MAX_SPEC_FILE_BYTES).unwrap(),
+            live
+        );
+        // It is live, not a stale memo: a mid-run change is visible.
+        std::fs::write(&a, b"world").unwrap();
+        assert_eq!(
+            read_project_file(root, &a, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(b"world".to_vec())
+        );
+        end_consistent_reads();
+    }
+
+    #[test]
+    fn test_read_memo_published_slots_keep_serving_after_budget() {
+        let _guard = STAT_MEMO_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let a = root.join("a.md");
+        let b = root.join("b.md");
+        let c = root.join("c.md");
+        let a_bytes = vec![b'a'; 8];
+        let b_bytes = vec![b'b'; 8];
+        let c_bytes = vec![b'c'; 8];
+        std::fs::write(&a, &a_bytes).unwrap();
+        std::fs::write(&b, &b_bytes).unwrap();
+        std::fs::write(&c, &c_bytes).unwrap();
+
+        begin_consistent_reads();
+        // A budget far above the bytes other tests have already published, so `a` and `b` are
+        // published regardless of concurrent memo traffic.
+        let base = read_memo_published_bytes();
+        set_read_memo_budget(base + 100_000);
+        assert_eq!(
+            read_project_file(root, &a, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(a_bytes.clone())
+        );
+        assert_eq!(
+            read_project_file(root, &b, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(b_bytes.clone())
+        );
+        // Now reach the budget: the published bytes meet it, so `c` reads live.
+        set_read_memo_budget(read_memo_published_bytes());
+        assert_eq!(
+            read_project_file(root, &c, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(c_bytes)
+        );
+        // Mid-run changes: a and b keep serving their published bytes (one-view), c reads live.
+        std::fs::write(&a, b"chg").unwrap();
+        std::fs::write(&b, b"chg").unwrap();
+        std::fs::write(&c, b"chg").unwrap();
+        assert_eq!(
+            read_project_file(root, &a, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(a_bytes)
+        );
+        assert_eq!(
+            read_project_file(root, &b, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(b_bytes)
+        );
+        assert_eq!(
+            read_project_file(root, &c, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(b"chg".to_vec())
+        );
+        end_consistent_reads();
+    }
+
+    #[test]
+    fn test_read_memo_accounting_counts_each_published_slot_once() {
+        let _guard = STAT_MEMO_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let a = root.join("a.md");
+        let b = root.join("b.md");
+        std::fs::write(&a, b"abc").unwrap();
+        std::fs::write(&b, b"efghi").unwrap();
+
+        begin_consistent_reads();
+        // A budget large enough to publish both slots, relative to the bytes other tests have
+        // already published, so the slots are counted against a stable baseline.
+        let base = read_memo_published_bytes();
+        set_read_memo_budget(base + 1024);
+        assert_eq!(
+            read_project_file(root, &a, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(b"abc".to_vec())
+        );
+        assert_eq!(
+            read_project_file(root, &b, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(b"efghi".to_vec())
+        );
+        // Each published slot is counted exactly once: the tracker equals the summed bytes of
+        // the published slots (computed independently), so a slot is never counted twice or lost.
+        assert_eq!(read_memo_published_bytes(), read_memo_published_slot_bytes());
+        assert!(read_memo_published_bytes() >= base + 8);
+        // Re-reading a published path is a hit: it must not recount the bytes.
+        assert_eq!(
+            read_project_file(root, &a, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(b"abc".to_vec())
+        );
+        assert_eq!(
+            read_project_file(root, &b, MAX_SPEC_FILE_BYTES).unwrap(),
+            Some(b"efghi".to_vec())
+        );
+        assert_eq!(read_memo_published_bytes(), read_memo_published_slot_bytes());
+        end_consistent_reads();
     }
 
     #[cfg(unix)]

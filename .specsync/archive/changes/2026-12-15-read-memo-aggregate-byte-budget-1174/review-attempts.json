@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "read-memo-aggregate-byte-budget-1174",
+      "reviewer": "0xLeif",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "9d6fa342814493c031a0f1d01cd67dd35c89268d",
+      "contract_digest": "4897b7b7883f40244a7c208476e5638b33fabb8036a11569cfe8d20e5e92c07d",
+      "execution_digest": "506a43d99ed78f36c289398c7b6fd7db0f64f329c431d69ec312efef7413a069",
+      "workspace_digest": "7343a04198ba3c556f544b17eb10ffa050b2e6385819a1db0ef894b7e214a1bc",
+      "timestamp": 1797349492,
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "Merge and approve",
+        "where": "pi chat (this session), message 'Merge and approve' answering the gate-13 one-liner ask for read-memo-aggregate-byte-budget-1174 and the PR #466 merge ask, 2026-12-15",
+        "recorded_by": "GLM-5.3-Flash orchestrator (pi, omlx)"
+      }
+    }
+  ]
+}

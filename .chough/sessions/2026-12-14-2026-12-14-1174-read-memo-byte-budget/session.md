@@ -5,7 +5,7 @@ aliases: [2026-12-14-1174-read-memo-byte-budget]
 objective: "The run-scoped read memo (src/util.rs begin_consistent_reads/end_consistent_reads) gains an aggregate byte budget so a run over a very large tree or a long-lived embedder that never ends its span cannot retain unbounded memory (#1174, issue sketch: stop memoising past the budget or LRU-evict by bytes)"
 intent_scope: util
 modules: []
-stage: design
+stage: accept
 stage_status: active
 iteration: 1
 callers: []
@@ -19,7 +19,11 @@ files: []
 observations: []
 bugs: []
 blockers: []
-waiting_on_human: []
+waiting_on_human:
+  - gate: Implementation review of read-memo-aggregate-byte-budget-1174 (REQ-util-012 read-memo budget)
+    holds: accept
+    drives: review
+    opened: 2026-12-15T14:43:12Z
 run_consents: []
 next: Read scoped intent and native status, then choose the next action within the authorized scope.
 ---
@@ -64,4 +68,42 @@ The run-scoped read memo (src/util.rs begin_consistent_reads/end_consistent_read
     - list: 76ca1243d6de
     - native: specsync change approve read-memo-aggregate-byte-budget-1174
     - actor: 0xLeif
+  - by: unknown agent (hc t1t7)
+- 2026-12-15T14:42:50Z · direct-native-write · design → design · read-memo-aggregate-byte-budget-1174's lifecycle records changed outside Chough: state.json changed, approvals.json changed, verification.json added, verification-attempts.json added; state approved → verifying ^t-70ace8
+  - native_change: read-memo-aggregate-byte-budget-1174
+  - revision: 9d6fa342814493c031a0f1d01cd67dd35c89268d
+  - direct_write:
+    - change: read-memo-aggregate-byte-budget-1174
+    - files:
+      - state.json: changed
+      - approvals.json: changed
+      - verification.json: added
+      - verification-attempts.json: added
+    - before_state: approved
+    - after_state: verifying
+  - by: unknown agent (hc t1t7)
+- 2026-12-15T14:42:50Z · advance · design → plan · Worker completed the implementation and records commits (90f5f50c/4d195d30/9d6fa342) with native verification passed 2026-12-15T02:02:03Z; the session stage lagged the native lifecycle — catching it up now, honestly, as the replay worker found ^t-c0931c
+  - native_change: read-memo-aggregate-byte-budget-1174
+  - revision: 9d6fa342814493c031a0f1d01cd67dd35c89268d
+  - by: unknown agent (hc t1t7)
+- 2026-12-15T14:42:50Z · advance · plan → build · Worker completed the implementation and records commits (90f5f50c/4d195d30/9d6fa342) with native verification passed 2026-12-15T02:02:03Z; the session stage lagged the native lifecycle — catching it up now, honestly, as the replay worker found ^t-e093a5
+  - native_change: read-memo-aggregate-byte-budget-1174
+  - gate: native:verifying
+  - revision: 9d6fa342814493c031a0f1d01cd67dd35c89268d
+  - by: unknown agent (hc t1t7)
+- 2026-12-15T14:42:50Z · advance · build → test · Worker completed the implementation and records commits (90f5f50c/4d195d30/9d6fa342) with native verification passed 2026-12-15T02:02:03Z; the session stage lagged the native lifecycle — catching it up now, honestly, as the replay worker found ^t-ffa9a8
+  - native_change: read-memo-aggregate-byte-budget-1174
+  - gate: native:verifying
+  - revision: 9d6fa342814493c031a0f1d01cd67dd35c89268d
+  - by: unknown agent (hc t1t7)
+- 2026-12-15T14:42:53Z · advance · test → accept · native:verifying ^t-0ffca2
+  - native_change: read-memo-aggregate-byte-budget-1174
+  - gate: native:verifying
+  - revision: 9d6fa342814493c031a0f1d01cd67dd35c89268d
+  - by: unknown agent (hc t1t7)
+- 2026-12-15T14:43:12Z · gate-opened · accept → accept · Implementation review of read-memo-aggregate-byte-budget-1174 (REQ-util-012 read-memo budget) ^t-38a73d
+  - native_change: read-memo-aggregate-byte-budget-1174
+  - revision: 9d6fa342814493c031a0f1d01cd67dd35c89268d
+  - holds: accept
+  - drives: review
   - by: unknown agent (hc t1t7)

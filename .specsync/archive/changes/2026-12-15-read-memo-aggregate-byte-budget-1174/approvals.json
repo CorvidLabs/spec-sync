@@ -83,6 +83,13 @@
         "util": "e69443889108fdaf6e077fb8d28c90dfea0c6b06335600e8009fe659bd7db462"
       },
       "approved_delta_bases": {}
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797349514,
+      "digest": "e5ee9e9a3930ebd32a00e13cc48ad90c14a9f10171ad239429254dfbcb29342c",
+      "note": "Same-PR finalization closing digest"
     }
   ],
   "reopenings": []

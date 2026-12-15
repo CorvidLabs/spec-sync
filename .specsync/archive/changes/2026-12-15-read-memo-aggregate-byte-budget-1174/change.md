@@ -1,6 +1,6 @@
 ---
 id: read-memo-aggregate-byte-budget-1174
-state: verifying
+state: archived
 type: feature
 base_commit: be03f01944b77e82f8fa1edc686f4d9e6b9f1cd1
 ---

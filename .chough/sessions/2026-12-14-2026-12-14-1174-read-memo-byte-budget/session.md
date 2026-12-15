@@ -5,7 +5,7 @@ aliases: [2026-12-14-1174-read-memo-byte-budget]
 objective: "The run-scoped read memo (src/util.rs begin_consistent_reads/end_consistent_reads) gains an aggregate byte budget so a run over a very large tree or a long-lived embedder that never ends its span cannot retain unbounded memory (#1174, issue sketch: stop memoising past the budget or LRU-evict by bytes)"
 intent_scope: util
 modules: []
-stage: accept
+stage: done
 stage_status: active
 iteration: 1
 callers: []
@@ -19,13 +19,9 @@ files: []
 observations: []
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: Implementation review of read-memo-aggregate-byte-budget-1174 (REQ-util-012 read-memo budget)
-    holds: accept
-    drives: review
-    opened: 2026-12-15T14:43:12Z
+waiting_on_human: []
 run_consents: []
-next: Read scoped intent and native status, then choose the next action within the authorized scope.
+next: Continue done
 ---
 # The run-scoped read memo (src/util.rs begin_consistent_reads/end_consistent_reads) gains an aggregate byte budget so a run over a very large tree or a long-lived embedder that never ends its span cannot retain unbounded memory (#1174, issue sketch: stop memoising past the budget or LRU-evict by bytes)
 
@@ -38,6 +34,7 @@ The run-scoped read memo (src/util.rs begin_consistent_reads/end_consistent_read
 ## Decisions and why
 
 - leif decided "Scope approval for read-memo-aggregate-byte-budget-1174 (#1174: run-scoped read memo aggregate byte budget, REQ-util-012)": "Yes" (pi chat (this session), message 'Yes', 2026-12-14); recorded by GLM-5.3-Flash orchestrator (pi, omlx); a relayed claim, not authenticated; ran specsync change approve read-memo-aggregate-byte-budget-1174 as 0xLeif
+- leif decided "Implementation review of read-memo-aggregate-byte-budget-1174 (REQ-util-012 read-memo budget)": "Merge and approve" (pi chat (this session), message 'Merge and approve' answering the gate-13 one-liner ask for read-memo-aggregate-byte-budget-1174 and the PR #466 merge ask, 2026-12-15); recorded by GLM-5.3-Flash orchestrator (pi, omlx); a relayed claim, not authenticated; ran specsync change review read-memo-aggregate-byte-budget-1174 as 0xLeif with verdict pass
 
 ## What was verified
 
@@ -106,4 +103,22 @@ The run-scoped read memo (src/util.rs begin_consistent_reads/end_consistent_read
   - revision: 9d6fa342814493c031a0f1d01cd67dd35c89268d
   - holds: accept
   - drives: review
+  - by: unknown agent (hc t1t7)
+- 2026-12-15T15:48:06Z · gate-closed · accept → accept · Implementation review of read-memo-aggregate-byte-budget-1174 (REQ-util-012 read-memo budget) ^t-d11d58
+  - native_change: read-memo-aggregate-byte-budget-1174
+  - revision: 746491ef40d604ac4902163a1db7d281eb20e193
+  - relayed_by:
+    - decided_by: leif
+    - words: Merge and approve
+    - where: pi chat (this session), message 'Merge and approve' answering the gate-13 one-liner ask for read-memo-aggregate-byte-budget-1174 and the PR #466 merge ask, 2026-12-15
+    - recorded_by: GLM-5.3-Flash orchestrator (pi, omlx)
+    - summary_digest: 5b6290c92555109e343751f04353a000f15abd3b4439d20fb360a1e1576a78ea
+    - list: e2a435a48db8
+    - native: specsync change review read-memo-aggregate-byte-budget-1174
+    - actor: 0xLeif
+  - by: unknown agent (hc t1t7)
+- 2026-12-15T15:48:08Z · advance · accept → done · native:archived ^t-90b2d1
+  - native_change: read-memo-aggregate-byte-budget-1174
+  - gate: native:archived
+  - revision: 746491ef40d604ac4902163a1db7d281eb20e193
   - by: unknown agent (hc t1t7)

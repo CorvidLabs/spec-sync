@@ -7,10 +7,11 @@
   "title": "Read-memo-aggregate-byte-budget-1174",
   "description": "read-memo-aggregate-byte-budget-1174",
   "kind": "feature",
-  "state": "approved",
+  "state": "verifying",
+  "canonical_applied": true,
   "base_commit": "be03f01944b77e82f8fa1edc686f4d9e6b9f1cd1",
   "created_at": 1797288642,
-  "updated_at": 1797288738,
+  "updated_at": 1797300116,
   "affected_specs": [
     "util"
   ],

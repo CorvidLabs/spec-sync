@@ -2440,7 +2440,10 @@ mod tests {
         );
         // Each published slot is counted exactly once: the tracker equals the summed bytes of
         // the published slots (computed independently), so a slot is never counted twice or lost.
-        assert_eq!(read_memo_published_bytes(), read_memo_published_slot_bytes());
+        assert_eq!(
+            read_memo_published_bytes(),
+            read_memo_published_slot_bytes()
+        );
         assert!(read_memo_published_bytes() >= base + 8);
         // Re-reading a published path is a hit: it must not recount the bytes.
         assert_eq!(
@@ -2451,7 +2454,10 @@ mod tests {
             read_project_file(root, &b, MAX_SPEC_FILE_BYTES).unwrap(),
             Some(b"efghi".to_vec())
         );
-        assert_eq!(read_memo_published_bytes(), read_memo_published_slot_bytes());
+        assert_eq!(
+            read_memo_published_bytes(),
+            read_memo_published_slot_bytes()
+        );
         end_consistent_reads();
     }
 

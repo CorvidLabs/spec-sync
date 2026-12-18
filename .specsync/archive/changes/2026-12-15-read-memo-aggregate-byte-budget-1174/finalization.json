@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "read-memo-aggregate-byte-budget-1174",
+  "implementation_commit": "9d6fa342814493c031a0f1d01cd67dd35c89268d",
+  "implementation_tree": "40a5390afb7f9e8f4cf42abc060b3e4841d080ee",
+  "contract_digest": "4897b7b7883f40244a7c208476e5638b33fabb8036a11569cfe8d20e5e92c07d",
+  "workspace_digest": "7343a04198ba3c556f544b17eb10ffa050b2e6385819a1db0ef894b7e214a1bc",
+  "closing_digest": "e5ee9e9a3930ebd32a00e13cc48ad90c14a9f10171ad239429254dfbcb29342c",
+  "review_digest": "ac2e8f4c9eff0f00211b52c0ae4495272c530d641c57a9cde898232e672b9307",
+  "finalization_digest": "cb69dafbbfa6e893cbfe2293f46d4d021dc5ab40386159badff01ae8c539cfe8",
+  "timestamp": 1797349515
+}

@@ -3675,7 +3675,23 @@ pub fn start_implementation(root: &Path, id: &str) -> Result<ChangeRecord, Strin
 /// invocation through [`materialize_change_deltas_rerunning`]; the unit tests use this.
 #[cfg(test)]
 fn materialize_change_deltas(root: &Path, id: &str) -> Result<ChangeRecord, String> {
-    materialize_change_deltas_rerunning(root, id, &CheckInvocation::default().command(id))
+    materialize_change_deltas_rerunning(root, id, &CheckInvocation::default())
+}
+
+#[cfg(test)]
+fn materialize_change_deltas_allowing_loss(
+    root: &Path,
+    id: &str,
+    allow_loss: &str,
+) -> Result<ChangeRecord, String> {
+    materialize_change_deltas_rerunning(
+        root,
+        id,
+        &CheckInvocation {
+            allow_loss: Some(allow_loss.to_string()),
+            ..CheckInvocation::default()
+        },
+    )
 }
 
 /// Whether the latest audited reopening still freezes canonical content: a send-back at or
@@ -3694,9 +3710,10 @@ fn latest_reopening_still_freezes_canonical(ledger: &ApprovalLedger) -> bool {
 fn materialize_change_deltas_rerunning(
     root: &Path,
     id: &str,
-    rerun: &str,
+    invocation: &CheckInvocation,
 ) -> Result<ChangeRecord, String> {
-    materialize_change_deltas_inner(root, id, rerun).map_err(|error| {
+    let rerun = invocation.command(id);
+    materialize_change_deltas_inner(root, id, &rerun, invocation.allow_loss.as_deref()).map_err(|error| {
         let frozen = load_change(root, id).is_ok_and(|record| {
             record.canonical_applied
                 && load_approvals(root, &record)
@@ -3713,6 +3730,7 @@ fn materialize_change_deltas_inner(
     root: &Path,
     id: &str,
     rerun: &str,
+    allow_loss: Option<&str>,
 ) -> Result<ChangeRecord, String> {
     let _lock = acquire_project_lock(root)?;
     let mut record = load_change(root, id)?;
@@ -3759,6 +3777,7 @@ fn materialize_change_deltas_inner(
     // canonical is written.
     propose_stale_modified_rebases(root, &record)?;
     ensure_approved_delta_bases_current(root, &record)?;
+    ensure_normative_text_kept(root, &record, allow_loss)?;
     // `canonical_applied` records that materialization RAN, never that it ran for the delta on
     // disk now. Re-approving a corrected delta satisfies every gate above — the guard directly
     // above asks whether the delta matches its approval, and a new approval signs the new body —
@@ -3819,7 +3838,7 @@ pub fn check_change_with_strict(
 /// The flags of one `change check` invocation, so a refusal can name exactly that command to
 /// re-run (REQ-change-131). Only `strict` changes what the check does; `commit` and `push` are
 /// carried out by the command layer and appear here only so the named command keeps them.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CheckInvocation {
     /// `--strict` was given.
     pub strict: bool,
@@ -3827,6 +3846,8 @@ pub struct CheckInvocation {
     pub commit: bool,
     /// `--push` was given.
     pub push: bool,
+    /// `--allow-loss`: the definition approval digest, or a prefix of it.
+    pub allow_loss: Option<String>,
 }
 
 impl CheckInvocation {
@@ -3841,6 +3862,10 @@ impl CheckInvocation {
             if given {
                 command.push_str(flag);
             }
+        }
+        if let Some(digest) = &self.allow_loss {
+            command.push_str(" --allow-loss ");
+            command.push_str(digest);
         }
         command
     }
@@ -3882,8 +3907,8 @@ pub fn check_change_as(
     };
     // Refuse before materialization writes canonical specs (REQ-change-115).
     ensure_change_clear_of_verification_ignored(root, &load_change(root, &id)?)?;
+    materialize_change_deltas_rerunning(root, &id, &invocation)?;
     let rerun = invocation.command(&id);
-    materialize_change_deltas_rerunning(root, &id, &rerun)?;
     verify_change_rerunning(root, &id, invocation.strict, &rerun).map(Some)
 }
 

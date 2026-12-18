@@ -70,3 +70,4 @@ include!("change_tests/committed_approvals.rs");
 include!("change_tests/git_environments.rs");
 include!("change_tests/hardening_641.rs");
 include!("change_tests/vanished_requirements.rs");
+include!("change_tests/normative_loss.rs");

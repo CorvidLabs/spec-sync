@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "count-each-sentence-and-a-wrapped-acceptance-bullet-on-its-own",
+  "implementation_commit": "cb63dc6b13a59cdacf63e878f3d09b15b166da44",
+  "implementation_tree": "43c617148c6a4088fa4e7a247459584fda26765b",
+  "contract_digest": "ec0337066545f6e17c9871ff8b90412936f9cc46e8a1845631f2b3ba4d54ca40",
+  "workspace_digest": "40c5c288d9f0ad3a1bdb8ea58f2c614ef0f456b5f14258ed7412e8c556ea394d",
+  "closing_digest": "75a8617197c35f190d469be9140188f3215036048e262c87f65cce757966b505",
+  "review_digest": "4c70be67dfed38d0931bdf99fadeb70785ec15722c0115022741a5c93c01c339",
+  "finalization_digest": "eb4c5d51e81ab3e951cced45ba17baea4d0310f4d8ec36d2da37ad4501d896f4",
+  "timestamp": 1796916293
+}

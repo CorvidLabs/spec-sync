@@ -4783,7 +4783,16 @@ fn a_corrected_delta_re_materializes_over_a_block_its_own_earlier_run_removed() 
     )
     .unwrap();
     let record = approve_definition(root, &record.id, Some("Scope owner".into()), None).unwrap();
-    materialize_change_deltas(root, &record.id).unwrap();
+    let digest = load_approvals(root, &record)
+        .unwrap()
+        .approvals
+        .iter()
+        .rev()
+        .find(|approval| approval.gate == "definition")
+        .unwrap()
+        .digest
+        .clone();
+    materialize_change_deltas_allowing_loss(root, &record.id, &digest).unwrap();
     assert!(
         !fs::read_to_string(&requirements_path)
             .unwrap()

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "workflow_version": 2,
+  "workflow_origin_version": 2,
+  "id": "refuse-missing-verification-evidence-before-materializing-canonical-specs",
+  "slug": "refuse-missing-verification-evidence-before-materializing-canonical-specs",
+  "title": "Refuse missing verification evidence before materializing canonical specs",
+  "description": "Refuse missing verification evidence before materializing canonical specs",
+  "kind": "bug_fix",
+  "state": "verifying",
+  "canonical_applied": true,
+  "base_commit": "7ebd2534ef8a38e97a7b8850b0fb02f1a434eeb9",
+  "created_at": 1797604787,
+  "updated_at": 1797605195,
+  "affected_specs": [
+    "change",
+    "cmd_change"
+  ],
+  "affected_paths": [
+    "src/change/sdd_version.rs",
+    "src/commands/change.rs",
+    "src/change_tests/semantic_application_resolves_registry_backed_canonical_paths.rs"
+  ],
+  "no_spec_change": true,
+  "no_spec_change_rationale": "Bug fix enforcing existing REQ-change-154 and Invariant 55 so change check refuses missing verification evidence before materializing specs (#1180); no public API or canonical spec contract changes.",
+  "acceptance_criteria": [
+    "Running change check or change check --commit on an approved change missing requirement or semantic acceptance evidence refuses before mutating specs/<module>/requirements.md, creating specs/<module>/history/<id>.md, or flipping canonical_applied/state, while still recording a refused attempt in verification-attempts.json (#1180)."
+  ],
+  "selected_artifacts": [
+    "context",
+    "testing",
+    "tasks"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "none",
+    "public_contract": "no"
+  }
+}

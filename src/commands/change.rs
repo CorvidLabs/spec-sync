@@ -5494,7 +5494,7 @@ if the floor call is removed from this function"
             .expect_err("missing requirement evidence must refuse check --commit");
         assert!(
             error.contains("no requirement evidence for REQ-auth-009"),
-            "{error}"
+            "expected missing requirement evidence refusal for REQ-auth-009"
         );
         assert_eq!(
             fs::read_to_string(&requirements_path).unwrap(),

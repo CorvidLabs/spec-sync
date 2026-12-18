@@ -2004,3 +2004,34 @@ fn the_read_cache_never_lives_in_the_git_directory() {
         path.display()
     );
 }
+
+// REQ-change-032, REQ-change-119: a later squash carrying identical archive bytes must
+// not hide the genuine first introduction when its original branch is merged back.
+#[test]
+fn archive_introduction_lookup_keeps_treesame_side_branch() {
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    fast_read_repository(root);
+    quiet_git(root, &["switch", "-c", "original-archive"]);
+    fs::write(root.join("README.md"), "side branch scope base\n").unwrap();
+    quiet_git(root, &["add", "."]);
+    quiet_git(root, &["commit", "-m", "scope base only on original branch"]);
+    let record = finalized_archived_change(root);
+    let original = quiet_git(root, &["rev-parse", "HEAD"]);
+    quiet_git(root, &["switch", "main"]);
+    quiet_git(root, &["read-tree", "--reset", "-u", original.trim()]);
+    quiet_git(root, &["commit", "-m", "squash identical archived package"]);
+    let squash = quiet_git(root, &["rev-parse", "HEAD"]);
+    quiet_git(root, &["merge", "--no-ff", "--no-edit", "original-archive"]);
+    let index = archive_introduction_index(root).unwrap();
+    let introductions = &index[&record.id];
+    assert!(introductions.iter().any(|item| item.commit == original.trim()),
+        "Git path simplification lost the genuine original archive introduction");
+    assert!(introductions.iter().any(|item| item.commit == squash.trim()));
+    assert!(ensure_git_ancestor(root, record.base_commit.as_deref().unwrap(), squash.trim(),
+        "squash lacks original scope base").is_err());
+    let (anchor, _, _) = authenticated_accepted_transition(root, &record).unwrap();
+    assert_eq!(anchor, original.trim());
+    assert!(ensure_git_ancestor(root, record.base_commit.as_deref().unwrap(), &anchor,
+        "genuine archive scope base").is_ok());
+}

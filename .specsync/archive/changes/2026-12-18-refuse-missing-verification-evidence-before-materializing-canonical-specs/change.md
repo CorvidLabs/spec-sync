@@ -1,6 +1,6 @@
 ---
 id: refuse-missing-verification-evidence-before-materializing-canonical-specs
-state: verifying
+state: archived
 type: bug_fix
 base_commit: 7ebd2534ef8a38e97a7b8850b0fb02f1a434eeb9
 ---

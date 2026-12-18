@@ -7,11 +7,11 @@
   "title": "Refuse missing verification evidence before materializing canonical specs",
   "description": "Refuse missing verification evidence before materializing canonical specs",
   "kind": "bug_fix",
-  "state": "verifying",
+  "state": "accepted",
   "canonical_applied": true,
   "base_commit": "7ebd2534ef8a38e97a7b8850b0fb02f1a434eeb9",
   "created_at": 1797604787,
-  "updated_at": 1797605203,
+  "updated_at": 1797605335,
   "affected_specs": [
     "change",
     "cmd_change"

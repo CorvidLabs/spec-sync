@@ -1,0 +1,47 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797636638,
+      "digest": "09d5e62be63268ae05a500424807d12f82010eb3dba0897c2a4b2d880f91dd63",
+      "note": "Approved by leif at the Chough gate \"Approve the scope of fix-1181-materialize-trailing-blank (spec-sync #1181: materialized EOF newline)\": \"yes plan and implement\" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'yes plan and implement', 2026-12-18 16:29 America/Denver). Relayed and recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi) at 2026-12-18T23:30:37Z through chough checkpoint --close-gate; a relayed claim, not authenticated.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "fix-1181-materialize-trailing-blank",
+        "title": "Fix-1181-materialize-trailing-blank",
+        "description": "fix-1181-materialize-trailing-blank",
+        "kind": "feature",
+        "affected_specs": [
+          "change"
+        ],
+        "affected_paths": [
+          "src/change/collect_requirement_ids.rs (apply_markdown_block append branch); a new change_tests file covering the EOF newline"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "After materializing an ADDED requirement at the end of a module's requirements.md, the file ends with exactly one newline: git diff --check on the range reports no 'new blank line at EOF'."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {
+        "change": "437c05fb282be19de2f6d5fdaa72f9067f5bee3547f9f763cea52043007ec6ad"
+      },
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "yes plan and implement",
+        "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'yes plan and implement', 2026-12-18 16:29 America/Denver",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)"
+      }
+    }
+  ],
+  "reopenings": []
+}

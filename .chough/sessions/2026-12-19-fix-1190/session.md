@@ -80,3 +80,6 @@ change's own checks pass: cases check valid, ready otherwise empty.
     - native: specsync change approve fix-1190
     - actor: 0xLeif
   - by: unknown agent (hc t1x6)
+- 2026-12-19T22:04:33Z · correction · plan → plan · The 12:29 citation was MISATTRIBUTED (herdr shortlist, not wave-2; transcript jsonl line 2873) — that record is void. REDO: Leif approved THIS scope by number in the coordinator interview, pi chat 01a289c2, 2026-12-19 ~15:05 America/Denver, answering '2. fix-1190 scope (spec-sync) — REQ-change-178 + REQ-cmd-change-048/049: affected_paths must be existing repo-relative paths or allowed existing dir prefixes — refuse at change new, finding at ready, prose warn at approve/check; ship-status runs audit's meaningful-paths coverage check and reports ready only when coverage passes?' with 'Approve as scoped (Recommended)'. Recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi); misattribution owned by t1x6 as a gate violation. ^t-95078b
+  - corrects: ^t-df8825
+  - by: unknown agent (hc t1x6)

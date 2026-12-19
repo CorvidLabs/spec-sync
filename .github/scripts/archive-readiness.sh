@@ -2,8 +2,10 @@
 # Say whether this pull request is finished.
 #
 # An open change workspace means the pull request is not finished. The message
-# names one change to archive first and one command. No open workspace means
-# the pull request is ready to merge when the other checks are green.
+# names one change to archive first and one command. No workspace at all means
+# the pull request never carried a change, or every one is archived: the
+# message says so plainly instead of claiming changes were archived (#1184),
+# and the gate still passes — docs and CI-only pull requests are fine.
 #
 # The same sentences are produced by `pull_request_archive_sentence` in
 # src/commands/change.rs. Keep the two in step.
@@ -190,7 +192,13 @@ if changes.is_dir():
         rows.append((rank, change_id, ship))
 
 if not rows:
-    print("All changes are archived. Ready to merge when the other checks are green.")
+    # #1184: no workspace at all is not "all changes are archived" — that would
+    # claim changes existed and were archived. The same words are
+    # NO_CHANGE_WORKSPACE_SENTENCE in src/commands/change.rs.
+    print(
+        "No SpecSync change workspace on this pull request. If it changes product code, "
+        "consider whether it needs a change; docs and CI-only pull requests are fine."
+    )
     sys.exit(0)
 
 rows.sort()

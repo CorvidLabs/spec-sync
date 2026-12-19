@@ -113,6 +113,7 @@ CHANGE-17.d records the SpecSync maintainer’s answer in the #1105 interview wh
   - **CHANGE-17.b**  The project health check (audit) reports the same loss.
   - **CHANGE-17.c**  The message tells me how to put each requirement back, or how to remove it on purpose.
   - **CHANGE-17.d**  Both `change audit` and `check --strict`, so projects running either command catch the loss
+- **CHANGE-18**  a pull request with no SpecSync change workspace is reported distinctly by the archive gate, not with the all-archived sentence
 
 ## Retired
 

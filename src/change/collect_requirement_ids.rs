@@ -3123,6 +3123,15 @@ fn apply_markdown_block(
             output.push_str(line_ending);
         }
         output.push_str(&replacement);
+        // #1181: the replacement ends with a blank line so a block spliced mid-file keeps one
+        // blank line after it, but appended at EOF that blank line is a "new blank line at
+        // EOF" for `git diff --check`. Trim the appended tail to exactly one line ending.
+        // Only the tail is touched: the replacement always ends with content before those
+        // endings, so the trim never reaches bytes already in `source` — a file that already
+        // ended with several newlines keeps them.
+        let trimmed_len = output.trim_end_matches(['\r', '\n']).len();
+        output.truncate(trimmed_len);
+        output.push_str(line_ending);
         Ok(output)
     }
 }

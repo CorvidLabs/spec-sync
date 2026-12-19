@@ -1,6 +1,6 @@
 ---
 id: fix-1181-materialize-trailing-blank
-state: approved
+state: verifying
 type: feature
 base_commit: b480c93e9beb0d64fee84b88cb58ee5f79bb8715
 ---

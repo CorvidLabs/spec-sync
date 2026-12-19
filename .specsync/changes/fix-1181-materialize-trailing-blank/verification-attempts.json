@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "attempts": [
+    {
+      "timestamp": 1797641727,
+      "commit": "19c239a31bbcb70847063a9706540732fa8c1711",
+      "contract_digest": "",
+      "workspace_digest": "",
+      "passed": false,
+      "commands": [],
+      "requirement_ids": [],
+      "refusal": "verification cannot start: no requirement evidence for REQ-change-eof-newline-001, REQ-change-eof-newline-002; add a row for each to the `## Requirement evidence` table in .specsync/changes/fix-1181-materialize-trailing-blank/testing.md"
+    },
+    {
+      "timestamp": 1797641940,
+      "commit": "19c239a31bbcb70847063a9706540732fa8c1711",
+      "contract_digest": "09d5e62be63268ae05a500424807d12f82010eb3dba0897c2a4b2d880f91dd63",
+      "execution_digest": "a0c1ab824341d78da186781f79d90269c59a1646f83a77e5a309c9aca031fa82",
+      "workspace_digest": "2e08fd81edf286bf44ebb5e411e3a2045000b87ec36b43c40bb82c81ed806d6f",
+      "passed": true,
+      "commands": [
+        {
+          "command": "specsync check --spec change",
+          "success": true,
+          "exit_code": 0
+        }
+      ],
+      "requirement_ids": [
+        "REQ-change-eof-newline-001",
+        "REQ-change-eof-newline-002"
+      ]
+    }
+  ]
+}

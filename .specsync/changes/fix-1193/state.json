@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "workflow_version": 2,
+  "workflow_origin_version": 2,
+  "id": "fix-1193",
+  "slug": "fix-1193",
+  "title": "Fix 1193",
+  "description": "fix 1193",
+  "kind": "feature",
+  "state": "draft",
+  "base_commit": "e646d7a1399d88e7b00c238341ce7b69c1daa3de",
+  "created_at": 1797713219,
+  "updated_at": 1797713437,
+  "affected_specs": [
+    "cmd_change"
+  ],
+  "affected_paths": [
+    "src/",
+    "tests/",
+    ".chough/cases/",
+    "specs/cmd_change/requirements.md"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "after a review is recorded, committing or modifying files under .chough/sessions/ (session.md, evidence, any session bookkeeping) no longer marks the review stale; ship and finalize proceed when the reviewed files are untouched; the review staleness ignore-set equals the verification ignore-set (.chough/archive/, .chough/bugs/, .chough/sessions/)"
+  ],
+  "selected_artifacts": [
+    "context",
+    "requirements",
+    "plan",
+    "tasks",
+    "testing",
+    "docs",
+    "design"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "none",
+    "public_contract": "no"
+  }
+}

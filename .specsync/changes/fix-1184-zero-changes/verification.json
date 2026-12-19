@@ -1,0 +1,18 @@
+{
+  "timestamp": 1797644409,
+  "commit": "b1c748cd472ba9e95d975c81b0e4008b7b85ab76",
+  "contract_digest": "d9cbbd22f840dbd85fb8a4079e1adafcf589fb8bb24345775230072fc5bbd127",
+  "execution_digest": "b07bd74b3bedfe0975481a4128f9c2fc292e26911148a950fa9dbd1ff83d4557",
+  "workspace_digest": "a1b01398f047f87ab7402cd1ceea8622ca4e397d762b404348830320ee91f270",
+  "passed": true,
+  "commands": [
+    {
+      "command": "specsync check --spec cmd_change",
+      "success": true,
+      "exit_code": 0
+    }
+  ],
+  "requirement_ids": [
+    "REQ-cmd-change-047"
+  ]
+}

@@ -143,6 +143,13 @@
         "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'I approve whatever you are aligned with on chough and all', 2026-12-18 18:52 America/Denver",
         "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)"
       }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797645960,
+      "digest": "1363ae49c3740f41edc8f604cd89ade6383bf945a180e8affa92b67dc50e7a9f",
+      "note": "Same-PR finalization closing digest"
     }
   ],
   "reopenings": []

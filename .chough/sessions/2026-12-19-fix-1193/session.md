@@ -19,13 +19,9 @@ files: []
 observations: []
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: "Approve the scope of fix-1193: REQ-cmd-change-050 (review staleness ignores .chough/archive/, .chough/bugs/ and .chough/sessions/ — the same set verification ignores, single shared source; sessions-only commits no longer stale a review, product-file commits still do)"
-    holds: plan
-    drives: approve
-    opened: 2026-12-19T20:51:18Z
+waiting_on_human: []
 run_consents: []
-next: Waiting for scope approval of fix-1193
+next: "Gate \"Approve the scope of fix-1193: REQ-cmd-change-050 (review staleness ignores .chough/archive/, .chough/bugs/ and .chough/sessions/ — the same set verification ignores, single shared source; sessions-only commits no longer stale a review, product-file commits still do)\" closed (approved); run `chough stage advance` to move on."
 ---
 # Fix 1193: review staleness ignores .chough/sessions/ like verification does
 
@@ -36,6 +32,8 @@ Fix 1193: review staleness ignores .chough/sessions/ like verification does
 ## Where it stands
 
 ## Decisions and why
+
+- 0xLeif decided "Approve the scope of fix-1193: REQ-cmd-change-050 (review staleness ignores .chough/archive/, .chough/bugs/ and .chough/sessions/ — the same set verification ignores, single shared source; sessions-only commits no longer stale a review, product-file commits still do)": "I approve and yes let's try those" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 12:29 America/Denver — Leif approved wave-2 batch 1 (spec-sync #1193 = review staleness ignore-set); this is batch item 3's scope gate, text matches the plan item); recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi); a relayed claim, not authenticated; ran specsync change approve fix-1193 as 0xLeif
 
 ## What was verified
 
@@ -66,3 +64,16 @@ every check of this change's own records passes.
   - holds: plan
   - drives: approve
   - by: unknown agent (hc t27g)
+- 2026-12-19T20:57:41Z · gate-closed · plan → plan · Approve the scope of fix-1193: REQ-cmd-change-050 (review staleness ignores .chough/archive/, .chough/bugs/ and .chough/sessions/ — the same set verification ignores, single shared source; sessions-only commits no longer stale a review, product-file commits still do) ^t-f8d00a
+  - native_change: fix-1193
+  - revision: 3709b38ecd409b4d9c4c81d208551f4660a18962
+  - relayed_by:
+    - decided_by: 0xLeif
+    - words: I approve and yes let's try those
+    - where: pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 12:29 America/Denver — Leif approved wave-2 batch 1 (spec-sync #1193 = review staleness ignore-set); this is batch item 3's scope gate, text matches the plan item
+    - recorded_by: GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)
+    - summary_digest: d0c432085378553f533ebf4394bb6a77ef322ad389cd96fb6fb6003733f83443
+    - list: 8189d26499bb
+    - native: specsync change approve fix-1193
+    - actor: 0xLeif
+  - by: unknown agent (hc t1x6)

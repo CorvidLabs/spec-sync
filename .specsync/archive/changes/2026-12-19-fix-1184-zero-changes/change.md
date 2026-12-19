@@ -1,6 +1,6 @@
 ---
 id: fix-1184-zero-changes
-state: verifying
+state: archived
 type: bug_fix
 base_commit: 83187ad5616f415431900fbaf4ad05621b79999e
 ---

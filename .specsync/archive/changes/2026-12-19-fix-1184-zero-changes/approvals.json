@@ -43,6 +43,13 @@
         "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'ok i approve all', 2026-12-18 18:23 America/Denver",
         "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)"
       }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797646960,
+      "digest": "7c5f69f126ea5ed0c35f2aab8aa0669c8c84348c9bfa96bfdc03c5b4536467d7",
+      "note": "Same-PR finalization closing digest"
     }
   ],
   "reopenings": []

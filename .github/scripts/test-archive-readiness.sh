@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# The Archive check's three answers: one open change, several, and none,
-# and never `ship` for a copy the remote default already archived (#902).
+# The Archive check's three answers: one open change, several, and no change
+# workspace at all, and never `ship` for a copy the remote default already
+# archived (#902). No workspace is reported distinctly from "all changes are
+# archived" (#1184).
 set -euo pipefail
 
 script="$(cd "$(dirname "$0")" && pwd)/archive-readiness.sh"
@@ -39,8 +41,15 @@ assert_pass() {
     status=$?
     set -e
     [[ "$status" -eq 0 ]] || { echo "expected success, got ($status): $output" >&2; exit 1; }
-    [[ "$output" == "All changes are archived. Ready to merge when the other checks are green." ]] || {
+    # #1184: a pull request with no change workspace at all is reported with its
+    # own sentence, never the all-archived sentence that reads as if changes
+    # existed and were archived.
+    [[ "$output" == "No SpecSync change workspace on this pull request. If it changes product code, consider whether it needs a change; docs and CI-only pull requests are fine." ]] || {
         echo "got: $output" >&2
+        exit 1
+    }
+    [[ "$output" != "All changes are archived."* ]] || {
+        echo "zero-workspace pull request got the all-archived sentence (#1184): $output" >&2
         exit 1
     }
 }

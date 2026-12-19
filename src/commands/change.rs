@@ -2202,13 +2202,19 @@ fn archive_sentence_without_command(sentence: &str) -> String {
     }
 }
 
-/// The sentence the Archive check prints. Empty means every change is archived.
+/// The zero-workspace sentence (#1184): a pull request that holds no change
+/// workspace is not told its changes are archived, which would claim work that
+/// never existed. `.github/scripts/archive-readiness.sh` prints the same words.
+const NO_CHANGE_WORKSPACE_SENTENCE: &str = "No SpecSync change workspace on this pull request. If it changes product code, consider whether it needs a change; docs and CI-only pull requests are fine.";
+
+/// The sentence the Archive check prints. No open candidates means the pull
+/// request holds no change workspace at all: it never carried one, or every
+/// change in it is archived (#1184).
 ///
 /// The same words are in `.github/scripts/archive-readiness.sh`.
 fn pull_request_archive_sentence(open: &[ArchiveCandidate]) -> String {
     if open.is_empty() {
-        return "All changes are archived. Ready to merge when the other checks are green."
-            .to_string();
+        return NO_CHANGE_WORKSPACE_SENTENCE.to_string();
     }
     let ordered = ordered_open(open);
     let first = &ordered[0];
@@ -3034,7 +3040,7 @@ fn run_prepare_pr(root: &Path, id: Option<&str>, format: OutputFormat) -> Result
     push_current_branch(root)?;
     let url = ensure_pull_request(root, &record.title, &record.description)?;
     let sentence = pull_request_sentence(root)?;
-    let next = if sentence.starts_with("All changes are archived") {
+    let next = if sentence.starts_with(NO_CHANGE_WORKSPACE_SENTENCE) {
         pull_request_ready_next().to_string()
     } else {
         sentence
@@ -3436,7 +3442,7 @@ fn run_ship(
     }
 
     let after = pull_request_sentence(root)?;
-    let next = if after.starts_with("All changes are archived") {
+    let next = if after.starts_with(NO_CHANGE_WORKSPACE_SENTENCE) {
         ship_next_action(
             push,
             wait,
@@ -7985,8 +7991,23 @@ mod ship_next_action_tests {
         assert!(!pull_request_archive_sentence(&[]).contains("not finished"));
         assert_eq!(
             pull_request_archive_sentence(&[]),
-            "All changes are archived. Ready to merge when the other checks are green."
+            "No SpecSync change workspace on this pull request. If it changes product code, consider whether it needs a change; docs and CI-only pull requests are fine."
         );
+    }
+
+    #[test]
+    fn zero_change_workspaces_is_reported_distinctly_from_all_archived() {
+        // #1184: the all-archived sentence reads as if the pull request carried
+        // changes and they were archived. A pull request that holds no change
+        // workspace at all gets its own sentence — the same words
+        // .github/scripts/archive-readiness.sh prints — and the gate still passes.
+        let sentence = pull_request_archive_sentence(&[]);
+        assert_eq!(
+            sentence,
+            "No SpecSync change workspace on this pull request. If it changes product code, consider whether it needs a change; docs and CI-only pull requests are fine."
+        );
+        assert!(!sentence.contains("All changes are archived"), "{sentence}");
+        assert!(!sentence.contains("not finished"), "{sentence}");
     }
 
     #[test]

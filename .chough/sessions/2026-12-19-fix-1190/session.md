@@ -19,9 +19,13 @@ files: []
 observations: []
 bugs: []
 blockers: []
-waiting_on_human: []
+waiting_on_human:
+  - gate: "Approve the scope of fix-1190: REQ-change-178 + REQ-cmd-change-048 (affected_paths must be existing repo-relative paths or allowed existing directory prefixes — refuse at change new, finding at change ready, prose entries warn at approve/check) and REQ-cmd-change-049 (ship-status runs audit's meaningful-paths coverage check and reports ready only when coverage passes, naming uncovered paths as a blocker)"
+    holds: plan
+    drives: approve
+    opened: 2026-12-19T20:45:58Z
 run_consents: []
-next: Read scoped intent and native status, then choose the next action within the authorized scope.
+next: Waiting for scope approval of fix-1190
 ---
 # Fix 1190: affected_paths must be real paths — validate at change new/ready, ship-status runs audit's coverage check
 
@@ -59,3 +63,9 @@ answer-command (in cmd_change.cases.toml, "owned by cmd-change-answer-hint").
 The named owner modules and replacement case files exist nowhere in the repo
 or its history. Not touched by fix-1190; left for the repo owner. All of this
 change's own checks pass: cases check valid, ready otherwise empty.
+- 2026-12-19T20:45:58Z · gate-opened · plan → plan · Approve the scope of fix-1190: REQ-change-178 + REQ-cmd-change-048 (affected_paths must be existing repo-relative paths or allowed existing directory prefixes — refuse at change new, finding at change ready, prose entries warn at approve/check) and REQ-cmd-change-049 (ship-status runs audit's meaningful-paths coverage check and reports ready only when coverage passes, naming uncovered paths as a blocker) ^t-d35b1d
+  - native_change: fix-1190
+  - revision: 039f7681b203e40ba6f9a57bafa6df2f288cef97
+  - holds: plan
+  - drives: approve
+  - by: unknown agent (hc t27g)

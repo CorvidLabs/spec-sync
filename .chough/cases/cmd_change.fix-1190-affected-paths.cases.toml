@@ -1,0 +1,42 @@
+profile = "chough-testing/1"
+module = "cmd_change"
+
+[[case]]
+id = "TC-cmd_change-affected-paths-shape-validation"
+title = "An affected_paths entry that is not an existing path or allowed directory prefix is refused at new, named at ready, and prose-looking entries warn at approve/check"
+status = "active"
+track = "functional"
+method = "automated"
+criteria = ["SHIP-4", "SHIP-5", "CHANGE-10"]
+requirements = ["REQ-cmd-change-045"]
+paths = ["src/commands/change.rs", "tests/cmd_change.rs"]
+environments = ["local-macos-arm64"]
+artifacts = ["test-log"]
+steps = ["Create a draft whose affected_paths hold a non-path entry and a prose entry", "Run change new, change ready, change approve dry-run and change check"]
+expected = ["change new refuses quoting the entry", "change ready names the finding quoting the entry", "approve and check output warn the prose entry looks like prose, not a path", "real files and allowed directory prefixes pass"]
+
+[case.bind]
+adapter = "command"
+argv = ["cargo", "test", "--locked", "--test", "cmd_change", "--", "--exact", "an_affected_paths_entry_that_is_not_a_path_is_refused_quoting_the_entry"]
+expect_output = ["running 1 test", "test result: ok"]
+timeout_seconds = 300
+
+[[case]]
+id = "TC-cmd_change-ship-status-runs-audit-coverage"
+title = "Ship-status reports ready only when the audit meaningful-paths coverage passes, and names uncovered paths as a blocker otherwise"
+status = "active"
+track = "functional"
+method = "automated"
+criteria = ["SHIP-4", "SHIP-5"]
+requirements = ["REQ-cmd-change-045"]
+paths = ["src/commands/change.rs", "tests/cmd_change.rs"]
+environments = ["local-macos-arm64"]
+artifacts = ["test-log"]
+steps = ["Create a checked change whose affected_paths miss a changed meaningful path", "Run change ship-status", "Fix affected_paths and run change ship-status again"]
+expected = ["First run exits 1 with ready_to_finalize false and audit's coverage sentence as a blocker", "Second run reports ready as before the change"]
+
+[case.bind]
+adapter = "command"
+argv = ["cargo", "test", "--locked", "--test", "cmd_change", "--", "--exact", "ship_status_names_uncovered_meaningful_paths_as_a_blocker_and_exits_1"]
+expect_output = ["running 1 test", "test result: ok"]
+timeout_seconds = 300

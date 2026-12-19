@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "workflow_version": 2,
+  "workflow_origin_version": 2,
+  "id": "fix-1190",
+  "slug": "fix-1190",
+  "title": "Fix 1190",
+  "description": "fix 1190",
+  "kind": "feature",
+  "state": "draft",
+  "base_commit": "e646d7a1399d88e7b00c238341ce7b69c1daa3de",
+  "created_at": 1797712634,
+  "updated_at": 1797712702,
+  "affected_specs": [
+    "cmd_change",
+    "change"
+  ],
+  "affected_paths": [
+    "src/",
+    "tests/",
+    ".chough/cases/",
+    "specs/cmd_change/requirements.md",
+    "specs/change/requirements.md"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "change new and change ready refuse (or ready names a finding) when an affected_paths entry is not an existing repo-relative path or an explicitly allowed directory prefix, quoting the offending entry; ship-status runs the same meaningful-paths-vs-affected-paths coverage comparison that audit runs and reports ready to finalize only when coverage passes; a prose-looking entry (spaces, semicolons, parentheses) draws an explicit warning at approve/check"
+  ],
+  "selected_artifacts": [
+    "context",
+    "requirements",
+    "plan",
+    "tasks",
+    "testing",
+    "docs",
+    "design"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "validation accepts directory prefixes that exist; archived changes untouched; ship-status gains the coverage check without changing its other stages",
+    "public_contract": "no"
+  }
+}

@@ -11,7 +11,7 @@
   "canonical_applied": true,
   "base_commit": "150f98925c425bf18a80f5d8acb482df25461ba0",
   "created_at": 1797643962,
-  "updated_at": 1797644085,
+  "updated_at": 1797645910,
   "affected_specs": [],
   "affected_paths": [
     "Cargo.toml",
@@ -20,11 +20,11 @@
     ".github/workflows/ci.yml",
     ".github/workflows/trust.yml",
     "README.md",
-    "docs/github-action.md",
-    "docs/quickstart.md",
-    "docs/ci-gate.mdx",
-    "docs/polyglot.mdx",
-    ".github/scripts/test-validate-release-candidate.py"
+    ".github/scripts/test-validate-release-candidate.py",
+    "site/src/content/docs/integrations/github-action.md",
+    "site/src/content/docs/quickstart.md",
+    "site/src/content/examples/ci-gate.mdx",
+    "site/src/content/examples/polyglot.mdx"
   ],
   "no_spec_change": true,
   "no_spec_change_rationale": "Release operations for 6.4.4: version metadata, pins, changelog and the release handoff. No module contract changes; mirrors the archived 6.4.3 release operations change.",

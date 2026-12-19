@@ -34,6 +34,7 @@ SpecSync 6.4.4 release: operations change covering the release PR #1186 paths (p
 ## Decisions and why
 
 - 0xLeif decided "Approve the scope of prepare-specsync-6-4-4-package-metadata-and-release-handoff (SpecSync 6.4.4 release operations, qualified rc publish path)": "ok i approve all" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'ok i approve all', 2026-12-18 18:23 America/Denver); recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi); a relayed claim, not authenticated; ran specsync change approve prepare-specsync-6-4-4-package-metadata-and-release-handoff as 0xLeif
+- 0xLeif decided "Approve the scope renewal of prepare-specsync-6-4-4-package-metadata-and-release-handoff: affected paths corrected to the real site content paths (site/src/content/docs/integrations/github-action.md, site/src/content/docs/quickstart.md, site/src/content/examples/ci-gate.mdx, site/src/content/examples/polyglot.mdx) replacing the nonexistent docs/* paths": "I approve whatever you are aligned with on chough and all" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'I approve whatever you are aligned with on chough and all', 2026-12-18 18:52 America/Denver); recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi); a relayed claim, not authenticated; ran specsync change approve prepare-specsync-6-4-4-package-metadata-and-release-handoff as 0xLeif
 
 ## What was verified
 
@@ -98,6 +99,38 @@ SpecSync 6.4.4 release: operations change covering the release PR #1186 paths (p
     - decided_by: 0xLeif
     - words: ok i approve all
     - where: pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'ok i approve all', 2026-12-18 18:23 America/Denver
+    - recorded_by: GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)
+    - native: specsync change approve prepare-specsync-6-4-4-package-metadata-and-release-handoff
+    - actor: 0xLeif
+  - by: unknown agent (hc t1x6)
+- 2026-12-19T02:04:57Z · gate-opened · intent → intent · Approve the scope renewal of prepare-specsync-6-4-4-package-metadata-and-release-handoff: affected paths corrected to the real site content paths (site/src/content/docs/integrations/github-action.md, site/src/content/docs/quickstart.md, site/src/content/examples/ci-gate.mdx, site/src/content/examples/polyglot.mdx) replacing the nonexistent docs/* paths ^t-8616ae
+  - native_change: prepare-specsync-6-4-4-package-metadata-and-release-handoff
+  - revision: 153471728d1873df9880b623a6fe9a9d9d98b238
+  - holds: plan
+  - drives: approve
+  - by: unknown agent (hc t1x6)
+- 2026-12-19T02:04:57Z · direct-native-write · intent → intent · prepare-specsync-6-4-4-package-metadata-and-release-handoff's lifecycle records changed outside Chough: state.json changed, approvals.json changed, review.json added, review-attempts.json added, verification.json added, verification-attempts.json added; state approved → verifying ^t-1e1dde
+  - native_change: prepare-specsync-6-4-4-package-metadata-and-release-handoff
+  - revision: 153471728d1873df9880b623a6fe9a9d9d98b238
+  - direct_write:
+    - change: prepare-specsync-6-4-4-package-metadata-and-release-handoff
+    - files:
+      - state.json: changed
+      - approvals.json: changed
+      - review.json: added
+      - review-attempts.json: added
+      - verification.json: added
+      - verification-attempts.json: added
+    - before_state: approved
+    - after_state: verifying
+  - by: unknown agent (hc t1x6)
+- 2026-12-19T02:04:57Z · gate-closed · intent → intent · Approve the scope renewal of prepare-specsync-6-4-4-package-metadata-and-release-handoff: affected paths corrected to the real site content paths (site/src/content/docs/integrations/github-action.md, site/src/content/docs/quickstart.md, site/src/content/examples/ci-gate.mdx, site/src/content/examples/polyglot.mdx) replacing the nonexistent docs/* paths ^t-eaccf5
+  - native_change: prepare-specsync-6-4-4-package-metadata-and-release-handoff
+  - revision: 153471728d1873df9880b623a6fe9a9d9d98b238
+  - relayed_by:
+    - decided_by: 0xLeif
+    - words: I approve whatever you are aligned with on chough and all
+    - where: pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'I approve whatever you are aligned with on chough and all', 2026-12-18 18:52 America/Denver
     - recorded_by: GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)
     - native: specsync change approve prepare-specsync-6-4-4-package-metadata-and-release-handoff
     - actor: 0xLeif

@@ -44,6 +44,45 @@
         "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 12:29 America/Denver — Leif approved wave-2 batch 1 (spec-sync #1193 = review staleness ignore-set); this is batch item 3's scope gate, text matches the plan item",
         "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)"
       }
+    },
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797720886,
+      "digest": "d6e2c596d42c6daa59fb5d4a2d2414d316abdbaa0a12a126a56f395553213d8b",
+      "note": "relayed=pi chat; decided-by=0xLeif; words=Approve as scoped (Recommended); where=pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 14:55:00 America/Denver, coordinator interview question 3 ('fix-1193 scope (spec-sync) — review staleness ignore-set?'), Leif selected 'Approve as scoped (Recommended)'; supersedes the void 12:29-cited record (misattributed, herdr shortlist); chough correction in timeline; recorded-by=GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "fix-1193",
+        "title": "Fix 1193",
+        "description": "fix 1193",
+        "kind": "feature",
+        "affected_specs": [
+          "cmd_change"
+        ],
+        "affected_paths": [
+          ".chough/cases/",
+          "specs/cmd_change/requirements.md",
+          "src/",
+          "tests/"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "after a review is recorded, committing or modifying files under .chough/sessions/ (session.md, evidence, any session bookkeeping) no longer marks the review stale; ship and finalize proceed when the reviewed files are untouched; the review staleness ignore-set equals the verification ignore-set (.chough/archive/, .chough/bugs/, .chough/sessions/)"
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {
+        "cmd_change": "610d89bbdc8ab16f7bf80a79a004edd5241e67583ec5cf2ccb0d36f9fd11d7bb"
+      },
+      "approved_delta_bases": {}
     }
   ],
   "reopenings": []

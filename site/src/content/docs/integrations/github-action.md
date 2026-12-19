@@ -11,9 +11,9 @@ Run SpecSync in CI with zero setup. Auto-detects OS/arch, downloads the binary, 
 ## Basic Usage
 
 ```yaml
-- uses: CorvidLabs/spec-sync@v6.4.3
+- uses: CorvidLabs/spec-sync@v6.4.4
   with:
-    version: '6.4.3'
+    version: '6.4.4'
     strict: 'true'
     require-coverage: '100'
 ```
@@ -21,7 +21,7 @@ Run SpecSync in CI with zero setup. Auto-detects OS/arch, downloads the binary, 
 ---
 
 The stable GitHub `6.4.2` binary is published. The examples on this page pin
-`@v6.4.3` and `version: '6.4.3'` for the candidate being prepared. The main
+`@v6.4.4` and `version: '6.4.4'` for the candidate being prepared. The main
 wrapper's omitted-input default remains published `6.4.2`. Immutable `@v6.4.2`
 still embeds default `6.4.1`.
 
@@ -56,23 +56,23 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: CorvidLabs/spec-sync@v6.4.3
+      - uses: CorvidLabs/spec-sync@v6.4.4
         with:
-          version: '6.4.3'
+          version: '6.4.4'
           strict: 'true'
           require-coverage: '100'
 ```
 
 Release archives and their `.sha256` files are both fetched from the selected source. A missing or mismatched checksum fails before extraction. Treat `download-base-url` as a trust boundary and configure it only with an organization-controlled mirror.
 
-Pin both the Action ref and its binary version. The YAML examples pin `@v6.4.3` with
-`version: '6.4.3'`. This separately verified main wrapper defaults to the published
+Pin both the Action ref and its binary version. The YAML examples pin `@v6.4.4` with
+`version: '6.4.4'`. This separately verified main wrapper defaults to the published
 `6.4.2` binary; the immutable `@v6.4.2` tag retains default `6.4.1`.
 
 ```yaml
-- uses: CorvidLabs/spec-sync@v6.4.3
+- uses: CorvidLabs/spec-sync@v6.4.4
   with:
-    version: '6.4.3'
+    version: '6.4.4'
     strict: 'true'
 ```
 
@@ -107,9 +107,9 @@ jobs:
           ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
       # The archive gate inputs are newer than v6.1.1, which ignores them. 6.1.2 is the
       # first release that includes them.
-      - uses: CorvidLabs/spec-sync@v6.4.3
+      - uses: CorvidLabs/spec-sync@v6.4.4
         with:
-          version: '6.4.3'
+          version: '6.4.4'
           archive-gate-only: 'true'
 
   specsync:
@@ -119,9 +119,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: CorvidLabs/spec-sync@v6.4.3
+      - uses: CorvidLabs/spec-sync@v6.4.4
         with:
-          version: '6.4.3'
+          version: '6.4.4'
           strict: 'true'
           require-coverage: '100'
 
@@ -175,9 +175,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: CorvidLabs/spec-sync@v6.4.3
+      - uses: CorvidLabs/spec-sync@v6.4.4
         with:
-          version: '6.4.3'
+          version: '6.4.4'
           strict: 'true'
           comment: 'true'
 ```
@@ -197,9 +197,9 @@ jobs:
 **Custom token (e.g., for private registries or cross-repo refs):**
 
 ```yaml
-- uses: CorvidLabs/spec-sync@v6.4.3
+- uses: CorvidLabs/spec-sync@v6.4.4
   with:
-    version: '6.4.3'
+    version: '6.4.4'
     comment: 'true'
     token: ${{ secrets.MY_PAT }}
 ```
@@ -219,9 +219,9 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: CorvidLabs/spec-sync@v6.4.3
+      - uses: CorvidLabs/spec-sync@v6.4.4
         with:
-          version: '6.4.3'
+          version: '6.4.4'
           strict: 'true'
 ```
 
@@ -230,9 +230,9 @@ jobs:
 ## Monorepo
 
 ```yaml
-- uses: CorvidLabs/spec-sync@v6.4.3
+- uses: CorvidLabs/spec-sync@v6.4.4
   with:
-    version: '6.4.3'
+    version: '6.4.4'
     root: './packages/backend'
     strict: 'true'
 ```

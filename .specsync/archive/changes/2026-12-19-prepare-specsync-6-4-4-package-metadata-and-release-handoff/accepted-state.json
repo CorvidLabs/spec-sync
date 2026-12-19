@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "workflow_version": 3,
+  "workflow_origin_version": 2,
+  "id": "prepare-specsync-6-4-4-package-metadata-and-release-handoff",
+  "slug": "prepare-specsync-6-4-4-package-metadata-and-release-handoff",
+  "title": "Prepare-specsync-6-4-4-package-metadata-and-release-handoff",
+  "description": "prepare-specsync-6-4-4-package-metadata-and-release-handoff",
+  "kind": "feature",
+  "state": "accepted",
+  "canonical_applied": true,
+  "base_commit": "150f98925c425bf18a80f5d8acb482df25461ba0",
+  "created_at": 1797643962,
+  "updated_at": 1797645960,
+  "affected_specs": [],
+  "affected_paths": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "CHANGELOG.md",
+    ".github/workflows/ci.yml",
+    ".github/workflows/trust.yml",
+    "README.md",
+    ".github/scripts/test-validate-release-candidate.py",
+    "site/src/content/docs/integrations/github-action.md",
+    "site/src/content/docs/quickstart.md",
+    "site/src/content/examples/ci-gate.mdx",
+    "site/src/content/examples/polyglot.mdx"
+  ],
+  "no_spec_change": true,
+  "no_spec_change_rationale": "Release operations for 6.4.4: version metadata, pins, changelog and the release handoff. No module contract changes; mirrors the archived 6.4.3 release operations change.",
+  "acceptance_criteria": [
+    "Release 6.4.4 publishes with every version surface consistent: validate-release-version.py exits 0, the lifecycle gate passes on the release PR, and the qualified rc promote mints v6.4.4 with six release binaries."
+  ],
+  "selected_artifacts": [
+    "context",
+    "requirements",
+    "plan",
+    "tasks",
+    "testing",
+    "docs"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "none",
+    "public_contract": "no"
+  }
+}

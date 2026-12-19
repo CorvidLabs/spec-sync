@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.4.4] - 2026-12-18
+
+### Fixed
+
+- `change check` and `change check --commit` refuse an approved change that is missing requirement evidence in `testing.md` or semantic acceptance evidence before they materialize anything: `specs/<module>/requirements.md` is no longer mutated, `specs/<module>/history/<id>.md` is no longer created, and `canonical_applied`/state no longer flips, while the refused attempt is still recorded in `verification-attempts.json`. When a post-materialization refusal leaves materialized edits in the working tree, the pass-1 failure note in `run_checked_commit` says so plainly (#1183, fixes #1180).
+
+- The run-scoped read memo now tracks the summed bytes of the reads it has published and stops memoising new reads once that aggregate reaches a fixed 256 MiB budget: a read after the budget reads live and records nothing, while already-published slots keep serving their bytes until the span ends, so the span's one-view guarantee holds for every published path and retained memory stays bounded. This lands as the lifecycle closeout of the read-memo change, with its review replay and gate record (#1174, #1179).
+
 ## [6.4.3] - 2026-12-14
 
 ### Added
@@ -3953,7 +3961,8 @@ Published from candidate `v6.1.2-rc.2` (d08d2746), qualified on Ubuntu and macOS
   phantom documentation for non-existent exports (errors).
 - Dependency spec cross-referencing and Consumed By section validation.
 
-[Unreleased]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.3...HEAD
+[Unreleased]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.4...HEAD
+[6.4.4]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.3...v6.4.4
 [6.4.3]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.2...v6.4.3
 [6.4.2]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.1...v6.4.2
 [6.4.1]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.0...v6.4.1

@@ -62,6 +62,7 @@ files:
   - src/change_tests/vanished_requirements.rs
   - src/change_tests/upstream_archive.rs
   - src/change_tests/verification_ignored_paths.rs
+  - src/change_tests/materialize_trailing_newline.rs
   - src/lifecycle-validation-limits.json
 db_tables: []
 tracks: []

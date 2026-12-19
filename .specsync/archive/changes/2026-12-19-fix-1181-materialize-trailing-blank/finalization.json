@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "fix-1181-materialize-trailing-blank",
+  "implementation_commit": "3d1059b3caf598657294d1db85e55b5a1815a663",
+  "implementation_tree": "19bfc059d5c9d462a2889682591861c09f4ec911",
+  "contract_digest": "09d5e62be63268ae05a500424807d12f82010eb3dba0897c2a4b2d880f91dd63",
+  "workspace_digest": "e06130eb15a6836cc4b5e8858f8744466f7450732236ee65349298e6094081e5",
+  "closing_digest": "d40c0249e39a1f3fa2ab579b7d8ea47890b65d77a8ec5d80c772b2af3aa0f3d3",
+  "review_digest": "871ac44400f10498c891738488c3c0d12782874a7c8d1232ccfac3f1a8949db1",
+  "finalization_digest": "c5a1d505151db1ddd686146b8055ba6df7608be153926e31999d2ccd2a439bb1",
+  "timestamp": 1797646432
+}

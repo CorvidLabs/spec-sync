@@ -16,7 +16,9 @@
     "change"
   ],
   "affected_paths": [
-    "src/change/collect_requirement_ids.rs (apply_markdown_block append branch); a new change_tests file covering the EOF newline"
+    "src/change/collect_requirement_ids.rs",
+    "src/change_tests.rs",
+    "src/change_tests/materialize_trailing_newline.rs"
   ],
   "no_spec_change": false,
   "no_spec_change_rationale": null,

@@ -5,7 +5,7 @@ aliases: [fix-1181-materialize-trailing-blank]
 objective: "Fix #1181: materializing an ADDED requirement at the end of a module's requirements.md must leave exactly one trailing newline so git diff --check passes"
 intent_scope: ""
 modules: []
-stage: build
+stage: test
 stage_status: active
 iteration: 1
 callers: []
@@ -78,4 +78,21 @@ Fix #1181: materializing an ADDED requirement at the end of a module's requireme
   - native_change: fix-1181-materialize-trailing-blank
   - gate: native:approved
   - revision: b480c93e9beb0d64fee84b88cb58ee5f79bb8715
+  - by: unknown agent (hc t1x6)
+- 2026-12-19T01:54:01Z · direct-native-write · build → build · fix-1181-materialize-trailing-blank's lifecycle records changed outside Chough: state.json changed, verification.json added, verification-attempts.json added; state approved → verifying ^t-0c101c
+  - native_change: fix-1181-materialize-trailing-blank
+  - revision: 3d1059b3caf598657294d1db85e55b5a1815a663
+  - direct_write:
+    - change: fix-1181-materialize-trailing-blank
+    - files:
+      - state.json: changed
+      - verification.json: added
+      - verification-attempts.json: added
+    - before_state: approved
+    - after_state: verifying
+  - by: unknown agent (hc t1x6)
+- 2026-12-19T01:54:01Z · advance · build → test · native:verifying ^t-c7291a
+  - native_change: fix-1181-materialize-trailing-blank
+  - gate: native:verifying
+  - revision: 3d1059b3caf598657294d1db85e55b5a1815a663
   - by: unknown agent (hc t1x6)

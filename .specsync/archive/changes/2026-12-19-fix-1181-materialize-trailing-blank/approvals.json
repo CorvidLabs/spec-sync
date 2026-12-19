@@ -41,6 +41,13 @@
         "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'yes plan and implement', 2026-12-18 16:29 America/Denver",
         "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)"
       }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797646431,
+      "digest": "d40c0249e39a1f3fa2ab579b7d8ea47890b65d77a8ec5d80c772b2af3aa0f3d3",
+      "note": "Same-PR finalization closing digest"
     }
   ],
   "reopenings": []

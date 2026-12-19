@@ -7,11 +7,11 @@
   "title": "Fix-1181-materialize-trailing-blank",
   "description": "fix-1181-materialize-trailing-blank",
   "kind": "feature",
-  "state": "verifying",
+  "state": "accepted",
   "canonical_applied": true,
   "base_commit": "b480c93e9beb0d64fee84b88cb58ee5f79bb8715",
   "created_at": 1797636093,
-  "updated_at": 1797641950,
+  "updated_at": 1797646432,
   "affected_specs": [
     "change"
   ],

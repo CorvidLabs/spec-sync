@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "fix-1181-materialize-trailing-blank",
+      "reviewer": "0xLeif",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "3d1059b3caf598657294d1db85e55b5a1815a663",
+      "contract_digest": "09d5e62be63268ae05a500424807d12f82010eb3dba0897c2a4b2d880f91dd63",
+      "execution_digest": "a0c1ab824341d78da186781f79d90269c59a1646f83a77e5a309c9aca031fa82",
+      "workspace_digest": "e06130eb15a6836cc4b5e8858f8744466f7450732236ee65349298e6094081e5",
+      "timestamp": 1797645840,
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "Yes, both (Recommended)",
+        "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, coordinator ask_user_question answer 'Yes, both (Recommended)', 2026-12-18 ~19:10 America/Denver",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)"
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 id: prepare-specsync-6-4-4-package-metadata-and-release-handoff
-state: approved
+state: verifying
 type: feature
 base_commit: 150f98925c425bf18a80f5d8acb482df25461ba0
 ---

@@ -5,7 +5,7 @@ aliases: [fix-1184-zero-changes]
 objective: "Fix #1184: archive gate must distinguish zero change workspaces from all-archived"
 intent_scope: ""
 modules: []
-stage: build
+stage: test
 stage_status: active
 iteration: 1
 callers: []
@@ -75,4 +75,9 @@ Fix #1184: archive gate must distinguish zero change workspaces from all-archive
   - native_change: fix-1184-zero-changes
   - gate: native:approved
   - revision: b1c748cd472ba9e95d975c81b0e4008b7b85ab76
+  - by: unknown agent (hc t262)
+- 2026-12-19T01:44:25Z · advance · build → test · Build done inside the approved scope: implementation and red-first tests committed (b1c748cd), native check --commit passed at 56afa4b, test evidence recorded in the change's testing.md and the session evidence ledger. Stopping before the review gate per the dispatch; human review is next. ^t-a12098
+  - native_change: fix-1184-zero-changes
+  - gate: native:verifying
+  - revision: ea450a5313940e569308939263df4bc9c8eeb9a0
   - by: unknown agent (hc t262)

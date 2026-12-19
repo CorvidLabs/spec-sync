@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "workflow_version": 3,
+  "workflow_origin_version": 2,
+  "id": "fix-1181-materialize-trailing-blank",
+  "slug": "fix-1181-materialize-trailing-blank",
+  "title": "Fix-1181-materialize-trailing-blank",
+  "description": "fix-1181-materialize-trailing-blank",
+  "kind": "feature",
+  "state": "archived",
+  "canonical_applied": true,
+  "base_commit": "b480c93e9beb0d64fee84b88cb58ee5f79bb8715",
+  "created_at": 1797636093,
+  "updated_at": 1797646439,
+  "affected_specs": [
+    "change"
+  ],
+  "affected_paths": [
+    "src/change/collect_requirement_ids.rs",
+    "src/change_tests.rs",
+    "src/change_tests/materialize_trailing_newline.rs"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "After materializing an ADDED requirement at the end of a module's requirements.md, the file ends with exactly one newline: git diff --check on the range reports no 'new blank line at EOF'."
+  ],
+  "selected_artifacts": [
+    "context",
+    "requirements",
+    "plan",
+    "tasks",
+    "testing",
+    "docs"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "none",
+    "public_contract": "no"
+  }
+}

@@ -19,9 +19,13 @@ files: []
 observations: []
 bugs: []
 blockers: []
-waiting_on_human: []
+waiting_on_human:
+  - gate: "Approve the scope of fix-1193: REQ-cmd-change-050 (review staleness ignores .chough/archive/, .chough/bugs/ and .chough/sessions/ — the same set verification ignores, single shared source; sessions-only commits no longer stale a review, product-file commits still do)"
+    holds: plan
+    drives: approve
+    opened: 2026-12-19T20:51:18Z
 run_consents: []
-next: Read scoped intent and native status, then choose the next action within the authorized scope.
+next: Waiting for scope approval of fix-1193
 ---
 # Fix 1193: review staleness ignores .chough/sessions/ like verification does
 
@@ -56,3 +60,9 @@ before this change; owner modules and replacement files exist nowhere in the
 repo's history): TC-change-retirement-custody-and-retry,
 TC-cmd_change-status-names-refusal-answer-command. Left for the repo owner;
 every check of this change's own records passes.
+- 2026-12-19T20:51:18Z · gate-opened · plan → plan · Approve the scope of fix-1193: REQ-cmd-change-050 (review staleness ignores .chough/archive/, .chough/bugs/ and .chough/sessions/ — the same set verification ignores, single shared source; sessions-only commits no longer stale a review, product-file commits still do) ^t-2b1849
+  - native_change: fix-1193
+  - revision: b5cef9ed8e845e003c1b40c631efc74ca17ae68b
+  - holds: plan
+  - drives: approve
+  - by: unknown agent (hc t27g)

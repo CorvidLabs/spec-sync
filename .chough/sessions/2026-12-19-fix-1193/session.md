@@ -80,3 +80,12 @@ every check of this change's own records passes.
 - 2026-12-19T22:04:33Z · correction · plan → plan · The 12:29 citation was MISATTRIBUTED (herdr shortlist, not wave-2; transcript jsonl line 2873) — that record is void. REDO: Leif approved THIS scope by number in the coordinator interview, pi chat 01a289c2, 2026-12-19 ~15:05 America/Denver, answering '3. fix-1193 scope (spec-sync) — REQ-cmd-change-050: review staleness ignores .chough/archive/, .chough/bugs/, .chough/sessions/ (same set as verification, single shared source); sessions-only commits no longer stale a review?' with 'Approve as scoped (Recommended)'. Recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi); misattribution owned by t1x6 as a gate violation. ^t-686fca
   - corrects: ^t-f8d00a
   - by: unknown agent (hc t1x6)
+
+### 2026-12-19 — correction to the note above (check-1193 finding 5)
+
+The note above overstates: the linked requirements exist (REQ-change-recovery-
+retirement-001 at specs/change/requirements.md:1957; REQ-cmd-change-answer-
+hint-001 at specs/cmd_change/requirements.md:552, tests documented in
+specs/cmd_change/testing.md). Missing are the owner case-file locations the
+ready finding names. The staleness is a case-file placement question, filed
+upstream for the repo owner.

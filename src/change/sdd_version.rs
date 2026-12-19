@@ -3675,7 +3675,8 @@ pub fn start_implementation(root: &Path, id: &str) -> Result<ChangeRecord, Strin
 /// invocation through [`materialize_change_deltas_rerunning`]; the unit tests use this.
 #[cfg(test)]
 fn materialize_change_deltas(root: &Path, id: &str) -> Result<ChangeRecord, String> {
-    materialize_change_deltas_rerunning(root, id, &CheckInvocation::default().command(id))
+    materialize_change_deltas_inner(root, id, &CheckInvocation::default().command(id), false)
+        .map_err(|error| wrap_frozen_reopened_error(root, id, error))
 }
 
 /// Whether the latest audited reopening still freezes canonical content: a send-back at or
@@ -3689,6 +3690,20 @@ fn latest_reopening_still_freezes_canonical(ledger: &ApprovalLedger) -> bool {
     })
 }
 
+fn wrap_frozen_reopened_error(root: &Path, id: &str, error: String) -> String {
+    let frozen = load_change(root, id).is_ok_and(|record| {
+        record.canonical_applied
+            && load_approvals(root, &record)
+                .is_ok_and(|ledger| latest_reopening_still_freezes_canonical(&ledger))
+    });
+    if frozen && !error.contains("frozen audited-reopened") {
+        let detail = error.split(';').next().unwrap_or(&error);
+        format!("frozen audited-reopened change {id}: {detail}; preserve the approved definition and later canonical text; use a separately approved current-intent replacement and audited nonacceptance retirement, or hold while authenticated custody is unavailable")
+    } else {
+        error
+    }
+}
+
 /// [`materialize_change_deltas`], naming `rerun` as the command to re-run when open tasks
 /// refuse it (REQ-change-131).
 fn materialize_change_deltas_rerunning(
@@ -3696,23 +3711,15 @@ fn materialize_change_deltas_rerunning(
     id: &str,
     rerun: &str,
 ) -> Result<ChangeRecord, String> {
-    materialize_change_deltas_inner(root, id, rerun).map_err(|error| {
-        let frozen = load_change(root, id).is_ok_and(|record| {
-            record.canonical_applied
-                && load_approvals(root, &record)
-                    .is_ok_and(|ledger| latest_reopening_still_freezes_canonical(&ledger))
-        });
-        if frozen && !error.contains("frozen audited-reopened") {
-            let detail = error.split(';').next().unwrap_or(&error);
-            format!("frozen audited-reopened change {id}: {detail}; preserve the approved definition and later canonical text; use a separately approved current-intent replacement and audited nonacceptance retirement, or hold while authenticated custody is unavailable")
-        } else { error }
-    })
+    materialize_change_deltas_inner(root, id, rerun, true)
+        .map_err(|error| wrap_frozen_reopened_error(root, id, error))
 }
 
 fn materialize_change_deltas_inner(
     root: &Path,
     id: &str,
     rerun: &str,
+    check_evidence: bool,
 ) -> Result<ChangeRecord, String> {
     let _lock = acquire_project_lock(root)?;
     let mut record = load_change(root, id)?;
@@ -3750,6 +3757,12 @@ fn materialize_change_deltas_inner(
     // before anything is written (#1081, REQ-change-169).
     if let Some(note) = ensure_no_lost_requirements_recording_refusal(root, &record)? {
         eprintln!("{note}");
+    }
+    // #1180: evidence completeness is markdown in the change workspace; refuse before
+    // proposing rebases or materializing canonical specs so a missing testing.md row
+    // never leaves a materialized tree behind.
+    if check_evidence {
+        ensure_verification_evidence_present(root, &record)?;
     }
     // A body approved over a requirement main has since edited gets a proposed rebase over main's
     // edit when the two do not overlap: the merge is written into the delta, and the check refuses
@@ -3983,19 +3996,7 @@ fn verify_change_locked(
     }
     // Evidence completeness is markdown in the change workspace. Fail it before
     // the spec↔code pass so a missing testing.md row is not a 18-minute suite.
-    let requirement_ids = collect_requirement_ids(root, &record)?;
-    let has_semantic_acceptance_item = semantic_acceptance_item_exists(root, &record)?;
-    let missing_evidence = requirement_evidence_missing(root, &record, &requirement_ids);
-    let acceptance_evidence_present =
-        acceptance_criteria_have_evidence(&record, has_semantic_acceptance_item);
-    if !acceptance_evidence_present || !missing_evidence.is_empty() {
-        let error = format!(
-            "verification cannot start: {}",
-            evidence_gap_detail(&record, acceptance_evidence_present, &missing_evidence)
-        );
-        let _ = record_refused_attempt(root, &record, &error);
-        return Err(error);
-    }
+    let requirement_ids = ensure_verification_evidence_present(root, &record)?;
     let (sync, mut findings) = evaluate_spec_code_sync(root, &record, strict)?;
     let mut commands = vec![sync];
     if !gate_refusals.is_empty() {
@@ -4064,6 +4065,28 @@ fn verify_change_locked(
         ));
     }
     Ok(verification)
+}
+
+/// Refuse before materialization or verification when semantic acceptance evidence or
+/// requirement evidence is missing. Records a refused verification attempt (#847) on failure.
+fn ensure_verification_evidence_present(
+    root: &Path,
+    record: &ChangeRecord,
+) -> Result<Vec<String>, String> {
+    let requirement_ids = collect_requirement_ids(root, record)?;
+    let has_semantic_acceptance_item = semantic_acceptance_item_exists(root, record)?;
+    let missing_evidence = requirement_evidence_missing(root, record, &requirement_ids);
+    let acceptance_evidence_present =
+        acceptance_criteria_have_evidence(record, has_semantic_acceptance_item);
+    if !acceptance_evidence_present || !missing_evidence.is_empty() {
+        let error = format!(
+            "verification cannot start: {}",
+            evidence_gap_detail(record, acceptance_evidence_present, &missing_evidence)
+        );
+        let _ = record_refused_attempt(root, record, &error);
+        return Err(error);
+    }
+    Ok(requirement_ids)
 }
 
 /// Names the artifact and section an author must edit to close an evidence gap.

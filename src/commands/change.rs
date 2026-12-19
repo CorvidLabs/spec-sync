@@ -5418,6 +5418,107 @@ if the floor call is removed from this function"
         );
     }
 
+    /// DISCRIMINATOR for #1180: `change check --commit` on an approved change missing requirement
+    /// evidence in `testing.md` must refuse before materializing canonical specs, creating
+    /// `specs/<module>/history/<id>.md`, or flipping `canonical_applied` to `true`.
+    #[test]
+    fn check_commit_refusing_missing_requirement_evidence_leaves_tree_unmaterialized() {
+        let temp = TempDir::new().expect("temp project");
+        let root = temp.path();
+        git_project_fixture(root);
+        change::write_default_policy(root, Vec::new()).expect("write default policy");
+        fs::create_dir_all(root.join("src")).unwrap();
+        fs::create_dir_all(root.join("specs/auth")).unwrap();
+        fs::write(root.join("src/auth.rs"), "pub fn authenticate() {}\n").unwrap();
+        fs::write(
+            root.join("specs/auth/auth.spec.md"),
+            "---\nmodule: auth\nversion: 1.0.0\nstatus: stable\nfiles:\n  - src/auth.rs\n---\n\n# Auth\n\n## Purpose\n\nAuth.\n\n## Public API\n\n| Export | Description |\n|--------|-------------|\n| `authenticate` | Authenticates a user. |\n\n## Invariants\n\nStable.\n\n## Behavioral Examples\n\nWorks.\n\n## Error Cases\n\nNone.\n\n## Dependencies\n\nNone.\n\n## Change Log\n\n| Date | Change |\n|------|--------|\n| 2026-01-01 | Initial |\n",
+        )
+        .unwrap();
+        let requirements_path = root.join("specs/auth/requirements.md");
+        let requirements_before = "# Auth Requirements\n\n### REQ-auth-001\n\nExisting.\n";
+        fs::write(&requirements_path, requirements_before).unwrap();
+
+        let record = change::create_change(
+            root,
+            CreateChangeRequest {
+                description: "Add session expiry requirement".into(),
+                kind: ChangeKind::Documentation,
+                affected_specs: vec!["auth".into()],
+                affected_paths: vec!["src/auth.rs".into()],
+                requested_artifacts: Vec::new(),
+                no_spec_change: false,
+                rationale: None,
+            },
+        )
+        .expect("create draft");
+        let id = record.id.clone();
+        fs::write(
+            approved_delta_path(root, &id),
+            "## ADDED\n\n### REQUIREMENT REQ-auth-009\n\nSessions SHALL expire after their bound.\n\nAcceptance Criteria\n- A session older than its bound is refused.\n",
+        )
+        .unwrap();
+        let workspace = root.join(".specsync/changes").join(&id);
+        for entry in fs::read_dir(&workspace).expect("workspace") {
+            let path = entry.expect("entry").path();
+            if path.extension().and_then(|e| e.to_str()) == Some("md")
+                && path.file_name().and_then(|n| n.to_str()) != Some("change.md")
+            {
+                let artifact = path.file_stem().unwrap().to_string_lossy().to_string();
+                fs::write(
+                    &path,
+                    format!("---\nchange: {id}\nartifact: {artifact}\n---\n\n# {artifact}\n\nFilled by the fixture.\n"),
+                )
+                .expect("fill artifact");
+            }
+        }
+        change::answer_question(
+            root,
+            &id,
+            "acceptance_criteria",
+            "A session older than its bound is refused.",
+        )
+        .expect("answer acceptance_criteria");
+        change::answer_question(root, &id, "public_contract", "no")
+            .expect("answer public_contract");
+        change::answer_question(root, &id, "architecture_risk", "no")
+            .expect("answer architecture_risk");
+        change::approve_definition(root, &id, Some("Reviewer".into()), None).expect("approve");
+        // Leave `testing.md` without a `REQ-auth-009` evidence row.
+        let loaded = change::load_change(root, &id).expect("load approved");
+        assert_eq!(loaded.state, ChangeState::Approved);
+        assert!(!loaded.canonical_applied);
+        let head_before = git_rev_parse(root, "HEAD").expect("head before");
+
+        let error = run_checked_commit(root, Some(&id), false, false, OutputFormat::Json)
+            .expect_err("missing requirement evidence must refuse check --commit");
+        assert!(
+            error.contains("no requirement evidence for REQ-auth-009"),
+            "expected missing requirement evidence refusal for REQ-auth-009"
+        );
+        assert_eq!(
+            fs::read_to_string(&requirements_path).unwrap(),
+            requirements_before,
+            "refused check --commit must not modify specs/auth/requirements.md"
+        );
+        assert!(
+            !root.join(format!("specs/auth/history/{id}.md")).exists(),
+            "refused check --commit must not create specs/auth/history/{id}.md"
+        );
+        let after = change::load_change(root, &id).expect("load after refusal");
+        assert!(!after.canonical_applied);
+        assert_eq!(after.state, ChangeState::Approved);
+        assert_eq!(
+            git_rev_parse(root, "HEAD").expect("head after"),
+            head_before,
+            "refused check --commit must not create any commit"
+        );
+        assert!(
+            workspace.join("verification-attempts.json").exists(),
+            "refused check --commit must still record the refused attempt (#847)"
+        );
+    }
+
     /// Honest label: DISCRIMINATOR for the archive commit `ship --push` makes, which went
     /// through the same `git add -A`. It asserts on what reached the remote, because a pushed
     /// commit is the one that cannot be taken back.
@@ -7412,8 +7513,23 @@ fn run_checked_commit(
         change::ensure_working_ledger_keeps_committed_records(root, record)?;
     }
 
+    let was_unmaterialized = ledger_target
+        .as_ref()
+        .is_some_and(|record| !record.canonical_applied);
+
     // First pass: materialize the approved delta and verify the working tree.
-    verify("Checking (1/2): verifying the materialized tree…")?;
+    if let Err(error) = verify("Checking (1/2): verifying the materialized tree…") {
+        if was_unmaterialized
+            && let Some(target) = &ledger_target
+            && change::load_change(root, &target.id).is_ok_and(|record| record.canonical_applied)
+        {
+            return Err(format!(
+                "{error}\nnote: materialization already wrote the canonical spec delta for {} into the working tree before verification failed; inspect `git status`, fix the failure, then re-run `specsync change check {} --commit`",
+                target.id, target.id
+            ));
+        }
+        return Err(error);
+    }
 
     let resolved = match id.map(str::to_string) {
         Some(id) => id,

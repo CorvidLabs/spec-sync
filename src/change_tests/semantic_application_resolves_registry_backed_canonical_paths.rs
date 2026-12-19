@@ -753,6 +753,120 @@ fn missing_requirement_evidence_refusal_records_the_attempt() {
     assert_eq!(fs::read(workspace.join("change.md")).unwrap(), summary_before);
 }
 
+// #1180: `change check` on an approved change whose testing.md is missing requirement evidence
+// must refuse BEFORE materializing canonical specs, creating history fragments, or flipping
+// `canonical_applied` / state, while still recording the refused attempt (#847).
+#[test]
+fn change_check_refusing_missing_requirement_evidence_leaves_tree_unmaterialized() {
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    let mut record = completed_section_only_current_record(
+        root,
+        "## ADDED\n### REQUIREMENT REQ-auth-009\n\nSessions SHALL expire after their bound.\n\n\
+         Acceptance Criteria\n- A session older than its bound is refused.\n",
+    );
+    let requirements_path = root.join("specs/auth/requirements.md");
+    let requirements_before = "# Auth Requirements\n\n### REQ-auth-001\n\nExisting.\n";
+    fs::write(&requirements_path, requirements_before).unwrap();
+    record = approve_definition(root, &record.id, Some("Reviewer".into()), None).unwrap();
+    assert_eq!(record.state, ChangeState::Approved);
+    assert!(!record.canonical_applied);
+
+    let workspace = change_dir(root, &record.id);
+    let spec_before = fs::read(root.join("specs/auth/auth.spec.md")).unwrap();
+    let state_before = fs::read(workspace.join("state.json")).unwrap();
+    let summary_before = fs::read(workspace.join("change.md")).unwrap();
+    let history_path = history_fragment_path(&root.join("specs/auth/auth.spec.md"), &record.id);
+
+    let error = check_change(root, Some(&record.id)).unwrap_err();
+    assert!(
+        error.contains("no requirement evidence for REQ-auth-009"),
+        "{error}"
+    );
+    assert_eq!(
+        fs::read_to_string(&requirements_path).unwrap(),
+        requirements_before,
+        "refused check must not materialize into specs/auth/requirements.md"
+    );
+    assert_eq!(
+        fs::read(root.join("specs/auth/auth.spec.md")).unwrap(),
+        spec_before,
+        "refused check must not modify specs/auth/auth.spec.md"
+    );
+    assert!(
+        !history_path.exists(),
+        "refused check must not create specs/auth/history/{}.md",
+        record.id
+    );
+    let after = load_change(root, &record.id).unwrap();
+    assert!(
+        !after.canonical_applied,
+        "refused check must not flip canonical_applied to true"
+    );
+    assert_eq!(
+        after.state,
+        ChangeState::Approved,
+        "refused check must not transition Approved to Implementing"
+    );
+    assert_eq!(fs::read(workspace.join("state.json")).unwrap(), state_before);
+    assert_eq!(fs::read(workspace.join("change.md")).unwrap(), summary_before);
+    assert!(
+        !workspace.join("verification.json").exists(),
+        "a refusal never writes verification.json"
+    );
+
+    let attempts_path = workspace.join("verification-attempts.json");
+    let ledger: serde_json::Value = serde_json::from_str(
+        &fs::read_to_string(&attempts_path).expect("the refusal left an attempts ledger"),
+    )
+    .unwrap();
+    let attempts = ledger["attempts"].as_array().unwrap();
+    assert_eq!(attempts.len(), 1, "{ledger}");
+    assert_eq!(attempts[0]["passed"], false, "{ledger}");
+    assert!(
+        attempts[0]["refusal"]
+            .as_str()
+            .is_some_and(|reason| reason.contains("no requirement evidence for REQ-auth-009")),
+        "the attempt carries the refusal reason: {ledger}"
+    );
+}
+
+// #1180: missing semantic acceptance evidence must also refuse before materializing specs.
+#[test]
+fn change_check_refusing_missing_semantic_acceptance_evidence_leaves_tree_unmaterialized() {
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    let mut record = completed_section_only_current_record(
+        root,
+        "## REMOVED\n### SPEC SECTION Legacy Notes\n\nRetired.\n",
+    );
+    record = approve_definition(root, &record.id, Some("Reviewer".into()), None).unwrap();
+    assert_eq!(record.state, ChangeState::Approved);
+    assert!(!record.canonical_applied);
+
+    let spec_before = fs::read(root.join("specs/auth/auth.spec.md")).unwrap();
+    let history_path = history_fragment_path(&root.join("specs/auth/auth.spec.md"), &record.id);
+
+    let error = check_change(root, Some(&record.id)).unwrap_err();
+    assert!(
+        error.contains("semantic acceptance evidence is missing"),
+        "{error}"
+    );
+    assert_eq!(
+        fs::read(root.join("specs/auth/auth.spec.md")).unwrap(),
+        spec_before,
+        "refused check must not modify specs/auth/auth.spec.md"
+    );
+    assert!(
+        !history_path.exists(),
+        "refused check must not create specs/auth/history/{}.md",
+        record.id
+    );
+    let after = load_change(root, &record.id).unwrap();
+    assert!(!after.canonical_applied);
+    assert_eq!(after.state, ChangeState::Approved);
+}
+
 const PHANTOM_AUTH_SPEC: &str = "---\nmodule: auth\nversion: 1.0.0\nstatus: stable\nfiles:\n  - src/auth.rs\n---\n\n# Auth\n\n## Purpose\n\nAuth.\n\n## Public API\n\n| Export | Description |\n|--------|-------------|\n| `does_not_exist` | Phantom. |\n\n## Invariants\n\nStable.\n\n## Behavioral Examples\n\nWorks.\n\n## Error Cases\n\nNone.\n\n## Dependencies\n\nNone.\n\n## Change Log\n\n| Date | Change |\n|------|--------|\n| 2026-01-01 | Initial |\n";
 
 #[test]

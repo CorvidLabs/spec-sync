@@ -19,13 +19,9 @@ files: []
 observations: []
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: "Approve the scope of fix-1190: REQ-change-178 + REQ-cmd-change-048 (affected_paths must be existing repo-relative paths or allowed existing directory prefixes — refuse at change new, finding at change ready, prose entries warn at approve/check) and REQ-cmd-change-049 (ship-status runs audit's meaningful-paths coverage check and reports ready only when coverage passes, naming uncovered paths as a blocker)"
-    holds: plan
-    drives: approve
-    opened: 2026-12-19T20:45:58Z
+waiting_on_human: []
 run_consents: []
-next: Waiting for scope approval of fix-1190
+next: "Gate \"Approve the scope of fix-1190: REQ-change-178 + REQ-cmd-change-048 (affected_paths must be existing repo-relative paths or allowed existing directory prefixes — refuse at change new, finding at change ready, prose entries warn at approve/check) and REQ-cmd-change-049 (ship-status runs audit's meaningful-paths coverage check and reports ready only when coverage passes, naming uncovered paths as a blocker)\" closed (approved); run `chough stage advance` to move on."
 ---
 # Fix 1190: affected_paths must be real paths — validate at change new/ready, ship-status runs audit's coverage check
 
@@ -36,6 +32,8 @@ Fix 1190: affected_paths must be real paths — validate at change new/ready, sh
 ## Where it stands
 
 ## Decisions and why
+
+- 0xLeif decided "Approve the scope of fix-1190: REQ-change-178 + REQ-cmd-change-048 (affected_paths must be existing repo-relative paths or allowed existing directory prefixes — refuse at change new, finding at change ready, prose entries warn at approve/check) and REQ-cmd-change-049 (ship-status runs audit's meaningful-paths coverage check and reports ready only when coverage passes, naming uncovered paths as a blocker)": "I approve and yes let's try those" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 12:29 America/Denver — Leif approved wave-2 batch 1 (t27g report in chat: chough #543, spec-sync #1190, #1193, hi #28 rider); this is batch item 2's scope gate, text relayed verbatim in t27g's 13:5x report and matches the plan item); recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi); a relayed claim, not authenticated; ran specsync change approve fix-1190 as 0xLeif
 
 ## What was verified
 
@@ -69,3 +67,16 @@ change's own checks pass: cases check valid, ready otherwise empty.
   - holds: plan
   - drives: approve
   - by: unknown agent (hc t27g)
+- 2026-12-19T20:57:31Z · gate-closed · plan → plan · Approve the scope of fix-1190: REQ-change-178 + REQ-cmd-change-048 (affected_paths must be existing repo-relative paths or allowed existing directory prefixes — refuse at change new, finding at change ready, prose entries warn at approve/check) and REQ-cmd-change-049 (ship-status runs audit's meaningful-paths coverage check and reports ready only when coverage passes, naming uncovered paths as a blocker) ^t-df8825
+  - native_change: fix-1190
+  - revision: 4a6f39e5642ba44f05373109ba7cef1f18dd6590
+  - relayed_by:
+    - decided_by: 0xLeif
+    - words: I approve and yes let's try those
+    - where: pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 12:29 America/Denver — Leif approved wave-2 batch 1 (t27g report in chat: chough #543, spec-sync #1190, #1193, hi #28 rider); this is batch item 2's scope gate, text relayed verbatim in t27g's 13:5x report and matches the plan item
+    - recorded_by: GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)
+    - summary_digest: c978311f101d110fbb9b204ec70863def2747e6e7e93a1735fad1c96b76b8f71
+    - list: cfcdce10cf9f
+    - native: specsync change approve fix-1190
+    - actor: 0xLeif
+  - by: unknown agent (hc t1x6)

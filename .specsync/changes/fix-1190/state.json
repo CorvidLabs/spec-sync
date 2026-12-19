@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "workflow_version": 2,
+  "workflow_version": 3,
   "workflow_origin_version": 2,
   "id": "fix-1190",
   "slug": "fix-1190",
   "title": "Fix 1190",
   "description": "fix 1190",
   "kind": "feature",
-  "state": "draft",
+  "state": "approved",
   "base_commit": "e646d7a1399d88e7b00c238341ce7b69c1daa3de",
   "created_at": 1797712634,
-  "updated_at": 1797712702,
+  "updated_at": 1797713854,
   "affected_specs": [
     "cmd_change",
     "change"

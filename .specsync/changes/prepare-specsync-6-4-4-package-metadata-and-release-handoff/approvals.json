@@ -1,0 +1,101 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797644021,
+      "digest": "d2637251b1469be8130d8a7a2e2c8cc4c32a1e46cc2901c82dd25d8e48c4a7e9",
+      "note": "Approved by 0xLeif at the Chough gate \"Approve the scope of prepare-specsync-6-4-4-package-metadata-and-release-handoff (SpecSync 6.4.4 release operations, qualified rc publish path)\": \"ok i approve all\" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'ok i approve all', 2026-12-18 18:23 America/Denver). Relayed and recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi) at 2026-12-19T01:33:40Z through chough checkpoint --close-gate; a relayed claim, not authenticated.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "prepare-specsync-6-4-4-package-metadata-and-release-handoff",
+        "title": "Prepare-specsync-6-4-4-package-metadata-and-release-handoff",
+        "description": "prepare-specsync-6-4-4-package-metadata-and-release-handoff",
+        "kind": "feature",
+        "affected_specs": [],
+        "affected_paths": [
+          ".github/scripts/test-validate-release-candidate.py",
+          ".github/workflows/ci.yml",
+          ".github/workflows/trust.yml",
+          "CHANGELOG.md",
+          "Cargo.lock",
+          "Cargo.toml",
+          "README.md",
+          "docs/ci-gate.mdx",
+          "docs/github-action.md",
+          "docs/polyglot.mdx",
+          "docs/quickstart.md"
+        ],
+        "no_spec_change": true,
+        "no_spec_change_rationale": "Release operations for 6.4.4: version metadata, pins, changelog and the release handoff. No module contract changes; mirrors the archived 6.4.3 release operations change.",
+        "acceptance_criteria": [
+          "Release 6.4.4 publishes with every version surface consistent: validate-release-version.py exits 0, the lifecycle gate passes on the release PR, and the qualified rc promote mints v6.4.4 with six release binaries."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {},
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "ok i approve all",
+        "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'ok i approve all', 2026-12-18 18:23 America/Denver",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)"
+      }
+    },
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797644028,
+      "digest": "d2637251b1469be8130d8a7a2e2c8cc4c32a1e46cc2901c82dd25d8e48c4a7e9",
+      "note": null,
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "prepare-specsync-6-4-4-package-metadata-and-release-handoff",
+        "title": "Prepare-specsync-6-4-4-package-metadata-and-release-handoff",
+        "description": "prepare-specsync-6-4-4-package-metadata-and-release-handoff",
+        "kind": "feature",
+        "affected_specs": [],
+        "affected_paths": [
+          ".github/scripts/test-validate-release-candidate.py",
+          ".github/workflows/ci.yml",
+          ".github/workflows/trust.yml",
+          "CHANGELOG.md",
+          "Cargo.lock",
+          "Cargo.toml",
+          "README.md",
+          "docs/ci-gate.mdx",
+          "docs/github-action.md",
+          "docs/polyglot.mdx",
+          "docs/quickstart.md"
+        ],
+        "no_spec_change": true,
+        "no_spec_change_rationale": "Release operations for 6.4.4: version metadata, pins, changelog and the release handoff. No module contract changes; mirrors the archived 6.4.3 release operations change.",
+        "acceptance_criteria": [
+          "Release 6.4.4 publishes with every version surface consistent: validate-release-version.py exits 0, the lifecycle gate passes on the release PR, and the qualified rc promote mints v6.4.4 with six release binaries."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {},
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "ok i approve all",
+        "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-18 18:23 America/Denver",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)"
+      }
+    }
+  ],
+  "reopenings": []
+}

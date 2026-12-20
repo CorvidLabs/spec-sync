@@ -5,7 +5,7 @@ aliases: [fix-1191]
 objective: "Fix spec-sync #1191: the zero-change warning ('no SpecSync change workspace on this pull request...') also fires on the archive tip of a PR that DID carry a change — after ship the workspace lives in .specsync/archive/ and rows come back empty, so the sentence advises product-code PRs to add a change they demonstrably had. The warning must distinguish archives added by this PR (.specsync/archive/ diff) from no-change-ever-present PRs; only the latter gets the add-a-change advice. Cites the #1189 codex-code-review P2 finding."
 intent_scope: ""
 modules: []
-stage: accept
+stage: done
 stage_status: active
 iteration: 1
 callers: []
@@ -21,13 +21,9 @@ observations:
   - 2026-12-20-tc-cmd-change-genuine-zero-change-keeps-advice
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: Implementation review of fix-1191-zero-change-warning-distinguishes-archive-carrying-prs
-    holds: accept
-    drives: review
-    opened: 2026-12-20T15:47:01Z
+waiting_on_human: []
 run_consents: []
-next: Read scoped intent and native status, then choose the next action within the authorized scope.
+next: Continue done
 ---
 # Fix spec-sync #1191: the zero-change warning ('no SpecSync change workspace on this pull request...') also fires on the archive tip of a PR that DID carry a change — after ship the workspace lives in .specsync/archive/ and rows come back empty, so the sentence advises product-code PRs to add a change they demonstrably had. The warning must distinguish archives added by this PR (.specsync/archive/ diff) from no-change-ever-present PRs; only the latter gets the add-a-change advice. Cites the #1189 codex-code-review P2 finding.
 
@@ -40,6 +36,7 @@ Fix spec-sync #1191: the zero-change warning ('no SpecSync change workspace on t
 ## Decisions and why
 
 - 0xLeif decided "Scope approval of fix-1191 (spec-sync #1191: zero-change warning distinguishes archive-carrying PRs from no-change PRs)": "Approve scope (Recommended)" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, coordinator interview item 3 (fix-1191), 2026-12-19 ~22:33 America/Denver, relayed by t1x6; Leif selected the option himself in his own chat); recorded by GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated); a relayed claim, not authenticated; ran specsync change approve fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs as 0xLeif
+- 0xLeif decided "Implementation review of fix-1191-zero-change-warning-distinguishes-archive-carrying-prs": "Pass + ship (Recommended)" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-20 ~08:50 America/Denver, t1x6 4-item batch interview relayed to session 2026-12-20-fix-1191; verified by t27g pre-offer); recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi); a relayed claim, not authenticated; ran specsync change review fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs as 0xLeif with verdict pass
 
 ## What was verified
 
@@ -98,4 +95,20 @@ Fix spec-sync #1191: the zero-change warning ('no SpecSync change workspace on t
   - revision: 0310126ae59fbb2ccee468f8e09bb8aac3a8c184
   - holds: accept
   - drives: review
+  - by: unknown agent (hc t1x6)
+- 2026-12-20T15:50:42Z · gate-closed · accept → accept · Implementation review of fix-1191-zero-change-warning-distinguishes-archive-carrying-prs ^t-96c149
+  - native_change: fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs
+  - revision: 92042b6fa8914dfff24218e5e130dffa67df63d1
+  - relayed_by:
+    - decided_by: 0xLeif
+    - words: Pass + ship (Recommended)
+    - where: pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-20 ~08:50 America/Denver, t1x6 4-item batch interview relayed to session 2026-12-20-fix-1191; verified by t27g pre-offer
+    - recorded_by: GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)
+    - native: specsync change review fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs
+    - actor: 0xLeif
+  - by: unknown agent (hc t1x6)
+- 2026-12-20T15:50:44Z · advance · accept → done · native:archived ^t-18e051
+  - native_change: fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs
+  - gate: native:archived
+  - revision: 92042b6fa8914dfff24218e5e130dffa67df63d1
   - by: unknown agent (hc t1x6)

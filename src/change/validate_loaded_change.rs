@@ -1459,6 +1459,29 @@ fn uncovered_meaningful_paths(
     Ok(uncovered)
 }
 
+/// The meaningful-paths coverage comparison `change audit --strict` runs, as
+/// one shared implementation (REQ-cmd-change-049): `Some(sentence)` — audit's
+/// own words, from [`uncovered_paths_error`] — when the project's meaningful
+/// changed paths are not covered by the active changes' affected_paths, and
+/// `None` when coverage passes or the policy does not require it. `change
+/// ship-status` calls this, so readiness and audit can never disagree about
+/// coverage.
+pub fn meaningful_paths_coverage_blocker(root: &Path) -> Result<Option<String>, String> {
+    let Some(policy) = load_policy_checked(root)? else {
+        return Ok(None);
+    };
+    if !policy.enabled || !policy.require_change_for_meaningful_files {
+        return Ok(None);
+    }
+    let records = list_changes_checked(root)?;
+    let paths = uncovered_meaningful_paths(root, &policy, &records)?;
+    if paths.is_empty() {
+        Ok(None)
+    } else {
+        Ok(Some(uncovered_paths_error(&policy, &paths)))
+    }
+}
+
 /// Archived packages that appear under the current delivery diff (PR vs base, or
 /// local dirty tree including staged archive paths).
 fn archived_records_in_delivery(

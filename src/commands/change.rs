@@ -92,7 +92,8 @@ pub fn cmd_change(root: &Path, action: ChangeAction, format: OutputFormat, stric
             artifacts,
             no_spec_change,
             rationale,
-        } => ChangeKind::parse(&kind)
+        } => change::refuse_affected_paths_that_are_not_paths(root, &paths)
+            .and_then(|()| ChangeKind::parse(&kind))
             .and_then(|kind| {
                 change::create_change(
                     root,
@@ -261,6 +262,9 @@ pub fn cmd_change(root: &Path, action: ChangeAction, format: OutputFormat, stric
             recorded_by,
             dry_run,
         } => {
+            // REQ-cmd-change-048 AC4: prose-looking affected_paths entries warn
+            // at approve output, before the approval's own outcome.
+            warn_prose_affected_paths(root, &id, format);
             let relayed = change::relayed_decision(
                 // The re-run keeps every flag that changes what is recorded (#900 review).
                 &format!(
@@ -629,6 +633,9 @@ pub fn cmd_change(root: &Path, action: ChangeAction, format: OutputFormat, stric
             if push && !commit {
                 Err("--push requires --commit".to_string())
             } else {
+                if let Some(warning_id) = id.clone().or_else(|| change::active_change_id(root)) {
+                    warn_prose_affected_paths(root, &warning_id, format);
+                }
                 run_checked_commit(root, id.as_deref(), strict, push, format)
             }
         }
@@ -637,6 +644,11 @@ pub fn cmd_change(root: &Path, action: ChangeAction, format: OutputFormat, stric
             let display_id = id.clone().unwrap_or_else(|| "open change".into());
             if !matches!(format, OutputFormat::Json) {
                 println!("Checking {display_id}…");
+            }
+            // REQ-cmd-change-048 AC4: prose-looking affected_paths entries warn
+            // at check output, before the verification's own outcome.
+            if let Some(warning_id) = id.clone().or_else(|| change::active_change_id(root)) {
+                warn_prose_affected_paths(root, &warning_id, format);
             }
             let verification = if strict {
                 change::check_change_with_strict(root, id.as_deref(), true)
@@ -1518,6 +1530,29 @@ fn ship_status_report(root: &Path, record: &ChangeRecord) -> Result<serde_json::
     ship_status_report_with_lost_requirements(root, record).map(|(report, _)| report)
 }
 
+/// REQ-cmd-change-048 AC4: a prose-looking `affected_paths` entry names itself
+/// as a warning at `change approve` and `change check` output. Warning only —
+/// never a refusal — and printed before the command's own outcome, so the
+/// warning shows even when the command then refuses the change. In JSON mode
+/// the warning goes to stderr, keeping the JSON document on stdout the only
+/// thing there. A record that cannot load draws no warning: the command's own
+/// refusal already names it.
+fn warn_prose_affected_paths(root: &Path, id: &str, format: OutputFormat) {
+    let Ok(record) = change::load_change(root, id) else {
+        return;
+    };
+    for entry in &record.affected_paths {
+        if change::affected_paths_entry_looks_like_prose(entry) {
+            let warning = change::affected_paths_prose_warning(entry);
+            if matches!(format, OutputFormat::Json) {
+                eprintln!("{warning}");
+            } else {
+                println!("warning: {warning}");
+            }
+        }
+    }
+}
+
 fn ship_status_report_with_lost_requirements(
     root: &Path,
     record: &ChangeRecord,
@@ -1795,6 +1830,22 @@ fn ship_status_report_with_lost_requirements(
     let archive_order = archive_order_hold(root, record);
     if let Some((sentence, _)) = &archive_order {
         blockers.push(sentence.clone());
+    }
+
+    // REQ-cmd-change-049: ship-status runs the very comparison `change audit
+    // --strict` runs — meaningful changed paths against the active changes'
+    // affected_paths — through the one shared implementation, so readiness
+    // never says "ready to finalize" while audit would refuse the delivery.
+    // A terminal change is already out of the delivery's hands and gains no
+    // new blocker; on pass, nothing changes in ship-status output.
+    if !matches!(record.state, ChangeState::Archived | ChangeState::Retired) {
+        match change::meaningful_paths_coverage_blocker(root) {
+            Ok(Some(sentence)) => blockers.push(sentence),
+            Ok(None) => {}
+            Err(error) => blockers.push(format!(
+                "the meaningful-paths coverage comparison could not run ({error}); finalize would not either"
+            )),
+        }
     }
 
     // #689: readiness is a CONTENT question, not a history one. The rest of this module settled

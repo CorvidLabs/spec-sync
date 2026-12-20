@@ -2353,6 +2353,72 @@ pub fn create_change(root: &Path, request: CreateChangeRequest) -> Result<Change
     Ok(record)
 }
 
+/// Whether an `affected_paths` entry names a real path in the repository: an
+/// existing repo-relative file, or an existing directory prefix the entry
+/// explicitly allows with a trailing slash (REQ-change-178, REQ-cmd-change-048).
+/// Anything else — a prose description, a path that does not exist yet, a
+/// directory prefix without its trailing slash — is not a path.
+pub fn affected_path_entry_is_real_path(root: &Path, entry: &str) -> bool {
+    if entry.is_empty() {
+        return false;
+    }
+    let candidate = root.join(entry);
+    if entry.ends_with('/') {
+        return candidate.is_dir();
+    }
+    // A no-slash entry names an existing repo-relative path (REQ-change-178 AC1):
+    // a file, or a directory the repository already carries. Requiring the file
+    // kind here would refuse real directories such as a legacy bootstrap's
+    // `tests/auth` scope, which the rule exists not to touch; prose and phantom
+    // entries name nothing and are still refused.
+    candidate.exists()
+}
+
+/// The one sentence `change new` refuses with, and the approval's affected-paths
+/// check repeats: the offending entry quoted (REQ-change-178, REQ-cmd-change-048).
+pub fn affected_paths_not_a_path_refusal(entry: &str) -> String {
+    format!("affected_paths entry is not a path: '{entry}'")
+}
+
+/// The `change new` refusal of REQ-change-178 / REQ-cmd-change-048: every entry
+/// must name an existing repo-relative path, and the first entry that does not is
+/// refused with the entry quoted. Normalization runs first, so a malformed entry
+/// is refused in `create_change`'s own words and a well-formed but nonexistent
+/// one in this rule's words. Nothing is written.
+pub fn refuse_affected_paths_that_are_not_paths(
+    root: &Path,
+    entries: &[String],
+) -> Result<(), String> {
+    for entry in entries {
+        let normalized = normalize_project_path(entry)
+            .map_err(|error| format!("invalid affected path: {error}"))?;
+        if !affected_path_entry_is_real_path(root, &normalized) {
+            return Err(affected_paths_not_a_path_refusal(entry));
+        }
+    }
+    Ok(())
+}
+
+/// Whether an entry's text is a prose pattern rather than a path: a space
+/// followed by a lowercase word, a semicolon, or a parenthesis. A warning
+/// heuristic only — it never refuses anything (REQ-cmd-change-048 AC4).
+pub fn affected_paths_entry_looks_like_prose(entry: &str) -> bool {
+    let characters: Vec<char> = entry.chars().collect();
+    characters.iter().enumerate().any(|(index, character)| {
+        matches!(character, ';' | '(' | ')')
+            || (*character == ' '
+                && characters
+                    .get(index + 1)
+                    .is_some_and(|next| next.is_lowercase()))
+    })
+}
+
+/// The warning `change approve` and `change check` print for a prose-looking
+/// entry, naming it (REQ-cmd-change-048 AC4).
+pub fn affected_paths_prose_warning(entry: &str) -> String {
+    format!("affected_paths entry looks like prose, not a path: '{entry}'")
+}
+
 pub fn load_change(root: &Path, id: &str) -> Result<ChangeRecord, String> {
     let path = find_change_dir(root, id)?.join("state.json");
     let content = match crate::util::read_project_string(root, &path, crate::util::MAX_STATE_FILE_BYTES) {

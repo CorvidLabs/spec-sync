@@ -25,6 +25,9 @@ enum ApprovalStep {
     Baseline,
     /// The definition is complete.
     Definition,
+    /// Every `affected_paths` entry of a draft names an existing repo-relative
+    /// path or an allowed existing directory prefix (REQ-change-178, REQ-cmd-change-048).
+    AffectedPaths,
     /// The semantic deltas are valid.
     Deltas,
     /// A declared module owns every declared path.
@@ -39,7 +42,7 @@ enum ApprovalStep {
 
 impl ApprovalStep {
     /// Every step, in the order the approval takes them.
-    const ALL: [ApprovalStep; 13] = [
+    const ALL: [ApprovalStep; 14] = [
         ApprovalStep::Relay,
         ApprovalStep::LifecycleLock,
         ApprovalStep::Change,
@@ -48,6 +51,7 @@ impl ApprovalStep {
         ApprovalStep::Roster,
         ApprovalStep::Baseline,
         ApprovalStep::Definition,
+        ApprovalStep::AffectedPaths,
         ApprovalStep::Deltas,
         ApprovalStep::Ownership,
         ApprovalStep::VerificationIgnoredPaths,
@@ -66,6 +70,7 @@ impl ApprovalStep {
             ApprovalStep::Roster => "roster",
             ApprovalStep::Baseline => "baseline",
             ApprovalStep::Definition => "definition",
+            ApprovalStep::AffectedPaths => "affected_paths",
             ApprovalStep::Deltas => "deltas",
             ApprovalStep::Ownership => "ownership",
             ApprovalStep::VerificationIgnoredPaths => "verification_ignored_paths",
@@ -97,6 +102,7 @@ impl ApprovalStep {
             ApprovalStep::Roster
             | ApprovalStep::Baseline
             | ApprovalStep::Definition
+            | ApprovalStep::AffectedPaths
             | ApprovalStep::Deltas
             | ApprovalStep::Ownership
             | ApprovalStep::VerificationIgnoredPaths
@@ -286,6 +292,26 @@ impl<'a> ApprovalRun<'a> {
                     self.fix = refusal.fix;
                     refusal.message
                 })
+            }
+            ApprovalStep::AffectedPaths => {
+                let record = self.loaded()?;
+                // REQ-change-178: the shape rule binds the definition before
+                // approval — the draft `change ready` lists — and never
+                // re-refuses an already approved record, whose prose entries
+                // still draw the approve/check warning (REQ-cmd-change-048
+                // AC4). Existing changes are unaffected until their definition
+                // is edited or re-validated at ready.
+                if record.state != ChangeState::Draft {
+                    return Ok(());
+                }
+                match record
+                    .affected_paths
+                    .iter()
+                    .find(|entry| !affected_path_entry_is_real_path(self.root, entry))
+                {
+                    Some(entry) => Err(affected_paths_not_a_path_refusal(entry)),
+                    None => Ok(()),
+                }
             }
             ApprovalStep::Deltas => {
                 validate_delta_files(self.root, self.loaded()?)?;

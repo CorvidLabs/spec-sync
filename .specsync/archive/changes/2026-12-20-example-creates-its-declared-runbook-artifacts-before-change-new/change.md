@@ -1,6 +1,6 @@
 ---
 id: example-creates-its-declared-runbook-artifacts-before-change-new
-state: verifying
+state: archived
 type: bug_fix
 base_commit: 269323a18e2f774df2f1e89bc78e3767624cecd3
 ---

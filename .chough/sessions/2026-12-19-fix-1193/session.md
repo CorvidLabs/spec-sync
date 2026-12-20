@@ -5,7 +5,7 @@ aliases: [fix-1193]
 objective: "Fix 1193: review staleness ignores .chough/sessions/ like verification does"
 intent_scope: change
 modules: []
-stage: accept
+stage: done
 stage_status: active
 iteration: 1
 callers: []
@@ -23,7 +23,7 @@ bugs: []
 blockers: []
 waiting_on_human: []
 run_consents: []
-next: Continue accept
+next: Continue done
 ---
 # Fix 1193: review staleness ignores .chough/sessions/ like verification does
 
@@ -152,3 +152,40 @@ The journal waiver above anchors Leif's "Waive all (Recommended)" answer at
 to a jsonl line. Nothing here rewrites the waiver — the citation resolves to
 the coordinator interview in pi chat 01a289c2 as recorded — but a later
 correction may pin the exact line once pulled from the transcript.
+- 2026-12-20T04:23:09Z · direct-native-write · accept → accept · fix-1193's lifecycle records changed outside Chough: state.json changed, approvals.json changed; state verifying → draft ^t-5a1e5a
+  - native_change: fix-1193
+  - revision: 5a8189d9d0b7cbba8ccfc1450cb2067a1c8d49cd
+  - direct_write:
+    - change: fix-1193
+    - files:
+      - state.json: changed
+      - approvals.json: changed
+    - before_state: verifying
+    - after_state: draft
+  - by: unknown agent (hc t1x6)
+- 2026-12-20T04:23:09Z · direct-native-write · accept → accept · fix-1193's lifecycle records changed outside Chough: state.json changed; state stays draft ^t-9e5fb0
+  - native_change: fix-1193
+  - revision: 5a8189d9d0b7cbba8ccfc1450cb2067a1c8d49cd
+  - direct_write:
+    - change: fix-1193
+    - files:
+      - state.json: changed
+    - before_state: draft
+    - after_state: draft
+  - by: unknown agent (hc t1x6)
+- 2026-12-20T04:23:09Z · direct-native-write · accept → accept · fix-1193's lifecycle records changed outside Chough: review.json added, review-attempts.json added; state stays verifying ^t-e2635d
+  - native_change: fix-1193
+  - revision: 5a8189d9d0b7cbba8ccfc1450cb2067a1c8d49cd
+  - direct_write:
+    - change: fix-1193
+    - files:
+      - review.json: added
+      - review-attempts.json: added
+    - before_state: verifying
+    - after_state: verifying
+  - by: unknown agent (hc t1x6)
+- 2026-12-20T04:23:09Z · advance · accept → done · native:archived ^t-c3ac43
+  - native_change: fix-1193
+  - gate: native:archived
+  - revision: 5a8189d9d0b7cbba8ccfc1450cb2067a1c8d49cd
+  - by: unknown agent (hc t1x6)

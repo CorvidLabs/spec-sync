@@ -3,25 +3,13 @@ kind: session
 id: 2026-12-19-rel-644-release-ops
 aliases: [rel-644-release-ops]
 objective: "SpecSync 6.4.4 release: operations change covering the release PR #1186 paths (package metadata, pins, changelog) so the lifecycle gate passes; publish via the qualified rc path"
-intent_scope: ""
-modules: []
 stage: intent
-stage_status: active
+stage_status: archived
 iteration: 1
-callers: []
 native_change: prepare-specsync-6-4-4-package-metadata-and-release-handoff
-pr: ""
-criteria: []
-requirements: []
-cases: []
-design: []
-files: []
 observations: [2026-12-19-release-6-4-4-version-surfaces-consistent-validate-release]
-bugs: []
-blockers: []
-waiting_on_human: []
-run_consents: []
-next: Read scoped intent and native status, then choose the next action within the authorized scope.
+closed: 2026-12-20
+outcome: done
 ---
 # SpecSync 6.4.4 release: operations change covering the release PR #1186 paths (package metadata, pins, changelog) so the lifecycle gate passes; publish via the qualified rc path
 
@@ -35,10 +23,15 @@ SpecSync 6.4.4 release: operations change covering the release PR #1186 paths (p
 
 - 0xLeif decided "Approve the scope of prepare-specsync-6-4-4-package-metadata-and-release-handoff (SpecSync 6.4.4 release operations, qualified rc publish path)": "ok i approve all" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'ok i approve all', 2026-12-18 18:23 America/Denver); recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi); a relayed claim, not authenticated; ran specsync change approve prepare-specsync-6-4-4-package-metadata-and-release-handoff as 0xLeif
 - 0xLeif decided "Approve the scope renewal of prepare-specsync-6-4-4-package-metadata-and-release-handoff: affected paths corrected to the real site content paths (site/src/content/docs/integrations/github-action.md, site/src/content/docs/quickstart.md, site/src/content/examples/ci-gate.mdx, site/src/content/examples/polyglot.mdx) replacing the nonexistent docs/* paths": "I approve whatever you are aligned with on chough and all" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'I approve whatever you are aligned with on chough and all', 2026-12-18 18:52 America/Denver); recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi); a relayed claim, not authenticated; ran specsync change approve prepare-specsync-6-4-4-package-metadata-and-release-handoff as 0xLeif
+- Finished without walking design, plan, build, test and accept: native change prepare-specsync-6-4-4-package-metadata-and-release-handoff was archived with its terminal evidence before this session reached them
 
 ## What was verified
 
-- [Release 6.4.4 version surfaces consistent: validate-release-version.py exit 0 (red exit 1 before pin moves), validate-workflow-runtime-pins.py exit 0, test-validate-release-candidate.py 67 tests OK, fledge pre-push PASS 18s (fmt, check, 62 specs, 100% coverage)](evidence/2026-12-19-release-6-4-4-version-surfaces-consistent-validate-release.md)
+- Release 6.4.4 version surfaces consistent: validate-release-version.py exit 0 (red exit 1 before pin moves), validate-workflow-runtime-pins.py exit 0, test-validate-release-candidate.py 67 tests OK, fledge pre-push PASS 18s (fmt, check, 62 specs, 100% coverage) ^2026-12-19-release-6-4-4-version-surfaces-consistent-validate-release
+
+## Bugs
+
+None.
 
 ## Open threads
 
@@ -135,3 +128,20 @@ SpecSync 6.4.4 release: operations change covering the release PR #1186 paths (p
     - native: specsync change approve prepare-specsync-6-4-4-package-metadata-and-release-handoff
     - actor: 0xLeif
   - by: unknown agent (hc t1x6)
+
+Closed 2026-12-20: done.
+
+## Receipts
+
+```yaml
+receipts:
+  - id: 2026-12-19-release-6-4-4-version-surfaces-consistent-validate-release
+    claim: "Release 6.4.4 version surfaces consistent: validate-release-version.py exit 0 (red exit 1 before pin moves), validate-workflow-runtime-pins.py exit 0, test-validate-release-candidate.py 67 tests OK, fledge pre-push PASS 18s (fmt, check, 62 specs, 100% coverage)"
+    result: passed
+    revision: 5cb2251ee4613e58202df6492e5e4d4a8bdca391
+    environment: release/6.4.4 @ 150f9892, macOS arm64
+    content: c757c99915370507a7dbd9547c0e88a31b01d6601eec3892dbdd45b8d693104c
+    criteria: SHIP-1
+    observed: 2026-12-19T01:34:23Z
+    actor: unknown agent (hc t1x6)
+```

@@ -3,25 +3,14 @@ kind: session
 id: 2026-12-19-fix-1184-zero-changes
 aliases: [fix-1184-zero-changes]
 objective: "Fix #1184: archive gate must distinguish zero change workspaces from all-archived"
-intent_scope: ""
-modules: []
 stage: test
-stage_status: active
+stage_status: archived
 iteration: 1
-callers: []
 native_change: fix-1184-zero-changes
-pr: ""
 criteria: [CHANGE-18]
-requirements: []
-cases: []
-design: []
-files: []
 observations: [2026-12-19-red-first-on-both-sides-of-the-in-step-pair-then-green-github]
-bugs: []
-blockers: []
-waiting_on_human: []
-run_consents: []
-next: Read scoped intent and native status, then choose the next action within the authorized scope.
+closed: 2026-12-20
+outcome: done
 ---
 # Fix #1184: archive gate must distinguish zero change workspaces from all-archived
 
@@ -34,10 +23,15 @@ Fix #1184: archive gate must distinguish zero change workspaces from all-archive
 ## Decisions and why
 
 - 0xLeif decided "Approve the scope of fix-1184-zero-changes": "ok i approve all" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'ok i approve all', 2026-12-18 18:23 America/Denver); recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi); a relayed claim, not authenticated; ran specsync change approve fix-1184-zero-changes as 0xLeif
+- Finished without walking accept: native change fix-1184-zero-changes was archived with its terminal evidence before this session reached them
 
 ## What was verified
 
-- [Red-first on both sides of the in-step pair, then green: .github/scripts/test-archive-readiness.sh exit 1 before the fix, 0 after; cargo test --bin specsync zero_change_workspaces exit 101 before, 0 after; cargo test --bin specsync commands::change 70 passed exit 0; cargo build 0; cargo fmt --check 0; specsync check --strict 0 (100% coverage); fledge lanes run pre-push 0. cargo test --test integration: 826 passed, 4 failed; the same 4 fail identically on main (83187ad5) from a separate worktree (exit 101, target/debug/deps panic before any scanning), so they are environmental, not this change. All 4 documented_workflows gate tests pass (exit 0).](evidence/2026-12-19-red-first-on-both-sides-of-the-in-step-pair-then-green-github.md)
+- Red-first on both sides of the in-step pair, then green: .github/scripts/test-archive-readiness.sh exit 1 before the fix, 0 after; cargo test --bin specsync zero_change_workspaces exit 101 before, 0 after; cargo test --bin specsync commands::change 70 passed exit 0; cargo build 0; cargo fmt --check 0; specsync check --strict 0 (100% coverage); fledge lanes run pre-push 0. cargo test --test integration: 826 passed, 4 failed; the same 4 fail identically on main (83187ad5) from a separate worktree (exit 101, target/debug/deps panic before any scanning), so they are environmental, not this change. All 4 documented_workflows gate tests pass (exit 0). ^2026-12-19-red-first-on-both-sides-of-the-in-step-pair-then-green-github
+
+## Bugs
+
+None.
 
 ## Open threads
 
@@ -81,3 +75,21 @@ Fix #1184: archive gate must distinguish zero change workspaces from all-archive
   - gate: native:verifying
   - revision: ea450a5313940e569308939263df4bc9c8eeb9a0
   - by: unknown agent (hc t262)
+
+Closed 2026-12-20: done.
+
+## Receipts
+
+```yaml
+receipts:
+  - id: 2026-12-19-red-first-on-both-sides-of-the-in-step-pair-then-green-github
+    claim: "Red-first on both sides of the in-step pair, then green: .github/scripts/test-archive-readiness.sh exit 1 before the fix, 0 after; cargo test --bin specsync zero_change_workspaces exit 101 before, 0 after; cargo test --bin specsync commands::change 70 passed exit 0; cargo build 0; cargo fmt --check 0; specsync check --strict 0 (100% coverage); fledge lanes run pre-push 0. cargo test --test integration: 826 passed, 4 failed; the same 4 fail identically on main (83187ad5) from a separate worktree (exit 101, target/debug/deps panic before any scanning), so they are environmental, not this change. All 4 documented_workflows gate tests pass (exit 0)."
+    result: passed
+    revision: b1c748cd472ba9e95d975c81b0e4008b7b85ab76
+    environment: local-macos-arm64
+    content: 8488dc94a5b52be497f1b1665c295e77268f297c9e9a49fa2b3beaa30454db7d
+    criteria: CHANGE-18
+    requirements: REQ-cmd-change-047
+    observed: 2026-12-19T01:39:52Z
+    actor: unknown agent (hc t262)
+```

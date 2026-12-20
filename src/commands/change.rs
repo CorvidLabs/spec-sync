@@ -1289,13 +1289,16 @@ fn print_mutation_record(
 const VERIFICATION_IGNORED_NOTE: &str = "SpecSync cannot tell whether project tests or CI read files under these prefixes; edits there do not stale verification.";
 
 /// Text lines disclosing a non-empty `verification_ignored_paths` list; none when it is absent,
-/// empty or invalid (an invalid list is the next action instead). REQ-cmd-change-024.
+/// empty or invalid (an invalid list is the next action instead). Both lines print from the one
+/// shared list, so the review ignore-set is visibly equal to the verification one
+/// (REQ-cmd-change-024, REQ-cmd-change-050).
 fn verification_ignored_lines(entries: &[String]) -> Vec<String> {
     if entries.is_empty() {
         return Vec::new();
     }
     vec![
         format!("  Verification ignores: {}", entries.join(", ")),
+        format!("  Review ignores: {}", entries.join(", ")),
         format!("    note: {VERIFICATION_IGNORED_NOTE}"),
     ]
 }
@@ -6613,7 +6616,8 @@ if the floor call is removed from this function"
 
     /// DISCRIMINATOR for the non-empty case, CONTROL for the empty one (NEW API: the helper does
     /// not exist on a80748ff; the integration test asserts the same lines through the binary).
-    /// Verifies REQ-cmd-change-024.
+    /// Both lines print from the one shared list (REQ-cmd-change-050).
+    /// Verifies REQ-cmd-change-024 and REQ-cmd-change-050.
     #[test]
     fn status_and_check_text_render_the_list_only_when_non_empty() {
         assert!(verification_ignored_lines(&[]).is_empty());
@@ -6621,6 +6625,7 @@ if the floor call is removed from this function"
             verification_ignored_lines(&[".chough/".to_string(), ".tool/".to_string()]),
             vec![
                 "  Verification ignores: .chough/, .tool/".to_string(),
+                "  Review ignores: .chough/, .tool/".to_string(),
                 format!("    note: {VERIFICATION_IGNORED_NOTE}"),
             ]
         );

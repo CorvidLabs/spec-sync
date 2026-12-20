@@ -620,27 +620,26 @@ fn unlisted_paths_still_stale_verification() {
     assert_eq!(vip_next_action(&root, &id), format!("run `specsync change check {id} --commit`"));
 }
 
-// DISCRIMINATOR. The descendant walk is unchanged: a commit after the review that touches only
-// the listed prefix still stales the review THROUGH THE WALK, and finalization refuses. On
-// a80748ff the same commit stales the review through the project-input digest instead, so the
-// walk's message is absent there.
-// Verifies REQ-change-114.
+// DISCRIMINATOR. The descendant walk reads the same ignore-set as the
+// project-input digest (REQ-cmd-change-050): a commit after the review that
+// touches only the listed prefix keeps the review current and finalization
+// accepts it. An unlisted commit still stales — see
+// unlisted_commit_after_review_still_stales_review below.
+// Verifies REQ-cmd-change-050 and REQ-change-114.
 #[test]
-fn listed_prefix_commit_after_review_still_stales_review() {
+fn listed_prefix_commit_after_review_keeps_review_current() {
     let (_temp, root, id) = vip_fixture(&[".chough/"]);
     record_scoped_review(&root, &id, "Independent reviewer".into()).unwrap();
     vip_write(&root, ".chough/obs.json", "committed after review\n");
     commit_paths(&root, &[".chough/obs.json"], "record observation after review");
-    // The digest no longer moves for `.chough/`, so staleness must come from the unchanged
-    // descendant walk, whose message names the path the post-review commit touched.
-    match vip_review_currency(&root, &id) {
-        Some(ScopedReviewCurrency::Stale(message)) => assert!(
-            message.contains("changed `.chough/obs.json`, which is outside this change's own lifecycle records"),
-            "{message}"
-        ),
-        other => panic!("the review must be stale through the descendant walk: {other:?}"),
-    }
-    assert!(finalize_change(&root, &id).is_err());
+    // The walk skips the listed prefix exactly as the digest does, so the
+    // review stays current and finalization proceeds with an archive.
+    assert_eq!(
+        vip_review_currency(&root, &id),
+        Some(ScopedReviewCurrency::Current)
+    );
+    let archive = finalize_change(&root, &id).unwrap();
+    assert!(archive.is_dir());
 }
 
 // CONTROL. An unlisted commit after the review stales it as before.

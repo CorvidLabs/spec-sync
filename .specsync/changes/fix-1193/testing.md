@@ -9,7 +9,7 @@ artifact: testing
 
 | Requirement | Evidence (commit / run) | Result |
 |---|---|---|
-| REQ-cmd-change-050 | failing-first test + green run | pending |
+| REQ-cmd-change-050 | red: `cargo test --locked --test cmd_change` + the three flipped/updated tests failed on unfixed code; green: same runs pass after the fix; full `cargo test --locked` under the pinned 1.89.0 toolchain (with `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=tag.gpgsign GIT_CONFIG_VALUE_0=false` — the global gitconfig's `tag.gpgsign=true` makes the changelog fixture's plain `git tag v0.1` open an editor and deadlock a no-tty suite; pre-existing, unrelated): 4214 passed, 0 failed, 2 ignored (2026-12-19) | pass |
 
 ## Verification commands
 

@@ -2287,7 +2287,9 @@ fn review_commit_currency(
 }
 
 /// Walks every commit between the review and HEAD, proving that nothing changed except this
-/// change's own lifecycle records.
+/// change's own lifecycle records and the paths the verification staleness check ignores
+/// (REQ-cmd-change-050): both checks read the one shared ignore-set through
+/// `validated_verification_ignored_paths`, never a copy of it.
 ///
 /// The three-way return is the whole point. `Ok(None)`: the walk ran and found nothing
 /// forbidden. `Ok(Some(reason))`: the walk ran and caught a forbidden change — a decided
@@ -2312,6 +2314,15 @@ fn review_commit_walk(
         ));
     }
     let allowed_prefix = git_repo_relative_path(root, &format!("{CHANGES_PATH}/{}/", record.id))?;
+    // REQ-cmd-change-050: the review staleness check ignores the same path set the
+    // verification staleness check ignores. Both read the one validated list through
+    // `validated_verification_ignored_paths` — never a second copy of it. Git names a
+    // descendant's paths from the repository root, so the project's entries carry the
+    // same repository prefix as `allowed_prefix`.
+    let ignored = validated_verification_ignored_paths(root)?
+        .iter()
+        .map(|entry| git_repo_relative_path(root, entry))
+        .collect::<Result<Vec<_>, _>>()?;
     for descendant in commits.lines().filter(|line| !line.is_empty()) {
         let parents =
             scoped_review_git_text(root, &["rev-list", "--parents", "-n", "1", descendant])
@@ -2358,6 +2369,9 @@ fn review_commit_walk(
                     "a review descendant contains a non-UTF-8 path, so the walk could not continue"
                         .to_string()
                 })?;
+                if path_is_verification_ignored(path, &ignored) {
+                    continue;
+                }
                 let Some(relative) = path.strip_prefix(&allowed_prefix) else {
                     return Ok(Some(format!(
                         "commit {descendant} changed `{path}`, which is outside this change's own lifecycle records"

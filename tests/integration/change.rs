@@ -5615,13 +5615,15 @@ fn listed_tool_records_do_not_stale_review_through_the_cli() {
     }
 }
 
-// DISCRIMINATOR for "a commit after the review stales it THROUGH THE DESCENDANT WALK". On
-// a80748ff the `.chough/` commit stales verification itself, so status asks for `change check`
-// and ship-status gives no walk message; with the list the digest stays put and only the
-// unchanged walk can make the review stale.
-// Verifies REQ-change-114.
+// DISCRIMINATOR for "a commit after the review that touches only the listed
+// prefix no longer stales it THROUGH THE DESCENDANT WALK" (REQ-cmd-change-050).
+// The listed commit leaves verification current AND the review current, so
+// status asks for finalize, ship-status carries no walk blocker, and
+// finalization proceeds. Before the fix the unchanged walk made this commit
+// stale the review and finalize refused with the walk's own message.
+// Verifies REQ-cmd-change-050 and REQ-change-114.
 #[test]
-fn listed_prefix_commit_after_review_still_stales_through_the_cli() {
+fn listed_prefix_commit_after_review_keeps_review_current_through_the_cli() {
     let fixture = VerificationIgnoredCli::new(&[".chough/"]);
     let id = fixture.id.clone();
     fixture.run(&["change", "check", &id, "--commit"]).success();
@@ -5637,35 +5639,28 @@ fn listed_prefix_commit_after_review_still_stales_through_the_cli() {
     fixture.write(".chough/obs.json", "committed after the review\n");
     fixture.git(&["add", ".chough/obs.json"]);
     fixture.git(&["commit", "-m", "record after the review"]);
-    assert_ne!(
+    // The listed commit leaves verification current and, since the walk reads
+    // the same ignore-set, the review current too: status asks for finalize.
+    assert_eq!(
         fixture.next_action(),
         format!("run `specsync change finalize {id}`")
     );
-    // The listed commit leaves verification current, so status asks for a fresh review rather
-    // than a fresh check, and the reason ship-status gives is the descendant walk's own message
-    // naming the path the post-review commit touched.
-    assert_eq!(fixture.next_action(), fixture.review_next());
-    fixture
-        .run(&["change", "finalize", &id])
-        .failure()
-        .stderr(predicate::str::contains(
-            "independent scoped review is stale",
-        ));
     let shipped = fixture
         .run(&["--json", "change", "ship-status", &id])
         .get_output()
         .stdout
         .clone();
     let shipped: Value = serde_json::from_slice(&shipped).unwrap();
-    let walk = "changed `.chough/obs.json`, which is outside this change's own lifecycle records";
+    let walk = "outside this change's own lifecycle records";
     assert!(
-        shipped["blockers"]
+        !shipped["blockers"]
             .as_array()
             .unwrap()
             .iter()
             .any(|blocker| blocker.as_str().unwrap().contains(walk)),
         "{shipped}"
     );
+    fixture.run(&["change", "finalize", &id]).success();
 }
 
 // DISCRIMINATOR. `change check` reads the configured `schema_dir` in-process to judge spec

@@ -1,9 +1,10 @@
 // `.specsync/sdd.json` `verification_ignored_paths` (issue #825, REQ-change-114, REQ-change-115).
 //
 // The list names directory prefixes whose files another tool owns (Chough writes `.chough/`).
-// Files under them are left out of the verification project-input digest and NOTHING else:
-// coverage (`ignored_paths`, `meaningful_paths`), spec scanning (`config.toml` `exclude_dirs`),
-// acceptance-input digests, lifecycle commit staging and the scoped-review descendant walk all
+// Files under them are left out of the verification project-input digest, and the scoped-review
+// descendant walk reads this same validated list (REQ-cmd-change-050), so committing under them
+// stales neither verification nor review. Coverage (`ignored_paths`, `meaningful_paths`), spec
+// scanning (`config.toml` `exclude_dirs`), acceptance-input digests and lifecycle commit staging
 // keep their meaning. Because the list hides inputs from the one digest every currency gate
 // compares, it is bounded hard, validated by every lifecycle verb that loads policy, and refuses
 // any entry that could cover something `change check` reads in-process: specs, sources, policy,
@@ -20,6 +21,9 @@ const VERIFICATION_IGNORED_PATTERN_CHARACTERS: [char; 7] = ['*', '?', '[', ']', 
 const VERIFICATION_IGNORED_REFUSAL: &str = "invalid SDD policy: verification_ignored_paths";
 
 /// The validated list, sorted, or the refusal naming the first offending entry and its rule.
+///
+/// Both currency checks read it — the verification project-input digest and the scoped-review
+/// descendant walk (REQ-cmd-change-050) — so neither keeps a second copy of the list.
 ///
 /// A missing policy is an empty list and an unparseable one is today's invalid-policy error.
 /// Memoized in the same read scope as `project_input_digest`, so status and audit validate once
@@ -413,9 +417,11 @@ fn verification_ignored_scopes_overlap(entry: &str, scope: &str) -> bool {
         || entry.starts_with(&format!("{scope}/"))
 }
 
-/// Exclusion is a byte-prefix test on the exact project-relative path. Every validated entry ends
+/// Exclusion is a byte-prefix test on the exact path. Every validated entry ends
 /// in `/`, so a path equal to an entry without its slash never matches, and a case mismatch can
-/// only include more paths.
+/// only include more paths. The digest feeds it project-relative paths; the scoped-review walk
+/// feeds it the repository-relative paths Git names, with the entries carrying the same
+/// repository prefix (REQ-cmd-change-050).
 fn path_is_verification_ignored(path: &str, entries: &[String]) -> bool {
     entries.iter().any(|entry| path.starts_with(entry.as_str()))
 }

@@ -1,0 +1,170 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797713864,
+      "digest": "d6e2c596d42c6daa59fb5d4a2d2414d316abdbaa0a12a126a56f395553213d8b",
+      "note": "Approved by 0xLeif at the Chough gate \"Approve the scope of fix-1193: REQ-cmd-change-050 (review staleness ignores .chough/archive/, .chough/bugs/ and .chough/sessions/ — the same set verification ignores, single shared source; sessions-only commits no longer stale a review, product-file commits still do)\": \"I approve and yes let's try those\" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 12:29 America/Denver — Leif approved wave-2 batch 1 (spec-sync #1193 = review staleness ignore-set); this is batch item 3's scope gate, text matches the plan item). Relayed and recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi) at 2026-12-19T20:57:41Z through chough gate record 8189d26499bb; a relayed claim, not authenticated.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "fix-1193",
+        "title": "Fix 1193",
+        "description": "fix 1193",
+        "kind": "feature",
+        "affected_specs": [
+          "cmd_change"
+        ],
+        "affected_paths": [
+          ".chough/cases/",
+          "specs/cmd_change/requirements.md",
+          "src/",
+          "tests/"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "after a review is recorded, committing or modifying files under .chough/sessions/ (session.md, evidence, any session bookkeeping) no longer marks the review stale; ship and finalize proceed when the reviewed files are untouched; the review staleness ignore-set equals the verification ignore-set (.chough/archive/, .chough/bugs/, .chough/sessions/)"
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {
+        "cmd_change": "610d89bbdc8ab16f7bf80a79a004edd5241e67583ec5cf2ccb0d36f9fd11d7bb"
+      },
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "I approve and yes let's try those",
+        "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 12:29 America/Denver — Leif approved wave-2 batch 1 (spec-sync #1193 = review staleness ignore-set); this is batch item 3's scope gate, text matches the plan item",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)"
+      }
+    },
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797720886,
+      "digest": "d6e2c596d42c6daa59fb5d4a2d2414d316abdbaa0a12a126a56f395553213d8b",
+      "note": "relayed=pi chat; decided-by=0xLeif; words=Approve as scoped (Recommended); where=pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 14:55:00 America/Denver, coordinator interview question 3 ('fix-1193 scope (spec-sync) — review staleness ignore-set?'), Leif selected 'Approve as scoped (Recommended)'; supersedes the void 12:29-cited record (misattributed, herdr shortlist); chough correction in timeline; recorded-by=GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "fix-1193",
+        "title": "Fix 1193",
+        "description": "fix 1193",
+        "kind": "feature",
+        "affected_specs": [
+          "cmd_change"
+        ],
+        "affected_paths": [
+          ".chough/cases/",
+          "specs/cmd_change/requirements.md",
+          "src/",
+          "tests/"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "after a review is recorded, committing or modifying files under .chough/sessions/ (session.md, evidence, any session bookkeeping) no longer marks the review stale; ship and finalize proceed when the reviewed files are untouched; the review staleness ignore-set equals the verification ignore-set (.chough/archive/, .chough/bugs/, .chough/sessions/)"
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {
+        "cmd_change": "610d89bbdc8ab16f7bf80a79a004edd5241e67583ec5cf2ccb0d36f9fd11d7bb"
+      },
+      "approved_delta_bases": {}
+    },
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797738842,
+      "digest": "65b851b8bf48cff5319865a22e668b64b76589417a95bec3b22d366fcc881215",
+      "note": "relayed=pi chat; decided-by=0xLeif; words=Add REQ-046 entry (Recommended); where=pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 ~20:45 America/Denver, coordinator interview ('Chough fix-1193 — add the REQ-change-046 modified entry so the shipped-code behavior is declared at the spec layer too?'), Leif selected 'Add REQ-046 entry (Recommended)'. SCOPE NOW: fix-1193's review-staleness ignore-set implementation + the REQ-change-046 modified entry (every-commit AC narrowed to files outside the validated verification_ignored_paths set; two new ACs — ignored-set commits don't stale, single validated source with three-valued invalid behavior); affected_paths = 9 paths incl. specs/change/requirements.md; affected_specs cmd_change,change; delta content per t27g's prepared text; fragment waiver extended per the same answer. This is the second re-approval of the same decision lineage: his original ship answer -> mechanical send-back (authorized) -> 046 entry (approved) -> this re-approval on the full scope. Recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi, t1x6) — the agent Leif answered; recorded-by=GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "fix-1193",
+        "title": "Fix 1193",
+        "description": "fix 1193",
+        "kind": "feature",
+        "affected_specs": [
+          "change",
+          "cmd_change"
+        ],
+        "affected_paths": [
+          ".chough/cases/cmd_change.fix-1193-review-staleness.cases.toml",
+          "specs/change/requirements.md",
+          "specs/cmd_change/requirements.md",
+          "src/change/historical_definition_digest_matches.rs",
+          "src/change/verification_ignored_paths.rs",
+          "src/change_tests/verification_ignored_paths.rs",
+          "src/commands/change.rs",
+          "tests/cmd_change.rs",
+          "tests/integration/change.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "after a review is recorded, committing or modifying files under .chough/sessions/ (session.md, evidence, any session bookkeeping) no longer marks the review stale; ship and finalize proceed when the reviewed files are untouched; the review staleness ignore-set equals the verification ignore-set (.chough/archive/, .chough/bugs/, .chough/sessions/)"
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "The two script copies and the two workflow copies stay byte-identical (REQ-cli-070, enforced by tests/github_labels.rs). The annotation is a ::warning:: and must not fail the job: documentation-only pull requests stay green. tasks.md lists human gates as plain text, no unchecked boxes. The ignore-set is structural (single source), not a copied list.",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {
+        "change": "71a1f7d76df6a34ed694ddca3ac3286c3aab26c6a24dd72d6ea37157f26ccfc2",
+        "cmd_change": "610d89bbdc8ab16f7bf80a79a004edd5241e67583ec5cf2ccb0d36f9fd11d7bb"
+      },
+      "approved_delta_bases": {
+        "change: REQUIREMENT REQ-change-046": "f622d92d702d2b4b3f71f54bd014b8289fe91919da641df77ffbef113bf1e931"
+      }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797740373,
+      "digest": "e70920228793a5296894ebe9ac0f0a6ee32fc952500bd022ef789b5045ad70a4",
+      "note": "Same-PR finalization closing digest"
+    }
+  ],
+  "reopenings": [],
+  "send_backs": [
+    {
+      "schema_version": 1,
+      "change_id": "fix-1193",
+      "actor": "0xLeif",
+      "reason": "Authorize send-back (Leif, interview Q2 ~20:30 MT 'Authorize send-back (Recommended)'): mechanical rescope — the implementation necessarily edits src/change/* (module change-owned per the ownership oracle) while the approved scope declared only cmd_change; delta content is correct (t27g provenance read: no cross-contamination, no misplaced requirements)",
+      "timestamp": 1797737424,
+      "from_state": "verifying",
+      "to_state": "draft",
+      "cancelled_approvals": 2,
+      "cancelled_review_attempts": 0,
+      "canonical_applied": true,
+      "applied_items": [
+        {
+          "module": "cmd_change",
+          "operation": "added",
+          "target": "requirement",
+          "key": "REQ-cmd-change-050",
+          "content": "Review staleness ignores Chough session bookkeeping. The review staleness\ncheck SHALL ignore the same path set that verification staleness ignores:\n`.chough/archive/`, `.chough/bugs/` and `.chough/sessions/`. Committing or\nmodifying files only under those paths after a review is recorded SHALL NOT\nmark the review stale, and `change ship` and `change finalize` SHALL proceed\nwhen the reviewed implementation files are untouched. Any file outside the\nignored set keeps marking the review stale exactly as today.\n\n#### Acceptance Criteria\n\n- Record a review on a clean tree, then commit a change only under `.chough/sessions/` (for example a session record or evidence file): `change ship <id>` does not refuse with a stale-review error.\n- The same holds for files under `.chough/archive/` and `.chough/bugs/`.\n- Committing a file outside the ignored set still marks the review stale and ship refuses, as today.\n- `change status` shows the review staleness ignore-set equal to the verification one."
+        }
+      ],
+      "applied_modules": [
+        "cmd_change"
+      ]
+    }
+  ]
+}

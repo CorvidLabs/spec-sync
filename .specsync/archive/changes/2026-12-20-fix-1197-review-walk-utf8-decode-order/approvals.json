@@ -1,0 +1,54 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "leif",
+      "timestamp": 1797802722,
+      "digest": "bd3fae7f92c77b3c54ad04a8781801bcc720d4cdc06f1ea26814c16877550be3",
+      "note": null,
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "fix-1197-review-walk-utf8-decode-order",
+        "title": "Fix-1197-review-walk-utf8-decode-order",
+        "description": "fix-1197-review-walk-utf8-decode-order",
+        "kind": "bug_fix",
+        "affected_specs": [
+          "change",
+          "cmd_change"
+        ],
+        "affected_paths": [
+          "src/change/historical_definition_digest_matches.rs",
+          "src/change_tests/verification_ignored_paths.rs"
+        ],
+        "no_spec_change": true,
+        "no_spec_change_rationale": "The fix preserves the approved contract of REQ-cmd-change-050 and REQ-change-114: the walk still reads the one validated ignore-set and still proves that nothing beyond the change's own lifecycle records and ignored prefixes changed in a review descendant. It only moves the ignore filter before the UTF-8 decode of Git's raw path bytes, so a descendant touching only a non-UTF-8-named file under an ignored prefix no longer makes the walk Unavailable. No canonical requirement or Public API text changes.",
+        "acceptance_criteria": [
+          "After a scoped review is recorded, a descendant commit that touches only non-UTF-8-named files under a configured verification_ignored_paths prefix keeps the review current and change ship/finalize can proceed; a non-UTF-8 path outside the ignore-set still fails the walk with the existing error; every decodable path keeps its previous behavior"
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "The walk keeps reading the one validated ignore-set through validated_verification_ignored_paths (REQ-cmd-change-050 forbids a second copy); the non-UTF-8 decode error stays for non-ignored paths; every decodable path keeps its previous filtering meaning because validated entries are UTF-8; verification staleness semantics (REQ-change-114) are untouched; the diff stays to the decode-order change plus its test",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {},
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "leif",
+        "words": "Approve all 3 (Recommended)",
+        "where": "pi chat 01a289c2, ~13:40 MT, answered to t1x6 (hc), relayed via t1x6 hc message",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated)"
+      }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797802780,
+      "digest": "131f82cb1acf5617e8fde05224226edbc28c7560b6e3432496a31d774ac1726b",
+      "note": "Same-PR finalization closing digest"
+    }
+  ],
+  "reopenings": []
+}

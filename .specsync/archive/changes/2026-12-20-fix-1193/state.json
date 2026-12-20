@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "workflow_version": 3,
+  "workflow_origin_version": 2,
+  "id": "fix-1193",
+  "slug": "fix-1193",
+  "title": "Fix 1193",
+  "description": "fix 1193",
+  "kind": "feature",
+  "state": "archived",
+  "canonical_applied": true,
+  "base_commit": "e646d7a1399d88e7b00c238341ce7b69c1daa3de",
+  "created_at": 1797713219,
+  "updated_at": 1797740378,
+  "affected_specs": [
+    "cmd_change",
+    "change"
+  ],
+  "affected_paths": [
+    ".chough/cases/cmd_change.fix-1193-review-staleness.cases.toml",
+    "specs/cmd_change/requirements.md",
+    "specs/change/requirements.md",
+    "src/change/historical_definition_digest_matches.rs",
+    "src/change/verification_ignored_paths.rs",
+    "src/change_tests/verification_ignored_paths.rs",
+    "src/commands/change.rs",
+    "tests/cmd_change.rs",
+    "tests/integration/change.rs"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "after a review is recorded, committing or modifying files under .chough/sessions/ (session.md, evidence, any session bookkeeping) no longer marks the review stale; ship and finalize proceed when the reviewed files are untouched; the review staleness ignore-set equals the verification ignore-set (.chough/archive/, .chough/bugs/, .chough/sessions/)"
+  ],
+  "selected_artifacts": [
+    "context",
+    "requirements",
+    "plan",
+    "tasks",
+    "testing",
+    "docs",
+    "design"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "The two script copies and the two workflow copies stay byte-identical (REQ-cli-070, enforced by tests/github_labels.rs). The annotation is a ::warning:: and must not fail the job: documentation-only pull requests stay green. tasks.md lists human gates as plain text, no unchecked boxes. The ignore-set is structural (single source), not a copied list.",
+    "public_contract": "no"
+  }
+}

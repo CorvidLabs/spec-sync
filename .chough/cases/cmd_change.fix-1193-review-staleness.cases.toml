@@ -1,0 +1,22 @@
+profile = "chough-testing/1"
+module = "cmd_change"
+
+[[case]]
+id = "TC-cmd_change-review-staleness-ignores-session-records"
+title = "A review survives a sessions-only commit; a product-file commit still stales it; status shows equal ignore-sets"
+status = "active"
+track = "functional"
+method = "automated"
+criteria = ["SHIP-3.a"]
+requirements = ["REQ-cmd-change-050"]
+paths = ["src/change/historical_definition_digest_matches.rs", "src/change/verification_ignored_paths.rs", "src/commands/change.rs", "tests/cmd_change.rs"]
+environments = ["local-macos-arm64"]
+artifacts = ["test-log"]
+steps = ["Record a review on a clean tree", "Commit a change only under .chough/sessions/", "Run change ship", "Commit a product file and run change ship again"]
+expected = ["After the sessions-only commit ship proceeds", "After the product-file commit ship refuses with a stale-review error", "change status shows the review ignore-set equal to the verification one"]
+
+[case.bind]
+adapter = "command"
+argv = ["cargo", "test", "--locked", "--test", "cmd_change", "--", "--exact", "a_review_survives_a_sessions_only_commit_and_a_product_file_commit_still_stales_it"]
+expect_output = ["running 1 test", "test result: ok"]
+timeout_seconds = 300

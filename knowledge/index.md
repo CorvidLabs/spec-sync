@@ -24,16 +24,16 @@ changes. Changes archived before the journal began are in [.specsync/archive/cha
 
 Newest posts:
 
+- [Leif's fix-1193 review + ship decision (Add-REQ-046 lineage)](journal/2026-12-20-leif-s-fix-1193-review-ship-decision-add-req-046-lineage.md) (2026-12-20, learned)
+- [Waiver extension: specs/change/history/fix-1193.md fragment (Leif's Add-REQ-046 answer)](journal/2026-12-20-waiver-extension-specs-change-history-fix-1193-md-fragment.md) (2026-12-20, learned)
+- [Leif waives fix-1193's path findings (changelog.d, fragment, case-links)](journal/2026-12-20-leif-waives-fix-1193-s-path-findings-changelog-d-fragment-case.md) (2026-12-20, learned)
+- [The run-scoped read memo](journal/2026-12-15-the-run-scoped-read-memo.md) (2026-12-15, shipped)
 - [Prepare the SpecSync 6.4.3 candidate so its version pins are covered…](journal/2026-12-14-prepare-the-specsync-6-4-3-candidate-so-its-version-pins-are.md) (2026-12-14, shipped)
 - [The parse_frontmatter content memo is bounded by summed document bytes](journal/2026-12-14-the-parse-frontmatter-content-memo-is-bounded-by-summed.md) (2026-12-14, shipped)
 - [check reports a broken lesson file on a cached run](journal/2026-11-25-check-reports-a-broken-lesson-file-on-a-cached-run.md) (2026-11-25, shipped)
 - [The quickstart and two example pages read as published for 6.4.2](journal/2026-11-24-the-quickstart-and-two-example-pages-read-as-published-for-6-4.md) (2026-11-24, shipped)
 - [Advance the Action default and current guidance to published…](journal/2026-11-24-advance-the-action-default-and-current-guidance-to-published.md) (2026-11-24, shipped)
 - [Delta validation reads a living requirement's block as the…](journal/2026-11-24-delta-validation-reads-a-living-requirement-s-block-as-the.md) (2026-11-24, shipped)
-- [check reports a module's .3md lesson file that does not parse](journal/2026-11-24-check-reports-a-module-s-3md-lesson-file-that-does-not-parse.md) (2026-11-24, shipped)
-- [check names each undocumented export's file from one lookup](journal/2026-11-24-check-names-each-undocumented-export-s-file-from-one-lookup.md) (2026-11-24, shipped)
-- [A requirement whose SHALL sits at a line edge counts as a normative…](journal/2026-11-24-a-requirement-whose-shall-sits-at-a-line-edge-counts-as-a.md) (2026-11-24, shipped)
-- [6.4.2: 120 minutes for the macOS candidate lane](journal/2026-11-24-6-4-2-120-minutes-for-the-macos-candidate-lane.md) (2026-11-24, shipped)
 
 ## Where things live
 
@@ -254,9 +254,9 @@ Lessons that span projects:
 
 Lesson bundles of the newest 3 archived changes:
 
-- [prepare-specsync-6-4-3-package-metadata-and-release-handoff](../.specsync/archive/changes/2026-12-14-prepare-specsync-6-4-3-package-metadata-and-release-handoff/lesson-bundle.md), Prepare SpecSync 6.4.3 package metadata and release handoff
-- [the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server](../.specsync/archive/changes/2026-12-14-the-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server/lesson-bundle.md), The-parse-frontmatter-content-memo-is-bounded-by-summed-document-bytes-not-entry-count-so-a-long-lived-mcp-server-cannot-grow-it-unboundedly
-- [speed-up-strict-check-run-scoped-memos-warm-thread-git-coverage-overlap-t4-validation-record-pools-ring-sha-256-and-one](../.specsync/archive/changes/2026-12-14-speed-up-strict-check-run-scoped-memos-warm-thread-git-coverage-overlap-t4-validation-record-pools-ring-sha-256-and-one/lesson-bundle.md), Speed up strict check: run-scoped memos, warm-thread git/coverage overlap, T4 validation+record pools, ring SHA-256, and one-read-per-file scaffold markers cut check --strict --force from 744ms to 102ms median with byte-identical output
+- [fix-1193](../.specsync/archive/changes/2026-12-20-fix-1193/lesson-bundle.md), Fix 1193
+- [fix-1184-zero-changes](../.specsync/archive/changes/2026-12-19-fix-1184-zero-changes/lesson-bundle.md), Fix-1184-zero-changes
+- [fix-1181-materialize-trailing-blank](../.specsync/archive/changes/2026-12-19-fix-1181-materialize-trailing-blank/lesson-bundle.md), Fix-1181-materialize-trailing-blank
 
 ## Snapshots and briefs
 

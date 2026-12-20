@@ -55,6 +55,14 @@ create_change() {
   printf '# Testing\n\nOrdering is verified by lifecycle gates.\n' > "$dir/testing.md"
 }
 
+# The delivered artifacts must exist: fix-1190 requires each affected path to be
+# a real file at `change new` time.
+mkdir -p ops/service ops/platform
+printf '# Service runbook\n' > ops/service/runbook.md
+printf '# Platform runbook\n' > ops/platform/runbook.md
+git add ops
+git commit -m "Add the operations runbooks the changes deliver" >/dev/null
+
 create_change "Deploy dependent service" "ops/service/runbook.md" first
 create_change "Provision prerequisite" "ops/platform/runbook.md" second
 "$bin" change depend "$first" "$second" >/dev/null

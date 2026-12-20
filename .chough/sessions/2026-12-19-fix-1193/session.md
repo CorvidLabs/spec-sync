@@ -143,3 +143,12 @@ citation resolves exactly; nothing rewritten.
   - gate: native:verifying
   - revision: 915d0b96aa771d9dbab47cae4c0377f58a364dfe
   - by: unknown agent (hc t27g)
+
+### 2026-12-20 — precision note on the waiver window (append-only; check-1193c flag)
+
+The journal waiver above anchors Leif's "Waive all (Recommended)" answer at
+"~19:40 America/Denver", an approximation. The scope approval notes pin
+14:55:00.039 MT exactly (jsonl line 3518); the waiver window is not yet pinned
+to a jsonl line. Nothing here rewrites the waiver — the citation resolves to
+the coordinator interview in pi chat 01a289c2 as recorded — but a later
+correction may pin the exact line once pulled from the transcript.

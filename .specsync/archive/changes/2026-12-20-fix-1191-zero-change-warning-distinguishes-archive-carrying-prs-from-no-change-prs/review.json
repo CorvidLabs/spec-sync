@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "change_id": "fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs",
+  "reviewer": "0xLeif",
+  "provenance": {
+    "schema_version": 1,
+    "provider": "github_actions_check",
+    "required_check": "SpecSync scoped review"
+  },
+  "verdict": "pass",
+  "implementation_commit": "0310126ae59fbb2ccee468f8e09bb8aac3a8c184",
+  "contract_digest": "2058f576c838a2d0fbaaeadcdfd65e44fb8380c31a06de3c6c2bf62f1dc19eff",
+  "execution_digest": "e1b08334b04f82387161e9feecb30b765475ed7539163f2697c8fc1cf2cda794",
+  "workspace_digest": "8de48c07ac44916a380f28a81b9e96f39049c80897f53a06dcc0a20582138893",
+  "timestamp": 1797781633,
+  "relayed_by": {
+    "decided_by": "0xLeif",
+    "words": "Pass + ship (Recommended)",
+    "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-20 ~08:50 America/Denver, t1x6 4-item batch interview relayed to session 2026-12-20-fix-1191; verified by t27g pre-offer",
+    "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)"
+  }
+}

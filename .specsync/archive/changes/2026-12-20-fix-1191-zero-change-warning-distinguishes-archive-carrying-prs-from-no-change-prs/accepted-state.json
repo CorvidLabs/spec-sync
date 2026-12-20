@@ -7,11 +7,11 @@
   "title": "Fix-1191: zero-change warning distinguishes archive-carrying PRs from no-change PRs",
   "description": "fix-1191: zero-change warning distinguishes archive-carrying PRs from no-change PRs",
   "kind": "feature",
-  "state": "verifying",
+  "state": "accepted",
   "canonical_applied": true,
   "base_commit": "e646d7a1399d88e7b00c238341ce7b69c1daa3de",
   "created_at": 1797744413,
-  "updated_at": 1797753753,
+  "updated_at": 1797781656,
   "affected_specs": [
     "cmd_change"
   ],

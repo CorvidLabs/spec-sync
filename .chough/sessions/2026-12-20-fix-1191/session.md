@@ -5,7 +5,7 @@ aliases: [fix-1191]
 objective: "Fix spec-sync #1191: the zero-change warning ('no SpecSync change workspace on this pull request...') also fires on the archive tip of a PR that DID carry a change — after ship the workspace lives in .specsync/archive/ and rows come back empty, so the sentence advises product-code PRs to add a change they demonstrably had. The warning must distinguish archives added by this PR (.specsync/archive/ diff) from no-change-ever-present PRs; only the latter gets the add-a-change advice. Cites the #1189 codex-code-review P2 finding."
 intent_scope: ""
 modules: []
-stage: intent
+stage: accept
 stage_status: active
 iteration: 1
 callers: []
@@ -21,7 +21,11 @@ observations:
   - 2026-12-20-tc-cmd-change-genuine-zero-change-keeps-advice
 bugs: []
 blockers: []
-waiting_on_human: []
+waiting_on_human:
+  - gate: Implementation review of fix-1191-zero-change-warning-distinguishes-archive-carrying-prs
+    holds: accept
+    drives: review
+    opened: 2026-12-20T15:47:01Z
 run_consents: []
 next: Read scoped intent and native status, then choose the next action within the authorized scope.
 ---
@@ -66,3 +70,32 @@ Fix spec-sync #1191: the zero-change warning ('no SpecSync change workspace on t
     - native: specsync change approve fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs
     - actor: 0xLeif
   - by: unknown agent (hc t27g)
+- 2026-12-20T08:02:37Z · advance · intent → design ·  ^t-8361ff
+  - native_change: fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs
+  - revision: 0310126ae59fbb2ccee468f8e09bb8aac3a8c184
+  - by: unknown agent (hc t27g)
+- 2026-12-20T08:02:37Z · advance · design → plan ·  ^t-db68fb
+  - native_change: fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs
+  - revision: 0310126ae59fbb2ccee468f8e09bb8aac3a8c184
+  - by: unknown agent (hc t27g)
+- 2026-12-20T08:02:37Z · advance · plan → build · native:verifying ^t-9f33e9
+  - native_change: fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs
+  - gate: native:verifying
+  - revision: 0310126ae59fbb2ccee468f8e09bb8aac3a8c184
+  - by: unknown agent (hc t27g)
+- 2026-12-20T08:02:37Z · advance · build → test · native:verifying ^t-75200c
+  - native_change: fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs
+  - gate: native:verifying
+  - revision: 0310126ae59fbb2ccee468f8e09bb8aac3a8c184
+  - by: unknown agent (hc t27g)
+- 2026-12-20T08:02:37Z · advance · test → accept · native:verifying ^t-726af7
+  - native_change: fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs
+  - gate: native:verifying
+  - revision: 0310126ae59fbb2ccee468f8e09bb8aac3a8c184
+  - by: unknown agent (hc t27g)
+- 2026-12-20T15:47:01Z · gate-opened · accept → accept · Implementation review of fix-1191-zero-change-warning-distinguishes-archive-carrying-prs ^t-20e00c
+  - native_change: fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs
+  - revision: 0310126ae59fbb2ccee468f8e09bb8aac3a8c184
+  - holds: accept
+  - drives: review
+  - by: unknown agent (hc t1x6)

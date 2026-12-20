@@ -7,10 +7,11 @@
   "title": "Fix 1190",
   "description": "fix 1190",
   "kind": "feature",
-  "state": "approved",
+  "state": "verifying",
+  "canonical_applied": true,
   "base_commit": "e646d7a1399d88e7b00c238341ce7b69c1daa3de",
   "created_at": 1797712634,
-  "updated_at": 1797720882,
+  "updated_at": 1797734307,
   "affected_specs": [
     "cmd_change",
     "change"

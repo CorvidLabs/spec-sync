@@ -1,36 +1,3 @@
-// Integration tests for the `change` command's review staleness ignore-set.
-//
-// REQ-cmd-change-050 (#1193): the review staleness check ignores the same path
-// set verification staleness ignores — `.chough/archive/`, `.chough/bugs/` and
-// `.chough/sessions/`, read from the one validated `verification_ignored_paths`
-// list — so committing Chough's own records after a review no longer stales it,
-// while any file outside the set still does.
-//
-// This file is its own test target — Cargo discovers `tests/cmd_change.rs`
-// without a manifest change — because
-// `.chough/cases/cmd_change.fix-1193-review-staleness.cases.toml` binds
-// `cargo test --locked --test cmd_change -- --exact <test>`. It mirrors
-// `tests/integration.rs`: a self-contained harness that drives the real binary
-// through the documented lifecycle, with the fixture modeled on the
-// `VerificationIgnoredCli` fixture in `tests/integration/change.rs`.
-
-use assert_cmd::Command;
-use predicates::prelude::*;
-use serde_json::{Value, json};
-use std::fs;
-use std::path::{Path, PathBuf};
-use tempfile::TempDir;
-
-/// The ignore set this repository's `.specsync/sdd.json` gives verification —
-/// and, since REQ-cmd-change-050, review: Chough's own record folders.
-const CHOUGH_RECORDS: [&str; 3] = [".chough/archive/", ".chough/bugs/", ".chough/sessions/"];
-
-/// The binary under the same environment hygiene `tests/integration/helpers.rs`
-/// gives it: no inherited GitHub or SpecSync state, and the tool's own cache and
-/// state folders pointed into the system temporary directory so no test writes
-/// into the cache folder of whoever runs the suite.
-fn specsync_env_only() -> Command {
-    let mut cmd = Command::cargo_bin("specsync").unwrap();
 // Integration tests for fix-1190: REQ-change-178 + REQ-cmd-change-048
 // (affected_paths are paths — refused at `change new`, named at ready, warned
 // at approve/check) and REQ-cmd-change-049 (ship-status runs audit's
@@ -43,22 +10,22 @@ fn specsync_env_only() -> Command {
 use serde_json::{Value, json};
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::Command as StdCommand;
 use tempfile::TempDir;
 
-/// The plan artifact's substantive content, as the integration suite's
-/// helpers define it: an approval refuses a scaffold-only plan.
-const SUBSTANTIVE_PLAN: &str = "# Plan\n\n## Approach\n\nDo the work.\n\n## Out of scope\n\nLeave unrelated work alone.\n\n## Steps\n\nLand the change.\n\n## Risks\n\nnone\n\n## Constraints consulted\n\nnone\n";
+use assert_cmd::Command;
+use predicates::prelude::*;
 
-/// The `lib` module spec every fixture carries, owning `src/lib.rs`.
-const LIB_SPEC: &str = "---\nmodule: lib\nversion: 1\nstatus: stable\nfiles:\n  - src/lib.rs\n---\n\n# Lib\n\n## Purpose\n\nLibrary entry point.\n\n## Public API\n\nNone.\n\n## Invariants\n\nStable.\n\n## Behavioral Examples\n\nWorks.\n\n## Error Cases\n\nNone.\n\n## Dependencies\n\nNone.\n\n## Change Log\n\n| Date | Change |\n|------|--------|\n| 2026-01-01 | Initial |\n";
+/// The ignore set this repository's `.specsync/sdd.json` gives verification —
+/// and, since REQ-cmd-change-050, review: Chough's own record folders.
+const CHOUGH_RECORDS: [&str; 3] = [".chough/archive/", ".chough/bugs/", ".chough/sessions/"];
 
-/// The specsync binary with the harness env hygiene the integration suite
-/// uses: no CI environment inherited, no `SPECSYNC_*` overrides, and
-/// SpecSync's own cache and state folders pointed at the system temporary
-/// directory so no test writes into whoever runs the suite's real folders.
-fn specsync() -> Command {
-    let mut cmd = Command::new(assert_cmd::cargo::cargo_bin("specsync"));
+/// The binary under the same environment hygiene `tests/integration/helpers.rs`
+/// gives it: no inherited GitHub or SpecSync state, and the tool's own cache and
+/// state folders pointed into the system temporary directory so no test writes
+/// into the cache folder of whoever runs the suite.
+fn specsync_env_only() -> Command {
+    let mut cmd = Command::cargo_bin("specsync").unwrap();
     cmd.env_remove("GITHUB_EVENT_NAME");
     cmd.env_remove("GITHUB_BASE_REF");
     for (key, _) in std::env::vars() {
@@ -77,14 +44,7 @@ fn specsync() -> Command {
     cmd
 }
 
-<<<<<<< HEAD
 struct ReviewStalenessFixture {
-    _temp: TempDir,
-    root: PathBuf,
-    id: String,
-}
-
-impl ReviewStalenessstruct ReviewStalenessFixture {
     _temp: TempDir,
     root: PathBuf,
     id: String,
@@ -337,7 +297,476 @@ fn a_review_survives_a_sessions_only_commit_and_a_product_file_commit_still_stal
     fixture.run(&["change", "ship", &id]).success();
 }
 
-use std::process::Command as StdCommand;
+/// The plan artifact's substantive content, as the integration suite's
+/// helpers define it: an approval refuses a scaffold-only plan.
+const SUBSTANTIVE_PLAN: &str = "# Plan\n\n## Approach\n\nDo the work.\n\n## Out of scope\n\nLeave unrelated work alone.\n\n## Steps\n\nLand the change.\n\n## Risks\n\nnone\n\n## Constraints consulted\n\nnone\n";
+
+/// The `lib` module spec every fixture carries, owning `src/lib.rs`.
+const LIB_SPEC: &str = "---\nmodule: lib\nversion: 1\nstatus: stable\nfiles:\n  - src/lib.rs\n---\n\n# Lib\n\n## Purpose\n\nLibrary entry point.\n\n## Public API\n\nNone.\n\n## Invariants\n\nStable.\n\n## Behavioral Examples\n\nWorks.\n\n## Error Cases\n\nNone.\n\n## Dependencies\n\nNone.\n\n## Change Log\n\n| Date | Change |\n|------|--------|\n| 2026-01-01 | Initial |\n";
+
+/// The specsync binary with the harness env hygiene the integration suite
+/// uses: no CI environment inherited, no `SPECSYNC_*` overrides, and
+/// SpecSync's own cache and state folders pointed at the system temporary
+/// directory so no test writes into whoever runs the suite's real folders.
+fn specsync() -> Command {
+    specsync_env_only()
+}
+
+fn git_b(root: &Path, args: &[&str]) {
+    let output = StdCommand::new("git")
+        .args(args)
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "git {} failed: {}",
+        args.join(" "),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+/// One command run against the fixture, with both streams captured: a refusal
+/// may land in either, and the assertions below quote the entry from both.
+struct Run {
+    status: Option<i32>,
+    stdout: String,
+    stderr: String,
+}
+
+impl Run {
+    fn text(&self) -> String {
+        format!("{}{}", self.stdout, self.stderr)
+    }
+}
+
+fn run(root: &Path, args: &[&str]) -> Run {
+    let mut command = specsync();
+    command.arg("--root").arg(root);
+    command.args(args);
+    let output = command.output().unwrap();
+    Run {
+        status: output.status.code(),
+        stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
+        stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
+    }
+}
+
+/// A run that must succeed, as text.
+fn run_ok(root: &Path, args: &[&str]) -> String {
+    let run = run(root, args);
+    assert_eq!(
+        run.status,
+        Some(0),
+        "specsync {} failed:\n{}",
+        args.join(" "),
+        run.text()
+    );
+    run.stdout
+}
+
+/// A run that must succeed, as JSON.
+fn run_json_ok(root: &Path, args: &[&str]) -> Value {
+    let stdout = run_ok(root, args);
+    serde_json::from_str(&stdout).unwrap_or_else(|error| {
+        panic!(
+            "specsync {} did not return JSON ({error}):\n{stdout}",
+            args.join(" ")
+        )
+    })
+}
+
+/// A minimal SDD project on git: one spec (`lib`) owning `src/lib.rs`, policy
+/// enabled with `require_change_for_meaningful_files` as the test asks, and a
+/// seed commit so a change's delivery diff has a base. The returned `TempDir`
+/// must outlive the path.
+fn project(require_change_for_meaningful_files: bool) -> (TempDir, PathBuf) {
+    let temp = TempDir::new().unwrap();
+    let root = temp.path().to_path_buf();
+    git_b(&root, &["init", "-b", "main"]);
+    git_b(&root, &["config", "user.email", "test@example.com"]);
+    git_b(&root, &["config", "user.name", "Test"]);
+    git_b(&root, &["config", "core.autocrlf", "false"]);
+    fs::write(root.join("seed.txt"), "seed\n").unwrap();
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/lib.rs"), "pub fn ready() -> bool { true }\n").unwrap();
+    fs::create_dir_all(root.join("specs/lib")).unwrap();
+    fs::write(root.join("specs/lib/lib.spec.md"), LIB_SPEC).unwrap();
+    fs::create_dir_all(root.join(".specsync")).unwrap();
+    fs::write(
+        root.join(".specsync/sdd.json"),
+        serde_json::to_vec_pretty(&json!({
+            "version": 2,
+            "enabled": true,
+            "require_change_for_meaningful_files": require_change_for_meaningful_files,
+            "meaningful_paths": ["src/", "docs/"],
+            "ignored_paths": [".specsync/"],
+            "verification_commands": ["true"],
+            "custom_artifacts": {},
+            "principles_file": null
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    git_b(&root, &["add", "."]);
+    git_b(&root, &["commit", "-m", "seed"]);
+    (temp, root)
+}
+
+/// The three interview questions every lifecycle fixture answers, so the
+/// approval's definition check passes and the refusal under test is the one
+/// being tested, not a scaffold's.
+fn answer_interview(root: &Path, id: &str) {
+    for (question, answer) in [
+        ("acceptance_criteria", "Affected paths are real paths"),
+        ("public_contract", "no"),
+        ("architecture_risk", "no"),
+    ] {
+        run_ok(root, &["change", "answer", id, question, answer]);
+    }
+}
+
+/// Fill the adaptive artifacts with complete content, as the lifecycle
+/// fixtures do: a scaffold-only artifact is refused before approval.
+fn write_artifacts(root: &Path, id: &str) {
+    let workspace = root.join(".specsync/changes").join(id);
+    let state: Value =
+        serde_json::from_str(&fs::read_to_string(workspace.join("state.json")).unwrap()).unwrap();
+    for artifact in state["selected_artifacts"].as_array().unwrap() {
+        let name = artifact.as_str().unwrap();
+        let content = if name == "tasks" {
+            "# Tasks\n\n- [x] Complete verification preparation.\n"
+        } else if name == "plan" {
+            SUBSTANTIVE_PLAN
+        } else {
+            "# Complete\n\nReviewed lifecycle evidence.\n"
+        };
+        fs::write(workspace.join(format!("{name}.md")), content).unwrap();
+    }
+}
+
+// Verifies REQ-change-178 and REQ-cmd-change-048 (AC1, AC2, AC4, AC5) through
+// the built binary.
+#[test]
+fn an_affected_paths_entry_that_is_not_a_path_is_refused_quoting_the_entry() {
+    let (_temp, root) = project(false);
+
+    // AC1: `change new` refuses an entry that is not an existing repo-relative
+    // path, quoting the entry.
+    let refused = run(
+        &root,
+        &[
+            "--json",
+            "change",
+            "new",
+            "Plant a prose scope",
+            "--kind",
+            "bug-fix",
+            "--spec",
+            "lib",
+            "--path",
+            "src/lib.rs",
+            "--path",
+            "update the docs",
+            "--no-spec-change",
+            "--rationale",
+            "Internal lifecycle behavior only",
+        ],
+    );
+    assert_ne!(
+        refused.status,
+        Some(0),
+        "change new accepted a prose entry:\n{}",
+        refused.text()
+    );
+    assert!(
+        refused
+            .text()
+            .contains("affected_paths entry is not a path: 'update the docs'"),
+        "the refusal quotes the entry:\n{}",
+        refused.text()
+    );
+
+    // A semicolon and a parenthesis are prose too — still refused at new.
+    let refused_prose = run(
+        &root,
+        &[
+            "--json",
+            "change",
+            "new",
+            "Plant more prose",
+            "--kind",
+            "bug-fix",
+            "--spec",
+            "lib",
+            "--path",
+            "docs; cleanup (later)",
+            "--no-spec-change",
+            "--rationale",
+            "Internal lifecycle behavior only",
+        ],
+    );
+    assert_ne!(
+        refused_prose.status,
+        Some(0),
+        "change new accepted a semicolon-and-parenthesis entry:\n{}",
+        refused_prose.text()
+    );
+    assert!(
+        refused_prose
+            .text()
+            .contains("affected_paths entry is not a path: 'docs; cleanup (later)'"),
+        "the refusal quotes the entry:\n{}",
+        refused_prose.text()
+    );
+
+    // AC5: real files and allowed directory prefixes pass unchanged.
+    let created = run_json_ok(
+        &root,
+        &[
+            "--json",
+            "change",
+            "new",
+            "Scope real paths",
+            "--kind",
+            "bug-fix",
+            "--spec",
+            "lib",
+            "--path",
+            "src/lib.rs",
+            "--path",
+            "src/",
+            "--no-spec-change",
+            "--rationale",
+            "Internal lifecycle behavior only",
+        ],
+    );
+    let id = created["change"]["id"].as_str().unwrap().to_string();
+    answer_interview(&root, &id);
+    write_artifacts(&root, &id);
+
+    // The draft now holds entries `change new` would have refused — the state
+    // an existing record holds until its definition is edited or re-validated
+    // at ready (REQ-change-178). Plant them in state.json, the way the field
+    // reports found them.
+    let state_path = root.join(".specsync/changes").join(&id).join("state.json");
+    let mut state: Value = serde_json::from_str(&fs::read_to_string(&state_path).unwrap()).unwrap();
+    state["affected_paths"] = json!([
+        "src/lib.rs",
+        "update the docs and ship it",
+        "docs; cleanup (later)"
+    ]);
+    fs::write(&state_path, serde_json::to_vec_pretty(&state).unwrap()).unwrap();
+
+    // AC2: the pre-approval list — `change approve --dry-run`, which
+    // `change ready` surfaces — names a finding quoting the entry, before any
+    // approval.
+    let dry = run(&root, &["change", "approve", &id, "--dry-run"]);
+    assert_ne!(
+        dry.status,
+        Some(0),
+        "the dry run would approve a prose scope:\n{}",
+        dry.text()
+    );
+    assert!(
+        dry.text()
+            .contains("affected_paths entry is not a path: 'update the docs and ship it'"),
+        "the dry-run finding quotes the entry:\n{}",
+        dry.text()
+    );
+
+    // AC4: approve output warns the prose entries look like prose, not a path.
+    assert!(
+        dry.text().contains(
+            "affected_paths entry looks like prose, not a path: 'update the docs and ship it'"
+        ),
+        "approve warns the prose entry:\n{}",
+        dry.text()
+    );
+    assert!(
+        dry.text()
+            .contains("affected_paths entry looks like prose, not a path: 'docs; cleanup (later)'"),
+        "approve warns the prose entry:\n{}",
+        dry.text()
+    );
+
+    // The real approval walks the same checks and refuses in the same words.
+    let approved = run(&root, &["change", "approve", &id, "--actor", "Scope owner"]);
+    assert_ne!(
+        approved.status,
+        Some(0),
+        "change approve accepted a prose scope:\n{}",
+        approved.text()
+    );
+    assert!(
+        approved
+            .text()
+            .contains("affected_paths entry is not a path: 'update the docs and ship it'"),
+        "the approval refusal quotes the entry:\n{}",
+        approved.text()
+    );
+
+    // AC4: check output warns too, before the check's own outcome.
+    let checked = run(&root, &["change", "check", &id]);
+    assert!(
+        checked.text().contains(
+            "affected_paths entry looks like prose, not a path: 'update the docs and ship it'"
+        ),
+        "check warns the prose entry:\n{}",
+        checked.text()
+    );
+}
+
+// Verifies REQ-cmd-change-049 (AC3) through the built binary: ship-status runs
+// the same meaningful-paths coverage comparison `change audit --strict` runs.
+#[test]
+fn ship_status_names_uncovered_meaningful_paths_as_a_blocker_and_exits_1() {
+    let (_temp, root) = project(true);
+
+    // The change scopes only src/lib.rs; the policy requires a change for
+    // meaningful files, so audit's comparison governs readiness.
+    let created = run_json_ok(
+        &root,
+        &[
+            "--json",
+            "change",
+            "new",
+            "Tune the ready flag",
+            "--kind",
+            "bug-fix",
+            "--spec",
+            "lib",
+            "--path",
+            "src/lib.rs",
+            "--no-spec-change",
+            "--rationale",
+            "The flag is internal and no contract describes it",
+        ],
+    );
+    let id = created["change"]["id"].as_str().unwrap().to_string();
+    answer_interview(&root, &id);
+    write_artifacts(&root, &id);
+    run_ok(&root, &["change", "approve", &id, "--actor", "Scope owner"]);
+    run_ok(&root, &["change", "start", &id]);
+
+    // The delivery now carries a second meaningful path the change never
+    // declared: a docs file under the meaningful `docs/` prefix.
+    fs::create_dir_all(root.join("docs")).unwrap();
+    fs::write(
+        root.join("docs/NOTES.md"),
+        "# Notes\n\nThe ready flag was tuned.\n",
+    )
+    .unwrap();
+    fs::write(
+        root.join("src/lib.rs"),
+        "pub fn ready() -> bool { false }\n",
+    )
+    .unwrap();
+    git_b(&root, &["add", "."]);
+    git_b(&root, &["commit", "-m", "tune the flag and note it"]);
+
+    run_ok(&root, &["change", "check", &id, "--commit"]);
+    run_ok(
+        &root,
+        &[
+            "change",
+            "review",
+            &id,
+            "--reviewer",
+            "Independent reviewer",
+        ],
+    );
+
+    // AC3: ship-status runs audit's meaningful-paths coverage comparison. The
+    // uncovered path is a blocker, `ready_to_finalize` is false, and the
+    // command exits 1 — in audit's own words.
+    let blocked = run(&root, &["--json", "change", "ship-status", &id]);
+    assert_eq!(
+        blocked.status,
+        Some(1),
+        "a ship-status with a coverage blocker exits 1:\n{}",
+        blocked.text()
+    );
+    let report: Value = serde_json::from_str(&blocked.stdout).unwrap();
+    assert_eq!(
+        report["ready_to_finalize"],
+        json!(false),
+        "the uncovered change is not ready:\n{report}"
+    );
+    let coverage = report["blockers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|blocker| {
+            blocker.as_str().is_some_and(|text| {
+                text.contains("meaningful changed paths are not covered by an active change")
+            })
+        })
+        .unwrap_or_else(|| panic!("ship-status names audit's coverage sentence:\n{report}"))
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert!(
+        coverage.contains("docs/NOTES.md"),
+        "the blocker quotes the uncovered path:\n{coverage}"
+    );
+
+    // The recovery: rescope to cover the note, re-verify, re-review — then
+    // ship-status reports ready as before, with no coverage blocker.
+    run_ok(
+        &root,
+        &[
+            "change",
+            "send-back",
+            &id,
+            "--actor",
+            "Scope owner",
+            "--reason",
+            "cover the delivery's docs note",
+        ],
+    );
+    run_ok(
+        &root,
+        &[
+            "change",
+            "answer",
+            &id,
+            "affected_paths",
+            "src/lib.rs,docs/NOTES.md",
+        ],
+    );
+    run_ok(&root, &["change", "answer", &id, "constraints", "none"]);
+    write_artifacts(&root, &id);
+    run_ok(&root, &["change", "approve", &id, "--actor", "Scope owner"]);
+    run_ok(&root, &["change", "check", &id, "--commit"]);
+    run_ok(
+        &root,
+        &[
+            "change",
+            "review",
+            &id,
+            "--reviewer",
+            "Independent reviewer",
+        ],
+    );
+
+    let ready = run_json_ok(&root, &["--json", "change", "ship-status", &id]);
+    assert_eq!(
+        ready["ready_to_finalize"],
+        json!(true),
+        "the covered change reports ready:\n{ready}"
+    );
+    assert!(
+        ready["blockers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|blocker| !blocker
+                .as_str()
+                .is_some_and(|text| { text.contains("not covered by an active change") })),
+        "no coverage blocker remains:\n{ready}"
+    );
+}
 
 /// The carried-archive sentence (#1191), word for word as
 /// `.github/scripts/archive-readiness.sh` prints it and `pull_request_archive_sentence`
@@ -356,19 +785,10 @@ fn git(root: &Path, args: &[&str]) {
     assert!(
         output.status.success(),
         "git {args:?} failed: {}",
-fn git(root: &Path, args: &[&str]) {
-    let output = Command::new("git")
-        .args(args)
-        .current_dir(root)
-        .output()
-        .unwrap();
-    assert!(
-        output.status.success(),
-        "git {} failed: {}",
-        args.join(" "),
-origin` (with `origin/HEAD`
-/// pointing at it) and whose `HEAD` is a pull-request branch cut from `main` —
-/// the shape the Archive gate reads on CI. The callers own the returned
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
 /// A git project whose `main` is pushed to a bare `origin` (with `origin/HEAD`
 /// pointing at it) and whose `HEAD` is a pull-request branch cut from `main` —
 /// the shape the Archive gate reads on CI. The callers own the returned
@@ -408,7 +828,7 @@ fn pull_request_project() -> (TempDir, TempDir, PathBuf) {
 }
 
 /// The specsync binary with the harness env hygiene the integration tests use.
-fn specsync(root: &Path) -> Command {
+fn specsync_at(root: &Path) -> Command {
     let mut command = Command::cargo_bin("specsync").expect("specsync binary");
     command.env_remove("GITHUB_EVENT_NAME");
     command.env_remove("GITHUB_BASE_REF");
@@ -432,7 +852,7 @@ fn specsync(root: &Path) -> Command {
 /// Run the Archive gate the way `change status` does and return its stdout and
 /// exit status.
 fn gate_output(root: &Path) -> (String, bool) {
-    let output = specsync(root)
+    let output = specsync_at(root)
         .args(["change", "status"])
         .output()
         .expect("run specsync change status");
@@ -663,7 +1083,7 @@ fn a_non_main_base_ref_resolves_archive_detection_when_github_sets_it() {
     );
 
     // With the PR base ref GitHub Actions sets, the carried sentence fires.
-    let output = specsync(&root)
+    let output = specsync_at(&root)
         .env("GITHUB_BASE_REF", "trunk")
         .args(["change", "status"])
         .output()
@@ -763,92 +1183,15 @@ fn change_ship_still_names_the_merge_guidance_on_the_archive_tip() {
             "meaningful_paths": ["src/", ".specsync/sdd.json"],
             "ignored_paths": [".specsync/"],
             "verification_commands": [],
-/// One command run against the fixture, with both streams captured: a refusal
-/// may land in either, and the assertions below quote the entry from both.
-struct Run {
-    status: Option<i32>,
-    stdout: String,
-    stderr: String,
-}
+            "custom_artifacts": {},
+            "principles_file": null
+        }))
+        .unwrap(),
+    )
+    .unwrap();
 
-impl Run {
-    fn text(&self) -> String {
-        format!("{}{}", self.stdout, self.stderr)
-    }
-}
-
-fn run(root: &Path, args: &[&str]) -> Run {
-    let mut command = specsync();
-    command.arg("--root").arg(root);
-    command.args(args);
-    let output = command.output().unwrap();
-    Run {
-        status: output.status.code(),
-        stdout: String::from_utf8_lossy(&output.stdout).into_owned(),
-        stderr: String::from_utf8_lossy(&output.stderr).into_owned(),
-    }
-}
-
-/// A run that must succeed, as text.
-fn run_ok(root: &Path, args: &[&str]) -> String {
-    let run = run(root, args);
-    assert_eq!(
-        run.status,
-        Some(0),
-        "specsync {} failed:\n{}",
-        args.join(" "),
-        run.text()
-    );
-    run.stdout
-}
-
-/// A run that must succeed, as JSON.
-fn run_json_ok(root: &Path, args: &[&str]) -> Value {
-    let stdout = run_ok(root, args);
-    serde_json::from_str(&stdout).unwrap_or_else(|error| {
-        panic!(
-            "specsync {} did not return JSON ({error}):\n{stdout}",
-            args.join(" ")
-        )
-    })
-}
-
-/// A minimal SDD project on git: one spec (`lib`) owning `src/lib.rs`, policy
-/// enabled with `require_change_for_meaningful_files` as the test asks, and a
-/// seed commit so a change's delivery diff has a base. The returned `TempDir`
-/// must outlive the path.
-fn project(require_change_for_meaningful_files: bool) -> (TempDir, PathBuf) {
-    let temp = TempDir::new().unwrap();
-    let root = temp.path().to_path_buf();
-    git(&root, &["init", "-b", "main"]);
-    git(&root, &["config", "user.email", "test@example.com"]);
-    git(&root, &["config", "user.name", "Test"]);
-    git(&root, &["config", "core.autocrlf", "false"]);
-    fs::write(root.join("seed.txt"), "seed\n").unwrap();
-    fs::create_dir_all(root.join("src")).unwrap();
-    fs::write(root.join("src/lib.rs"), "pub fn ready() -> bool { true }\n").unwrap();
-    fs::create_dir_all(root.join("specs/lib")).unwrap();
-    fs::write(root.join("specs/lib/lib.spec.md"), LIB_SPEC).unwrap();
-    fs::create_dir_all(root.join(".specsync")).unwrap();
-    fs::write(
-        root.join(".specsync/sdd.json"),
-        serde_json::to_vec_pretty(&json!({
-            "version": 2,
-            "enabled": true,
-            "require_change_for_meaningful_files": require_change_for_meaningful_files,
-            "meaningful_paths": ["src/", "docs/"],
-            "ignored_paths": [".specsync/"],
-            "verification_commands": ["true"],
-xpect("run specsync");
-        assert!(
-            output.status.success(),
-            "specsync {} failed: {}",
-            args.join(" "),
-            String::from_utf8_lossy(&output.stderr)
-        );
-        String::from_utf8_lossy(&output.s
     fn run(root: &Path, args: &[&str]) -> String {
-        let output = specsync(root).args(args).output().expect("run specsync");
+        let output = specsync_at(root).args(args).output().expect("run specsync");
         assert!(
             output.status.success(),
             "specsync {} failed: {}",
@@ -864,240 +1207,15 @@ xpect("run specsync");
             "change",
             "new",
             "Carry a change through ship on a pull request",
-    git(&root, &["add", "."]);
-    git(&root, &["commit", "-m", "seed"]);
-    (temp, root)
-}
-
-/// The three interview questions every lifecycle fixture answers, so the
-/// approval's definition check passes and the refusal under test is the one
-/// being tested, not a scaffold's.
-fn answer_interview(root: &Path, id: &str) {
-    for (question, answer) in [
-        ("acceptance_criteria", "Affected paths are real paths"),
-        ("public_contract", "no"),
-        ("architecture_risk", "no"),
-    ] {
-        run_ok(root, &["change", "answer", id, question, answer]);
-    }
-}
-
-/// Fill the adaptive artifacts with complete content, as the lifecycle
-/// fixtures do: a scaffold-only artifact is refused before approval.
-fn write_artifacts(root: &Path, id: &str) {
-    let workspace = root.join(".specsync/changes").join(id);
-    let state: Value =
-        serde_json::from_str(&fs::read_to_string(workspace.join("state.json")).unwrap()).unwrap();
-    for artifact in state["selected_artifacts"].as_array().unwrap() {
-        let name = artifact.as_str().unwrap();
-        let content = if name == "tasks" {
-            "# Tasks\n\n- [x] Complete verification preparation.\n"
-        } else if name == "plan" {
-            SUBSTANTIVE_PLAN
-        } else {
-            "# Complete\n\nReviewed lifecycle evidence.\n"
-        };
-        fs::write(workspace.join(format!("{name}.md")), content).unwrap();
-    }
-}
-
-// Verifies REQ-change-178 and REQ-cmd-change-048 (AC1, AC2, AC4, AC5) through
-// the built binary.
-#[test]
-fn an_affected_paths_entry_that_is_not_a_path_is_refused_quoting_the_entry() {
-    let (_temp, root) = project(false);
-
-    // AC1: `change new` refuses an entry that is not an existing repo-relative
-    // path, quoting the entry.
-    let refused = run(
-        &root,
-        &[
-            "--json",
-            "change",
-            "new",
-            "Plant a prose scope",
             "--kind",
             "bug-fix",
             "--spec",
             "lib",
             "--path",
             "src/lib.rs",
-            "--path",
-            "update the docs",
             "--no-spec-change",
             "--rationale",
             "Internal lifecycle behavior only",
-        ],
-    );
-    assert_ne!(
-        refused.status,
-        Some(0),
-        "change new accepted a prose entry:\n{}",
-        refused.text()
-    );
-    assert!(
-        refused
-            .text()
-            .contains("affected_paths entry is not a path: 'update the docs'"),
-        "the refusal quotes the entry:\n{}",
-        refused.text()
-    );
-
-    // A semicolon and a parenthesis are prose too — still refused at new.
-    let refused_prose = run(
-        &root,
-        &[
-            "--json",
-            "change",
-            "new",
-            "Plant more prose",
-            "--kind",
-            "bug-fix",
-            "--spec",
-            "lib",
-            "--path",
-            "docs; cleanup (later)",
-            "--no-spec-change",
-            "--rationale",
-            "Internal lifecycle behavior only",
-        ],
-    );
-    assert_ne!(
-        refused_prose.status,
-        Some(0),
-        "change new accepted a semicolon-and-parenthesis entry:\n{}",
-        refused_prose.text()
-    );
-    assert!(
-        refused_prose
-            .text()
-            .contains("affected_paths entry is not a path: 'docs; cleanup (later)'"),
-        "the refusal quotes the entry:\n{}",
-        refused_prose.text()
-    );
-
-    // AC5: real files and allowed directory prefixes pass unchanged.
-    let created = run_json_ok(
-        &root,
-        &[
-            "--json",
-            "change",
-            "new",
-            "Scope real paths",
-            "--kind",
-            "bug-fix",
-            "--spec",
-            "lib",
-            "--path",
-            "src/lib.rs",
-            "--path",
-            "src/",
-            "--no-spec-change",
-            "--rationale",
-            "Internal lifecycle behavior only",
-        ],
-    );
-    let id = created["change"]["id"].as_str().unwrap().to_string();
-    answer_interview(&root, &id);
-    write_artifacts(&root, &id);
-
-    // The draft now holds entries `change new` would have refused — the state
-    // an existing record holds until its definition is edited or re-validated
-    // at ready (REQ-change-178). Plant them in state.json, the way the field
-    // reports found them.
-    let state_path = root.join(".specsync/changes").join(&id).join("state.json");
-    let mut state: Value = serde_json::from_str(&fs::read_to_string(&state_path).unwrap()).unwrap();
-    state["affected_paths"] = json!([
-        "src/lib.rs",
-        "update the docs and ship it",
-        "docs; cleanup (later)"
-    ]);
-    fs::write(&state_path, serde_json::to_vec_pretty(&state).unwrap()).unwrap();
-
-    // AC2: the pre-approval list — `change approve --dry-run`, which
-    // `change ready` surfaces — names a finding quoting the entry, before any
-    // approval.
-    let dry = run(&root, &["change", "approve", &id, "--dry-run"]);
-    assert_ne!(
-        dry.status,
-        Some(0),
-        "the dry run would approve a prose scope:\n{}",
-        dry.text()
-    );
-    assert!(
-        dry.text()
-            .contains("affected_paths entry is not a path: 'update the docs and ship it'"),
-        "the dry-run finding quotes the entry:\n{}",
-        dry.text()
-    );
-
-    // AC4: approve output warns the prose entries look like prose, not a path.
-    assert!(
-        dry.text().contains(
-            "affected_paths entry looks like prose, not a path: 'update the docs and ship it'"
-        ),
-        "approve warns the prose entry:\n{}",
-        dry.text()
-    );
-    assert!(
-        dry.text()
-            .contains("affected_paths entry looks like prose, not a path: 'docs; cleanup (later)'"),
-        "approve warns the prose entry:\n{}",
-        dry.text()
-    );
-
-    // The real approval walks the same checks and refuses in the same words.
-    let approved = run(&root, &["change", "approve", &id, "--actor", "Scope owner"]);
-    assert_ne!(
-        approved.status,
-        Some(0),
-        "change approve accepted a prose scope:\n{}",
-        approved.text()
-    );
-    assert!(
-        approved
-            .text()
-            .contains("affected_paths entry is not a path: 'update the docs and ship it'"),
-        "the approval refusal quotes the entry:\n{}",
-        approved.text()
-    );
-
-    // AC4: check output warns too, before the check's own outcome.
-    let checked = run(&root, &["change", "check", &id]);
-    assert!(
-        checked.text().contains(
-            "affected_paths entry looks like prose, not a path: 'update the docs and ship it'"
-        ),
-        "check warns the prose entry:\n{}",
-        checked.text()
-    );
-}
-
-// Verifies REQ-cmd-change-049 (AC3) through the built binary: ship-status runs
-// the same meaningful-paths coverage comparison `change audit --strict` runs.
-#[test]
-fn ship_status_names_uncovered_meaningful_paths_as_a_blocker_and_exits_1() {
-    let (_temp, root) = project(true);
-
-    // The change scopes only src/lib.rs; the policy requires a change for
-    // meaningful files, so audit's comparison governs readiness.
-    let created = run_json_ok(
-        &root,
-        &[
-            "--json",
-            "change",
-            "new",
-            "Tune the ready flag",
-pect("read changes")
-        .filter_map(|entry| entry.ok())
-        .map(|entry| entry.file_name().to_string_lossy().into_owned())
-        .next()
-        .expect("exactly one change workspace");
-
-    for (question, answer) in [
-        (
-            "acceptance_criteria",
-            "The archive tip keeps the me            "Internal lifecycle behavior only",
         ],
     );
     let changes = root.join(".specsync/changes");
@@ -1143,39 +1261,13 @@ pect("read changes")
     git(&root, &["commit", "-qm", "implement"]);
     run(&root, &["change", "check", &id, "--commit"]);
     run(
-            "The flag is internal and no contract describes it",
-        ],
-    );
-    let id = created["change"]["id"].as_str().unwrap().to_string();
-    answer_interview(&root, &id);
-    write_artifacts(&root, &id);
-    run_ok(&root, &["change", "approve", &id, "--actor", "Scope owner"]);
-    run_ok(&root, &["change", "start", &id]);
-
-    // The delivery now carries a second meaningful path the change never
-    // declared: a docs file under the meaningful `docs/` prefix.
-    fs::create_dir_all(root.join("docs")).unwrap();
-    fs::write(
-        root.join("docs/NOTES.md"),
-        "# Notes\n\nThe ready flag was tuned.\n",
-    )
-    .unwrap();
-    fs::write(
-        root.join("src/lib.rs"),
-        "pub fn ready() -> bool { false }\n",
-    )
-    .unwrap();
-    git(&root, &["add", "."]);
-    git(&root, &["commit", "-m", "tune the flag and note it"]);
-
-    run_ok(&root, &["change", "check", &id, "--commit"]);
-    run_ok(
-sync change ship");
-    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
-    assert!(
-        output.status.success(),
-        "change ship must finalize the carried change: {stdout}{}",
-        String::from_utf8_lossy(            "Independent",
+        &root,
+        &[
+            "change",
+            "review",
+            &id,
+            "--reviewer",
+            "Independent",
             "--verdict",
             "pass",
         ],
@@ -1183,7 +1275,7 @@ sync change ship");
 
     // The ship itself: no --push and no --wait, so the ready next action is
     // the push/wait/merge guidance, on the archive tip of a carried PR.
-    let output = specsync(&root)
+    let output = specsync_at(&root)
         .args(["--json", "change", "ship", &id])
         .output()
         .expect("run specsync change ship");
@@ -1207,95 +1299,5 @@ sync change ship");
     assert!(
         root.join(".specsync/archive/changes").is_dir(),
         "the change must be archived on the tip: {stdout}"
-            "Independent reviewer",
-        ],
     );
-
-    // AC3: ship-status runs audit's meaningful-paths coverage comparison. The
-    // uncovered path is a blocker, `ready_to_finalize` is false, and the
-    // command exits 1 — in audit's own words.
-    let blocked = run(&root, &["--json", "change", "ship-status", &id]);
-    assert_eq!(
-        blocked.status,
-        Some(1),
-        "a ship-status with a coverage blocker exits 1:\n{}",
-        blocked.text()
-    );
-    let report: Value = serde_json::from_str(&blocked.stdout).unwrap();
-    assert_eq!(
-        report["ready_to_finalize"],
-        json!(false),
-        "the uncovered change is not ready:\n{report}"
-    );
-    let coverage = report["blockers"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|blocker| {
-            blocker.as_str().is_some_and(|text| {
-                text.contains("meaningful changed paths are not covered by an active change")
-            })
-        })
-        .unwrap_or_else(|| panic!("ship-status names audit's coverage sentence:\n{report}"))
-        .as_str()
-        .unwrap()
-        .to_string();
-    assert!(
-        coverage.contains("docs/NOTES.md"),
-        "the blocker quotes the uncovered path:\n{coverage}"
-    );
-
-    // The recovery: rescope to cover the note, re-verify, re-review — then
-    // ship-status reports ready as before, with no coverage blocker.
-    run_ok(
-        &root,
-        &[
-            "change",
-            "send-back",
-            &id,
-            "--actor",
-            "Scope owner",
-            "--reason",
-            "cover the delivery's docs note",
-        ],
-    );
-    run_ok(
-        &root,
-        &[
-            "change",
-            "answer",
-            &id,
-            "affected_paths",
-            "src/lib.rs,docs/NOTES.md",
-        ],
-    );
-    run_ok(&root, &["change", "answer", &id, "constraints", "none"]);
-    write_artifacts(&root, &id);
-    run_ok(&root, &["change", "approve", &id, "--actor", "Scope owner"]);
-    run_ok(&root, &["change", "check", &id, "--commit"]);
-    run_ok(
-        &root,
-        &[
-            "change",
-            "review",
-            &id,
-            "--reviewer",
-            "Independent reviewer",
-        ],
-    );
-
-    let ready = run_json_ok(&root, &["--json", "change", "ship-status", &id]);
-    assert_eq!(
-        ready["ready_to_finalize"],
-        json!(true),
-        "the covered change reports ready:\n{ready}"
-    );
-    assert!(
-        ready["blockers"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .all(|blocker| !blocker
-                .as_str()
-                .is_some_and(|text| { text.contains("not covered by an active change") })),
-        "no coverage blocker remains:\n{ready}"
+}

@@ -1,6 +1,6 @@
 ---
 id: ship-status-coverage-selects-the-audit-base-policy-so-the-two-gates-agree
-state: verifying
+state: archived
 type: bug_fix
 base_commit: 5cb1f65c0b41d0b2d0c0d5a810200d2e72c78723
 ---

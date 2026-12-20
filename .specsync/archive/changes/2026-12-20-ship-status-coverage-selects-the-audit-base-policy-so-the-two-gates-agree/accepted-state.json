@@ -7,11 +7,11 @@
   "title": "Ship-status coverage selects the audit base policy so the two gates agree",
   "description": "ship-status coverage selects the audit base policy so the two gates agree",
   "kind": "bug_fix",
-  "state": "verifying",
+  "state": "accepted",
   "canonical_applied": true,
   "base_commit": "5cb1f65c0b41d0b2d0c0d5a810200d2e72c78723",
   "created_at": 1797793822,
-  "updated_at": 1797803394,
+  "updated_at": 1797803433,
   "affected_specs": [
     "cmd_change",
     "change"

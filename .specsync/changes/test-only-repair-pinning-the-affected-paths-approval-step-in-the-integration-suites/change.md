@@ -1,6 +1,6 @@
 ---
 id: test-only-repair-pinning-the-affected-paths-approval-step-in-the-integration-suites
-state: draft
+state: verifying
 type: bug_fix
 base_commit: 3c79d197c35333561ba01b371d6716e5b376eaf9
 ---

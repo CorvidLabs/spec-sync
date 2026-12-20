@@ -1,16 +1,17 @@
 {
   "schema_version": 1,
-  "workflow_version": 2,
+  "workflow_version": 3,
   "workflow_origin_version": 2,
   "id": "test-only-repair-pinning-the-affected-paths-approval-step-in-the-integration-suites",
   "slug": "test-only-repair-pinning-the-affected-paths-approval-step-in-the-integration-suites",
   "title": "Test-only repair pinning the affected_paths approval step in the integration suites",
   "description": "test-only repair pinning the affected_paths approval step in the integration suites",
   "kind": "bug_fix",
-  "state": "draft",
+  "state": "verifying",
+  "canonical_applied": true,
   "base_commit": "3c79d197c35333561ba01b371d6716e5b376eaf9",
   "created_at": 1797763757,
-  "updated_at": 1797763775,
+  "updated_at": 1797782343,
   "affected_specs": [
     "change"
   ],

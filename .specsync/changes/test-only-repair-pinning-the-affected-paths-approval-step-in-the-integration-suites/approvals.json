@@ -1,4 +1,49 @@
 {
-  "approvals": [],
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "leif",
+      "timestamp": 1797782319,
+      "digest": "acea551ac8cb76c4d7e8ba3c89f07f49cb7eb266a167a82f86585624ec8f3242",
+      "note": null,
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "test-only-repair-pinning-the-affected-paths-approval-step-in-the-integration-suites",
+        "title": "Test-only repair pinning the affected_paths approval step in the integration suites",
+        "description": "test-only repair pinning the affected_paths approval step in the integration suites",
+        "kind": "bug_fix",
+        "affected_specs": [
+          "change"
+        ],
+        "affected_paths": [
+          "tests/integration/approve_dry_run.rs",
+          "tests/integration/change.rs",
+          "tests/integration/comment.rs",
+          "tests/integration/doctor.rs",
+          "tests/integration/stale_input_refusals.rs"
+        ],
+        "no_spec_change": true,
+        "no_spec_change_rationale": "PR #1199 CI repair: fix-1190 added ApprovalStep::AffectedPaths but 13 integration tests pin the old 13-step list and fixtures declared nonexistent paths; test-only repair restores green. No spec text changes: the pins encode existing shipped behavior.",
+        "acceptance_criteria": [
+          "The 21 formerly failing integration tests pass: the CHECKS pin holds 14 entries with affected_paths after definition, every no-spec-change fixture declares paths that exist as files, and the full integration suite runs 830 passed / 0 failed on the pinned toolchain."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {},
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "leif",
+        "words": "Approve scope",
+        "where": "pi chat 01a289c2, ~08:50 MT, answered to t1x6 (hc), relayed via t1x6 hc message",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated)"
+      }
+    }
+  ],
   "reopenings": []
 }

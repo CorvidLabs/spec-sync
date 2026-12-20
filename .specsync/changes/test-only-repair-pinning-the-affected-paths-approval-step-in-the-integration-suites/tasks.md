@@ -9,4 +9,4 @@ artifact: tasks
 - [x] Repair the 15 fixtures that declared nonexistent affected paths (3c79d197).
 - [x] Move the production-source vehicle fixture to a docs path (3c79d197).
 - [x] Verify: integration 830/0, bin specsync 3383/0/2 ignored, fmt clean (pinned toolchain).
-- [ ] Land as a PR comment on #1199 with the root-cause disclosure (orchestrator).
+- [x] Land as a PR comment on #1199 with the root-cause disclosure (orchestrator) — posted as issuecomment-7885205896 before this workspace existed.

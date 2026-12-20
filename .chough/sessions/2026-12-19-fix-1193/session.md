@@ -5,7 +5,7 @@ aliases: [fix-1193]
 objective: "Fix 1193: review staleness ignores .chough/sessions/ like verification does"
 intent_scope: change
 modules: []
-stage: plan
+stage: build
 stage_status: active
 iteration: 1
 callers: []
@@ -23,7 +23,7 @@ bugs: []
 blockers: []
 waiting_on_human: []
 run_consents: []
-next: "Gate \"Approve the scope of fix-1193: REQ-cmd-change-050 (review staleness ignores .chough/archive/, .chough/bugs/ and .chough/sessions/ — the same set verification ignores, single shared source; sessions-only commits no longer stale a review, product-file commits still do)\" closed (approved); run `chough stage advance` to move on."
+next: Continue build
 ---
 # Fix 1193: review staleness ignores .chough/sessions/ like verification does
 
@@ -104,3 +104,32 @@ also paraphrased the question; verbatim: "3. fix-1193 scope (spec-sync) —
 review staleness ignore-set?" — Leif selected "Approve as scoped
 (Recommended)", his own selection in his own chat. Recorded here so the
 citation resolves exactly; nothing rewritten.
+- 2026-12-20T03:16:02Z · direct-native-write · plan → plan · fix-1193's lifecycle records changed outside Chough: state.json changed, verification.json changed, verification-attempts.json changed; state stays verifying ^t-cfe023
+  - native_change: fix-1193
+  - revision: 5b4add3e1081f32aae69594ee9a52b1a9c51c770
+  - direct_write:
+    - change: fix-1193
+    - files:
+      - state.json: changed
+      - verification.json: changed
+      - verification-attempts.json: changed
+    - before_state: verifying
+    - after_state: verifying
+  - by: unknown agent (hc t27g)
+- 2026-12-20T03:16:02Z · direct-native-write · plan → plan · fix-1193's lifecycle records changed outside Chough: state.json changed, verification.json changed, verification-attempts.json changed; state stays verifying ^t-50589a
+  - native_change: fix-1193
+  - revision: 5b4add3e1081f32aae69594ee9a52b1a9c51c770
+  - direct_write:
+    - change: fix-1193
+    - files:
+      - state.json: changed
+      - verification.json: changed
+      - verification-attempts.json: changed
+    - before_state: verifying
+    - after_state: verifying
+  - by: unknown agent (hc t27g)
+- 2026-12-20T03:16:02Z · advance · plan → build · native:verifying ^t-b20028
+  - native_change: fix-1193
+  - gate: native:verifying
+  - revision: 5b4add3e1081f32aae69594ee9a52b1a9c51c770
+  - by: unknown agent (hc t27g)

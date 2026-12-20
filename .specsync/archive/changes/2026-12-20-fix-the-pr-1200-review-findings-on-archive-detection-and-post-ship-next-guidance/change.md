@@ -1,6 +1,6 @@
 ---
 id: fix-the-pr-1200-review-findings-on-archive-detection-and-post-ship-next-guidance
-state: verifying
+state: archived
 type: bug_fix
 base_commit: 34be727002e84329a3a4c76fafae9ca99ca12f67
 ---

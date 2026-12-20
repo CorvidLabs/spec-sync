@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "fix-the-pr-1200-review-findings-on-archive-detection-and-post-ship-next-guidance",
+  "implementation_commit": "8792eb363285128940ce09f2fe4ded766cc91ca3",
+  "implementation_tree": "c8682f9d0df3fbb74f9fb7a8eada019b93961df9",
+  "contract_digest": "5c9e2cff2753d833679675d292f52df42cf91c6a70bc578648090c67d2e21b1a",
+  "workspace_digest": "421fe61daf820a7a96b2f652d29bd998c05a8424656ef11afd80501406d39643",
+  "closing_digest": "8e3d3a631523284e087ec0413a469b97643a4058af4749ab9824ca55d5a52714",
+  "review_digest": "0a596dc30478c60c13e42cc6469c93c5f2eb13966da59654e566fcb3e88b3dea",
+  "finalization_digest": "815c37f6a0dd1f351cb91ce3c36ae49a0bc887f92c00812cf9a3ebbd62b4934e",
+  "timestamp": 1797803067
+}

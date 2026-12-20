@@ -7,11 +7,11 @@
   "title": "Fix the PR 1200 review findings on archive detection and post-ship next guidance",
   "description": "fix the PR 1200 review findings on archive detection and post-ship next guidance",
   "kind": "bug_fix",
-  "state": "verifying",
+  "state": "archived",
   "canonical_applied": true,
   "base_commit": "34be727002e84329a3a4c76fafae9ca99ca12f67",
   "created_at": 1797788689,
-  "updated_at": 1797803030,
+  "updated_at": 1797803072,
   "affected_specs": [
     "cmd_change"
   ],

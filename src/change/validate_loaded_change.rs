@@ -1466,19 +1466,28 @@ fn uncovered_meaningful_paths(
 /// `None` when coverage passes or the policy does not require it. `change
 /// ship-status` calls this, so readiness and audit can never disagree about
 /// coverage.
+///
+/// The policy is selected the way audit selects it — [`governing_policy`] over
+/// the current policy and [`policy_at_comparison_base`]: when the delivery
+/// disabled SDD or turned off `require_change_for_meaningful_files` after the
+/// comparison base required coverage, the enabled base policy governs and this
+/// helper reports the same uncovered paths audit reports instead of skipping
+/// the check (Codex P2 on #1199).
 pub fn meaningful_paths_coverage_blocker(root: &Path) -> Result<Option<String>, String> {
-    let Some(policy) = load_policy_checked(root)? else {
+    let current_policy = load_policy_checked(root)?;
+    let base_policy = policy_at_comparison_base(root)?;
+    let Some(policy) = governing_policy(current_policy.as_ref(), base_policy.as_ref()) else {
         return Ok(None);
     };
-    if !policy.enabled || !policy.require_change_for_meaningful_files {
+    if !policy.require_change_for_meaningful_files {
         return Ok(None);
     }
     let records = list_changes_checked(root)?;
-    let paths = uncovered_meaningful_paths(root, &policy, &records)?;
+    let paths = uncovered_meaningful_paths(root, policy, &records)?;
     if paths.is_empty() {
         Ok(None)
     } else {
-        Ok(Some(uncovered_paths_error(&policy, &paths)))
+        Ok(Some(uncovered_paths_error(policy, &paths)))
     }
 }
 

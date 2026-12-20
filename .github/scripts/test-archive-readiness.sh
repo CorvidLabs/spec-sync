@@ -225,6 +225,114 @@ set -e
     exit 1
 }
 
+# ── #1200: a nested-root Action run must not double the pathspec ─────────
+# The gate runs `git diff` with cwd=root, and `git diff` resolves pathspecs
+# relative to the current directory, so prefixing `rev-parse --show-prefix`
+# looked for `sub/sub/.specsync/archive/` and misreported an archive-adding
+# pull request with the no-change advice. The Rust producer uses the plain
+# cwd-relative path; the two must agree (#1184's parity intent).
+nested_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp" "$upstream" "$carried_dir" "$nested_dir"' EXIT
+git init -q --bare -b main "$nested_dir/origin.git"
+mkdir -p "$nested_dir/work"
+nested="$nested_dir/work"
+git -C "$nested" init -q -b main
+git -C "$nested" config user.email archive@specsync.dev
+git -C "$nested" config user.name "Archive check"
+mkdir -p "$nested/sub"
+printf 'seed\n' >"$nested/sub/README.md"
+git -C "$nested" add sub
+git -C "$nested" commit -qm seed
+git -C "$nested" remote add origin "$nested_dir/origin.git"
+git -C "$nested" push -q origin main
+git -C "$nested" remote set-head origin main
+git -C "$nested" fetch -q origin
+git -C "$nested" checkout -q -b nested-carried-pr
+
+# The carried branch adds an archive package under the nested root.
+printf 'code\n' >"$nested/sub/src.rs"
+git -C "$nested" add sub
+git -C "$nested" commit -qm "implement the carried change"
+mkdir -p "$nested/sub/.specsync/archive/changes/2026-12-20-nested-carried"
+printf '{"id":"nested-carried","state":"archived","workflow_version":2}\n' \
+    >"$nested/sub/.specsync/archive/changes/2026-12-20-nested-carried/state.json"
+git -C "$nested" add sub
+git -C "$nested" commit -qm "chore(lifecycle): archive nested-carried"
+
+set +e
+output="$("$script" "$nested/sub" 2>&1)"
+status=$?
+set -e
+[[ "$status" -eq 0 ]] || { echo "nested carried archive must still exit 0, got ($status): $output" >&2; exit 1; }
+[[ "$output" == "$carried_sentence" ]] || {
+    echo "nested-root carried archive was misreported (doubled pathspec?): $output" >&2
+    echo "want: $carried_sentence" >&2
+    exit 1
+}
+
+# ── #1200: a non-main PR base ref with no origin/HEAD ─────────────────────
+# A shallow Actions checkout of a `trunk`-based PR has no origin/HEAD, no
+# origin/main, and no origin/master. GITHUB_BASE_REF — which GitHub sets for
+# every pull_request* event and `pull_request_diff_base` already honors —
+# resolves the diff ref when origin/<base> is present. Without it nothing is
+# provable and the zero-change advice stays: an unprovable claim gets no new
+# sentence.
+trunk_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp" "$upstream" "$carried_dir" "$nested_dir" "$trunk_dir"' EXIT
+git init -q --bare -b trunk "$trunk_dir/origin.git"
+mkdir -p "$trunk_dir/project"
+trunk_project="$trunk_dir/project"
+git -C "$trunk_project" init -q -b trunk
+git -C "$trunk_project" config user.email archive@specsync.dev
+git -C "$trunk_project" config user.name "Archive check"
+printf 'seed\n' >"$trunk_project/README.md"
+git -C "$trunk_project" add README.md
+git -C "$trunk_project" commit -qm seed
+git -C "$trunk_project" remote add origin "$trunk_dir/origin.git"
+git -C "$trunk_project" push -q origin trunk
+git -C "$trunk_project" fetch -q origin
+# A shallow Actions checkout has no origin/HEAD; `git fetch` would otherwise
+# set it from the remote's HEAD, so delete it here.
+git -C "$trunk_project" remote set-head origin --delete >/dev/null
+git -C "$trunk_project" checkout -q -b trunk-carried-pr
+
+printf 'code\n' >"$trunk_project/src.rs"
+git -C "$trunk_project" add src.rs
+git -C "$trunk_project" commit -qm "implement the carried change"
+mkdir -p "$trunk_project/.specsync/archive/changes/2026-12-20-trunk-carried"
+printf '{"id":"trunk-carried","state":"archived","workflow_version":2}\n' \
+    >"$trunk_project/.specsync/archive/changes/2026-12-20-trunk-carried/state.json"
+git -C "$trunk_project" add .specsync/archive
+git -C "$trunk_project" commit -qm "chore(lifecycle): archive trunk-carried"
+
+# The PR base ref resolves the diff: the carried sentence fires.
+unset GITHUB_BASE_REF
+export GITHUB_BASE_REF=trunk
+set +e
+output="$("$script" "$trunk_project" 2>&1)"
+status=$?
+set -e
+[[ "$status" -eq 0 ]] || { echo "trunk carried archive must still exit 0, got ($status): $output" >&2; exit 1; }
+[[ "$output" == "$carried_sentence" ]] || {
+    echo "non-main base ref was not resolved: $output" >&2
+    echo "want: $carried_sentence" >&2
+    exit 1
+}
+
+# Without the variable there is still no provable default branch, and the
+# zero-change advice stays.
+unset GITHUB_BASE_REF
+set +e
+output="$("$script" "$trunk_project" 2>&1)"
+status=$?
+set -e
+[[ "$status" -eq 0 ]] || { echo "zero-change gate must exit 0, got ($status): $output" >&2; exit 1; }
+[[ "$output" == "$zero_sentence" ]] || {
+    echo "got: $output" >&2
+    echo "want: $zero_sentence" >&2
+    exit 1
+}
+
 # Sentence parity (#1184's constraint): both sentences live word for word in
 # src/commands/change.rs, as single-line constants.
 repo_root="$(cd "$(dirname "$0")/../.." && pwd)"

@@ -18,6 +18,7 @@ shopt -s nullglob
 
 python3 - "$root" <<'PY'
 import json
+import os
 import re
 import stat
 import subprocess
@@ -125,25 +126,56 @@ def archived_upstream(change_id):
     return False
 
 
+def pull_request_diff_reference():
+    """The ref the #1191 diff runs against (#1200).
+
+    The remote default branch when Git can name it; otherwise the pull
+    request's base ref, which GitHub Actions sets as GITHUB_BASE_REF for every
+    pull_request* event and `pull_request_diff_base` already honors. A shallow
+    checkout of a non-main/master base (e.g. `trunk`) has no origin/HEAD, no
+    origin/main, and no origin/master, so without this fallback an
+    archive-adding pull request would be misread as a zero-change one. An
+    unset or unfetchable base still answers None: an unprovable claim gets no
+    new sentence. `archived_upstream` keeps the narrower remote-default test
+    of #902 on purpose. The Rust producer mirrors this in
+    `pull_request_diff_reference` in src/commands/change.rs.
+    """
+    reference = remote_default_ref()
+    if reference is not None:
+        return reference
+    branch = (os.environ.get("GITHUB_BASE_REF") or "").strip()
+    if not branch:
+        return None
+    candidate = "origin/" + branch
+    if git_text("rev-parse", "--verify", candidate) is None:
+        return None
+    return candidate
+
+
 def pull_request_adds_archives():
     """The #1191 test: does the pull request's diff add archive files?
 
     A change the pull request carried and shipped ends as a package under
     `.specsync/archive/` in the diff and an empty `.specsync/changes/`: the
-    archive tip. The three-dot diff against the remote default branch is the
-    pull request's diff. Without a visible default branch, or when Git cannot
-    answer, the answer is False — an unprovable claim gets no new sentence.
+    archive tip. The three-dot diff against the pull request's diff base
+    (`pull_request_diff_reference`) is the pull request's diff. Without a
+    visible base ref, or when Git cannot answer, the answer is False — an
+    unprovable claim gets no new sentence.
     The same test is `pull_request_adds_archive_files` in src/commands/change.rs.
     """
-    reference = remote_default_ref()
+    reference = pull_request_diff_reference()
     if reference is None:
         return False
-    prefix = git_text("rev-parse", "--show-prefix")
-    if prefix is None:
-        return False
+    # `git diff` resolves pathspecs against the current directory (the script
+    # runs Git with cwd=root), so the plain `.specsync/archive/` is the path
+    # under this root. Prefixing `rev-parse --show-prefix` here doubled the
+    # path for a nested root (`sub/sub/.specsync/archive/`) and misreported a
+    # pull request that added an archive with the no-change advice (#1200).
+    # The `ls-tree --full-tree` call in `archived_upstream` needs the prefix;
+    # this one does not.
     listing = git_text(
         "diff", "--name-only", "--diff-filter=A",
-        f"{reference}...HEAD", "--", prefix.strip() + ".specsync/archive/",
+        f"{reference}...HEAD", "--", ".specsync/archive/",
     )
     return bool((listing or "").strip())
 

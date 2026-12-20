@@ -5,7 +5,7 @@ aliases: [fix-1190]
 objective: "Fix 1190: affected_paths must be real paths — validate at change new/ready, ship-status runs audit's coverage check"
 intent_scope: change
 modules: []
-stage: accept
+stage: done
 stage_status: active
 iteration: 1
 callers: []
@@ -19,13 +19,9 @@ files: []
 observations: []
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: Implementation review of fix-1190 (affected_paths real-path validation, narrowed scope)
-    holds: accept
-    drives: review
-    opened: 2026-12-20T05:02:30Z
+waiting_on_human: []
 run_consents: []
-next: Continue accept
+next: Continue done
 ---
 # Fix 1190: affected_paths must be real paths — validate at change new/ready, ship-status runs audit's coverage check
 
@@ -39,6 +35,7 @@ Fix 1190: affected_paths must be real paths — validate at change new/ready, sh
 
 - 0xLeif decided "Approve the scope of fix-1190: REQ-change-178 + REQ-cmd-change-048 (affected_paths must be existing repo-relative paths or allowed existing directory prefixes — refuse at change new, finding at change ready, prose entries warn at approve/check) and REQ-cmd-change-049 (ship-status runs audit's meaningful-paths coverage check and reports ready only when coverage passes, naming uncovered paths as a blocker)": "I approve and yes let's try those" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 12:29 America/Denver — Leif approved wave-2 batch 1 (t27g report in chat: chough #543, spec-sync #1190, #1193, hi #28 rider); this is batch item 2's scope gate, text relayed verbatim in t27g's 13:5x report and matches the plan item); recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi); a relayed claim, not authenticated; ran specsync change approve fix-1190 as 0xLeif
 - 0xLeif decided "Implementation review of fix-1190 (affected_paths real-path validation)": "Pass + ship (Recommended)" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 ~22:10 America/Denver, t1x6 interview — same decision relayed; this gate was opened pre-narrow and is superseded by the narrowed-scope gate (mechanical send-back, delta byte-identical); decision unchanged); recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi); a relayed claim, not authenticated; ran specsync change review fix-1190 as 0xLeif with verdict pass
+- 0xLeif decided "Implementation review of fix-1190 (affected_paths real-path validation, narrowed scope)": "Pass + ship (Recommended)" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 ~22:10 America/Denver, t1x6 interview ('Chough fix-1190 — pass both review gates and ship?') relayed to session 2026-12-19-fix-1190; narrow send-back disclosed in the re-approval; waiver citations stand); recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi); a relayed claim, not authenticated; the scoped review of fix-1190 was already current, so no review ran
 
 ## What was verified
 
@@ -160,4 +157,18 @@ requirements live. Filed upstream as a spec-sync issue (repo owner's call).
     - recorded_by: GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)
     - native: specsync change review fix-1190
     - actor: 0xLeif
+  - by: unknown agent (hc t1x6)
+- 2026-12-20T05:06:25Z · gate-closed · accept → accept · Implementation review of fix-1190 (affected_paths real-path validation, narrowed scope) ^t-ecf26c
+  - native_change: fix-1190
+  - revision: 9da5794bb1eb6497fede6065b4bdc29d79a5ec1c
+  - relayed_by:
+    - decided_by: 0xLeif
+    - words: Pass + ship (Recommended)
+    - where: pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 ~22:10 America/Denver, t1x6 interview ('Chough fix-1190 — pass both review gates and ship?') relayed to session 2026-12-19-fix-1190; narrow send-back disclosed in the re-approval; waiver citations stand
+    - recorded_by: GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)
+  - by: unknown agent (hc t1x6)
+- 2026-12-20T05:06:28Z · advance · accept → done · native:archived ^t-8609b7
+  - native_change: fix-1190
+  - gate: native:archived
+  - revision: 9da5794bb1eb6497fede6065b4bdc29d79a5ec1c
   - by: unknown agent (hc t1x6)

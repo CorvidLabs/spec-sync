@@ -19,7 +19,11 @@ files: []
 observations: []
 bugs: []
 blockers: []
-waiting_on_human: []
+waiting_on_human:
+  - gate: Implementation review of fix-1190 (affected_paths real-path validation)
+    holds: accept
+    drives: review
+    opened: 2026-12-20T05:01:27Z
 run_consents: []
 next: Continue accept
 ---
@@ -110,3 +114,9 @@ requirements live. Filed upstream as a spec-sync issue (repo owner's call).
   - gate: native:verifying
   - revision: e60aa231c5f495ab09dc8744a5ce46f2d08b247e
   - by: unknown agent (hc t27g)
+- 2026-12-20T05:01:27Z · gate-opened · accept → accept · Implementation review of fix-1190 (affected_paths real-path validation) ^t-ef9e84
+  - native_change: fix-1190
+  - revision: 37410e2fe313c1e812bb3a0e95a920f16772618b
+  - holds: accept
+  - drives: review
+  - by: unknown agent (hc t1x6)

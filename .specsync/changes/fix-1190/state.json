@@ -11,17 +11,24 @@
   "canonical_applied": true,
   "base_commit": "e646d7a1399d88e7b00c238341ce7b69c1daa3de",
   "created_at": 1797712634,
-  "updated_at": 1797741874,
+  "updated_at": 1797742931,
   "affected_specs": [
     "cmd_change",
     "change"
   ],
   "affected_paths": [
-    "src/",
-    "tests/",
-    ".chough/cases/",
+    ".chough/cases/cmd_change.fix-1190-affected-paths.cases.toml",
+    "specs/change/requirements.md",
     "specs/cmd_change/requirements.md",
-    "specs/change/requirements.md"
+    "src/change/approval_checks.rs",
+    "src/change/sdd_version.rs",
+    "src/change/validate_loaded_change.rs",
+    "src/change_tests/approval_dry_run.rs",
+    "src/change_tests/approve_rejects_a_declared_path_owned_by_an_undeclared_module.rs",
+    "src/change_tests/semantic_application_resolves_registry_backed_canonical_paths.rs",
+    "src/change_tests/verification_ignored_paths.rs",
+    "src/commands/change.rs",
+    "tests/cmd_change.rs"
   ],
   "no_spec_change": false,
   "no_spec_change_rationale": null,

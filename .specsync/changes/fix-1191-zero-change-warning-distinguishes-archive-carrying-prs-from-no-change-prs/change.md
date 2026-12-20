@@ -1,6 +1,6 @@
 ---
 id: fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs
-state: approved
+state: verifying
 type: feature
 base_commit: e646d7a1399d88e7b00c238341ce7b69c1daa3de
 ---

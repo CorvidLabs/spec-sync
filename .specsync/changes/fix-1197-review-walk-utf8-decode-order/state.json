@@ -1,16 +1,17 @@
 {
   "schema_version": 1,
-  "workflow_version": 2,
+  "workflow_version": 3,
   "workflow_origin_version": 2,
   "id": "fix-1197-review-walk-utf8-decode-order",
   "slug": "fix-1197-review-walk-utf8-decode-order",
   "title": "Fix-1197-review-walk-utf8-decode-order",
   "description": "fix-1197-review-walk-utf8-decode-order",
   "kind": "bug_fix",
-  "state": "draft",
+  "state": "verifying",
+  "canonical_applied": true,
   "base_commit": "b5cd598a350c54a3d97f49b855104aa130191bb8",
   "created_at": 1797788064,
-  "updated_at": 1797790627,
+  "updated_at": 1797802733,
   "affected_specs": [
     "cmd_change",
     "change"

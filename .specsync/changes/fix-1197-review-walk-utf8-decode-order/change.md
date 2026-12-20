@@ -1,6 +1,6 @@
 ---
 id: fix-1197-review-walk-utf8-decode-order
-state: draft
+state: verifying
 type: bug_fix
 base_commit: b5cd598a350c54a3d97f49b855104aa130191bb8
 ---

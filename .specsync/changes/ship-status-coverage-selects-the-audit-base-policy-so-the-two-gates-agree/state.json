@@ -1,18 +1,20 @@
 {
   "schema_version": 1,
-  "workflow_version": 2,
+  "workflow_version": 3,
   "workflow_origin_version": 2,
   "id": "ship-status-coverage-selects-the-audit-base-policy-so-the-two-gates-agree",
   "slug": "ship-status-coverage-selects-the-audit-base-policy-so-the-two-gates-agree",
   "title": "Ship-status coverage selects the audit base policy so the two gates agree",
   "description": "ship-status coverage selects the audit base policy so the two gates agree",
   "kind": "bug_fix",
-  "state": "draft",
+  "state": "verifying",
+  "canonical_applied": true,
   "base_commit": "5cb1f65c0b41d0b2d0c0d5a810200d2e72c78723",
   "created_at": 1797793822,
-  "updated_at": 1797793910,
+  "updated_at": 1797803388,
   "affected_specs": [
-    "cmd_change"
+    "cmd_change",
+    "change"
   ],
   "affected_paths": [
     "src/change/validate_loaded_change.rs",
@@ -32,7 +34,7 @@
   "dependencies": [],
   "answers": {
     "architecture_risk": "no",
-    "constraints": "REQ-cmd-change-049: ship-status must run the very coverage comparison change audit --strict runs so readiness and audit never disagree; and the #1149 rule that a branch does not leave the comparison by disabling or weakening its own policy (audit reads the base policy) — this change makes the ship-status helper select the policy by that same rule.",
+    "constraints": "none",
     "public_contract": "no"
   }
 }

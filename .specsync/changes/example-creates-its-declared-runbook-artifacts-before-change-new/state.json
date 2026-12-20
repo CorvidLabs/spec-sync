@@ -1,16 +1,17 @@
 {
   "schema_version": 1,
-  "workflow_version": 2,
+  "workflow_version": 3,
   "workflow_origin_version": 2,
   "id": "example-creates-its-declared-runbook-artifacts-before-change-new",
   "slug": "example-creates-its-declared-runbook-artifacts-before-change-new",
   "title": "Example creates its declared runbook artifacts before change new",
   "description": "example creates its declared runbook artifacts before change new",
   "kind": "bug_fix",
-  "state": "draft",
+  "state": "verifying",
+  "canonical_applied": true,
   "base_commit": "269323a18e2f774df2f1e89bc78e3767624cecd3",
   "created_at": 1797788622,
-  "updated_at": 1797788652,
+  "updated_at": 1797788763,
   "affected_specs": [
     "cmd_change"
   ],

@@ -1,4 +1,45 @@
 {
-  "approvals": [],
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "leif",
+      "timestamp": 1797788736,
+      "digest": "d1cef4d61eb3bc74c73bc0e36f7153726371927e1f31ce45e893bbfa417a9399",
+      "note": null,
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "example-creates-its-declared-runbook-artifacts-before-change-new",
+        "title": "Example creates its declared runbook artifacts before change new",
+        "description": "example creates its declared runbook artifacts before change new",
+        "kind": "bug_fix",
+        "affected_specs": [
+          "cmd_change"
+        ],
+        "affected_paths": [
+          "examples/sdd-concurrent-changes/run.sh"
+        ],
+        "no_spec_change": true,
+        "no_spec_change_rationale": "The first repair renamed the example's declared paths but did not create the files; the built binary with fix-1190's real-path requirement still refused change new, so CI stayed red. The example now creates and commits the runbooks. Docs-example repair only, no spec text changes.",
+        "acceptance_criteria": [
+          "With the built binary (SPECSYNC_BIN=target/debug/specsync), sdd-concurrent-changes passes; test-sdd-examples.py reports OK for all three examples, with and without CARGO_TARGET_DIR set."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {},
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "leif",
+        "words": "Dispatch a worker to diagnose with the run log, fix, push — #1199 merges when green under your authority [Leif's queue directive relayed by t1x6]",
+        "where": "t1x6 hc message (PR queue directive), ~10:45 MT, 2026-12-20; Leif reviewed the board",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated)"
+      }
+    }
+  ],
   "reopenings": []
 }

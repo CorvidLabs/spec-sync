@@ -5,7 +5,7 @@ aliases: [fix-1190]
 objective: "Fix 1190: affected_paths must be real paths — validate at change new/ready, ship-status runs audit's coverage check"
 intent_scope: change
 modules: []
-stage: plan
+stage: accept
 stage_status: active
 iteration: 1
 callers: []
@@ -21,7 +21,7 @@ bugs: []
 blockers: []
 waiting_on_human: []
 run_consents: []
-next: "Gate \"Approve the scope of fix-1190: REQ-change-178 + REQ-cmd-change-048 (affected_paths must be existing repo-relative paths or allowed existing directory prefixes — refuse at change new, finding at change ready, prose entries warn at approve/check) and REQ-cmd-change-049 (ship-status runs audit's meaningful-paths coverage check and reports ready only when coverage passes, naming uncovered paths as a blocker)\" closed (approved); run `chough stage advance` to move on."
+next: Continue accept
 ---
 # Fix 1190: affected_paths must be real paths — validate at change new/ready, ship-status runs audit's coverage check
 
@@ -95,3 +95,18 @@ owner case-file locations the ready finding names
 .chough/cases/change-recovery-retirement.retirement.cases.toml): the two
 cases sit in files whose companion structure does not match where their
 requirements live. Filed upstream as a spec-sync issue (repo owner's call).
+- 2026-12-20T04:44:21Z · advance · plan → build · native:verifying ^t-b83152
+  - native_change: fix-1190
+  - gate: native:verifying
+  - revision: e60aa231c5f495ab09dc8744a5ce46f2d08b247e
+  - by: unknown agent (hc t27g)
+- 2026-12-20T04:44:21Z · advance · build → test · native:verifying ^t-30367c
+  - native_change: fix-1190
+  - gate: native:verifying
+  - revision: e60aa231c5f495ab09dc8744a5ce46f2d08b247e
+  - by: unknown agent (hc t27g)
+- 2026-12-20T04:44:21Z · advance · test → accept · native:verifying ^t-5dc01a
+  - native_change: fix-1190
+  - gate: native:verifying
+  - revision: e60aa231c5f495ab09dc8744a5ce46f2d08b247e
+  - by: unknown agent (hc t27g)

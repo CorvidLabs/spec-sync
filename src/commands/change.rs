@@ -2210,14 +2210,26 @@ fn archive_sentence_without_command(sentence: &str) -> String {
 /// never existed. `.github/scripts/archive-readiness.sh` prints the same words.
 const NO_CHANGE_WORKSPACE_SENTENCE: &str = "No SpecSync change workspace on this pull request. If it changes product code, consider whether it needs a change; docs and CI-only pull requests are fine.";
 
+/// The carried-archive sentence (#1191): the pull request's diff adds
+/// `.specsync/archive/` files and no workspace is open, so the change was
+/// carried and shipped — the empty workspace is the archive tip, and advice to
+/// add a change would claim work that demonstrably existed.
+/// `.github/scripts/archive-readiness.sh` prints the same words.
+const CARRIED_ARCHIVE_SENTENCE: &str = "A SpecSync change was carried and archived by this pull request (.specsync/archive/) — nothing to add.";
+
 /// The sentence the Archive check prints. No open candidates means the pull
-/// request holds no change workspace at all: it never carried one, or every
-/// change in it is archived (#1184).
+/// request holds no change workspace at all (#1184): `carried_archive` tells
+/// the two cases apart — a diff that adds `.specsync/archive/` files carried a
+/// change and archived it (#1191), otherwise the pull request never had one.
 ///
 /// The same words are in `.github/scripts/archive-readiness.sh`.
-fn pull_request_archive_sentence(open: &[ArchiveCandidate]) -> String {
+fn pull_request_archive_sentence(open: &[ArchiveCandidate], carried_archive: bool) -> String {
     if open.is_empty() {
-        return NO_CHANGE_WORKSPACE_SENTENCE.to_string();
+        return if carried_archive {
+            CARRIED_ARCHIVE_SENTENCE.to_string()
+        } else {
+            NO_CHANGE_WORKSPACE_SENTENCE.to_string()
+        };
     }
     let ordered = ordered_open(open);
     let first = &ordered[0];
@@ -2260,7 +2272,9 @@ fn archive_order_hold(root: &Path, record: &ChangeRecord) -> Option<(String, Str
     }
     let command = archive_command(first);
     Some((
-        pull_request_archive_sentence(&open),
+        // The carried-archive branch needs an empty candidate list, and this
+        // function returned `None` above when none is open.
+        pull_request_archive_sentence(&open, false),
         format!("run `{command}`"),
     ))
 }
@@ -2343,9 +2357,95 @@ fn archive_candidate_can_ship(root: &Path, record: &ChangeRecord, dir: &Path) ->
 }
 
 fn pull_request_sentence(root: &Path) -> Result<String, String> {
-    Ok(pull_request_archive_sentence(&open_archive_candidates(
+    let open = open_archive_candidates(root)?;
+    let carried_archive = pull_request_adds_archive_files(root);
+    Ok(pull_request_archive_sentence(&open, carried_archive))
+}
+
+/// Whether the Archive gate's sentence says the pull request holds no open
+/// change workspace: the zero-workspace sentence (#1184) or the
+/// carried-archive sentence (#1191). After `ship` archives the change the
+/// workspace is empty and the diff adds `.specsync/archive/` files, so
+/// `pull_request_sentence` returns the carried sentence; `change pr` and
+/// `change ship` substitute their own next-step guidance for either "nothing
+/// open here" sentence (#1200's blocking finding).
+fn is_no_open_workspace_sentence(sentence: &str) -> bool {
+    sentence.starts_with(NO_CHANGE_WORKSPACE_SENTENCE)
+        || sentence.starts_with(CARRIED_ARCHIVE_SENTENCE)
+}
+
+/// The remote default branch ref `.github/scripts/archive-readiness.sh` diffs
+/// against (its `remote_default_ref`): `origin/HEAD` when it resolves, else
+/// `origin/main`, else `origin/master`. `None` when Git cannot answer — as in
+/// a checkout with no remote — and no pull-request claim can be made.
+fn remote_default_ref(root: &Path) -> Option<String> {
+    if let Ok(text) = git_output_text(
         root,
-    )?))
+        &["symbolic-ref", "--short", "refs/remotes/origin/HEAD"],
+    ) {
+        let reference = text.trim();
+        if !reference.is_empty() {
+            return Some(reference.to_string());
+        }
+    }
+    for candidate in ["origin/main", "origin/master"] {
+        if git_rev_parse(root, candidate).is_ok() {
+            return Some(candidate.to_string());
+        }
+    }
+    None
+}
+
+/// The ref the #1191 diff runs against (#1200): the remote default branch
+/// when Git can name it, else the pull request's base ref. GitHub sets
+/// `GITHUB_BASE_REF` for every `pull_request*` event, and
+/// `pull_request_diff_base` already honors it; a shallow checkout of a
+/// non-main/master base (e.g. `trunk`) has no `origin/HEAD`, `origin/main`,
+/// or `origin/master`, so without the fallback an archive-adding pull request
+/// would be misread as a zero-change one. An unset or unfetchable base still
+/// answers `None`: an unprovable claim gets no new sentence. The #902
+/// `archived_upstream` test keeps the narrower remote-default ref on purpose.
+/// `.github/scripts/archive-readiness.sh` mirrors this in its
+/// `pull_request_diff_reference`.
+fn pull_request_diff_reference(root: &Path) -> Option<String> {
+    if let Some(reference) = remote_default_ref(root) {
+        return Some(reference);
+    }
+    let branch = std::env::var("GITHUB_BASE_REF").ok()?;
+    let branch = branch.trim();
+    if branch.is_empty() {
+        return None;
+    }
+    let candidate = format!("origin/{branch}");
+    git_rev_parse(root, &candidate).ok()?;
+    Some(candidate)
+}
+
+/// Whether this pull request's diff adds files under `.specsync/archive/`
+/// (#1191). A change the pull request carried and shipped ends as an archive
+/// package in the diff and an empty `.specsync/changes/`: the archive tip. The
+/// three-dot diff against the pull request's diff base
+/// (`pull_request_diff_reference`) is the pull request's diff; without a
+/// visible base ref, or when Git cannot answer, the answer is `false` — an
+/// unprovable claim gets no new sentence.
+fn pull_request_adds_archive_files(root: &Path) -> bool {
+    let Some(reference) = pull_request_diff_reference(root) else {
+        return false;
+    };
+    let Ok(listing) = git_output_text(
+        root,
+        &[
+            "diff",
+            "--name-only",
+            "--diff-filter=A",
+            &format!("{reference}...HEAD"),
+            "--",
+            ".specsync/archive/",
+        ],
+    ) else {
+        return false;
+    };
+    !listing.trim().is_empty()
 }
 
 fn ship_next_action(
@@ -3043,7 +3143,7 @@ fn run_prepare_pr(root: &Path, id: Option<&str>, format: OutputFormat) -> Result
     push_current_branch(root)?;
     let url = ensure_pull_request(root, &record.title, &record.description)?;
     let sentence = pull_request_sentence(root)?;
-    let next = if sentence.starts_with(NO_CHANGE_WORKSPACE_SENTENCE) {
+    let next = if is_no_open_workspace_sentence(&sentence) {
         pull_request_ready_next().to_string()
     } else {
         sentence
@@ -3342,7 +3442,9 @@ fn run_ship(
     }
 
     let open = open_archive_candidates(root)?;
-    let before = pull_request_archive_sentence(&open);
+    // `before` is only read when another change is open; the carried-archive
+    // branch needs an empty list.
+    let before = pull_request_archive_sentence(&open, false);
     let first_id = ordered_archive_id(&open);
     if first_id.as_deref() != Some(record.id.as_str()) && !open.is_empty() {
         // One document. Printing here and returning Err made JSON mode emit two.
@@ -3445,7 +3547,7 @@ fn run_ship(
     }
 
     let after = pull_request_sentence(root)?;
-    let next = if after.starts_with(NO_CHANGE_WORKSPACE_SENTENCE) {
+    let next = if is_no_open_workspace_sentence(&after) {
         ship_next_action(
             push,
             wait,
@@ -7993,9 +8095,9 @@ mod ship_next_action_tests {
             next,
             "Push this archive, wait until the checks are green, then merge the pull request."
         );
-        assert!(!pull_request_archive_sentence(&[]).contains("not finished"));
+        assert!(!pull_request_archive_sentence(&[], false).contains("not finished"));
         assert_eq!(
-            pull_request_archive_sentence(&[]),
+            pull_request_archive_sentence(&[], false),
             "No SpecSync change workspace on this pull request. If it changes product code, consider whether it needs a change; docs and CI-only pull requests are fine."
         );
     }
@@ -8006,13 +8108,48 @@ mod ship_next_action_tests {
         // changes and they were archived. A pull request that holds no change
         // workspace at all gets its own sentence — the same words
         // .github/scripts/archive-readiness.sh prints — and the gate still passes.
-        let sentence = pull_request_archive_sentence(&[]);
+        let sentence = pull_request_archive_sentence(&[], false);
         assert_eq!(
             sentence,
             "No SpecSync change workspace on this pull request. If it changes product code, consider whether it needs a change; docs and CI-only pull requests are fine."
         );
         assert!(!sentence.contains("All changes are archived"), "{sentence}");
         assert!(!sentence.contains("not finished"), "{sentence}");
+    }
+
+    #[test]
+    fn a_carried_archive_pull_request_gets_its_own_sentence() {
+        // #1191: the pull request's diff adds `.specsync/archive/` files and no
+        // workspace is left. The gate names the carried archive; the
+        // add-a-change advice would claim a change that demonstrably existed.
+        // The same words .github/scripts/archive-readiness.sh prints.
+        let sentence = pull_request_archive_sentence(&[], true);
+        assert_eq!(
+            sentence,
+            "A SpecSync change was carried and archived by this pull request (.specsync/archive/) — nothing to add."
+        );
+        assert!(
+            !sentence.contains("consider whether it needs a change"),
+            "{sentence}"
+        );
+        assert!(!sentence.contains("All changes are archived"), "{sentence}");
+        assert!(!sentence.contains("not finished"), "{sentence}");
+    }
+
+    #[test]
+    fn the_no_open_workspace_matcher_covers_both_gate_sentences() {
+        // #1200's blocking finding: `change pr` and `change ship` decide by
+        // this matcher whether to substitute their own next-step guidance.
+        // After ship archives, the sentence is the carried one and the
+        // guidance must still fire; a still-open pull request must not match.
+        assert!(is_no_open_workspace_sentence(NO_CHANGE_WORKSPACE_SENTENCE));
+        assert!(is_no_open_workspace_sentence(CARRIED_ARCHIVE_SENTENCE));
+        assert!(
+            !is_no_open_workspace_sentence(
+                "This pull request is not finished. `x` is still open. Run `specsync change status x`."
+            ),
+            "an open change must keep the gate's sentence as the next step"
+        );
     }
 
     #[test]
@@ -8039,7 +8176,7 @@ mod ship_next_action_tests {
                 ship: true,
             },
         ];
-        let sentence = pull_request_archive_sentence(&open);
+        let sentence = pull_request_archive_sentence(&open, false);
         assert!(
             sentence
                 .starts_with("This pull request is not finished. Archive `zebra-feature` first."),
@@ -8063,7 +8200,7 @@ mod ship_next_action_tests {
                 ship: false,
             },
         ];
-        let sentence = pull_request_archive_sentence(&open);
+        let sentence = pull_request_archive_sentence(&open, false);
         assert!(
             sentence.contains("Archive `sooner-accept` first"),
             "{sentence}"

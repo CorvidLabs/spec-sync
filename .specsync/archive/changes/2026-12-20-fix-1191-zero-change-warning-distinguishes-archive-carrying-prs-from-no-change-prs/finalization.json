@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs",
+  "implementation_commit": "0310126ae59fbb2ccee468f8e09bb8aac3a8c184",
+  "implementation_tree": "3b0a1f5f34e3a6773dedd5c0b8c975a73dbdfaa9",
+  "contract_digest": "2058f576c838a2d0fbaaeadcdfd65e44fb8380c31a06de3c6c2bf62f1dc19eff",
+  "workspace_digest": "8de48c07ac44916a380f28a81b9e96f39049c80897f53a06dcc0a20582138893",
+  "closing_digest": "a08448b120396a581b4d7f06e147ae17bd20cebd77d6fe3beb42f1bc0c945e7a",
+  "review_digest": "5b29fa28f7003bccd3c4d88194d9909785ed3b917f0a269867a85abe78a224e1",
+  "finalization_digest": "77fd5f1c21bd990a8c891de541118cb5d6c8de976d53fe72c1f231e6cbd421a1",
+  "timestamp": 1797781656
+}

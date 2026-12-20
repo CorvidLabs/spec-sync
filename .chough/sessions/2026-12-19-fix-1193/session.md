@@ -94,3 +94,13 @@ hint-001 at specs/cmd_change/requirements.md:552, tests documented in
 specs/cmd_change/testing.md). Missing are the owner case-file locations the
 ready finding names. The staleness is a case-file placement question, filed
 upstream for the repo owner.
+
+### 2026-12-19 — precision note on the approval citation (append-only; t1x6 word)
+
+The correction above anchors the approval at "~15:05 America/Denver". The
+actual anchor is **14:55:00 America/Denver** (2026-12-19T21:55:00.039Z, pi
+chat 01a289c2-aa70-74fc-b05b-36f1490eb102, jsonl line 3518). The correction
+also paraphrased the question; verbatim: "3. fix-1193 scope (spec-sync) —
+review staleness ignore-set?" — Leif selected "Approve as scoped
+(Recommended)", his own selection in his own chat. Recorded here so the
+citation resolves exactly; nothing rewritten.

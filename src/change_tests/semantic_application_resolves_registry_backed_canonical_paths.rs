@@ -2446,6 +2446,11 @@ fn definition_approval_rejects_an_invalid_semantic_delta() {
     let temp = TempDir::new().unwrap();
     let root = temp.path();
     let record = completed_record(root);
+    // fix-1190: affected_paths entries must be real paths, so the declared
+    // source exists before the approval walks it. The delta check still refuses
+    // first because it runs before ownership.
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/auth.rs"), "// Authentication module.\n").unwrap();
     for artifact in &record.selected_artifacts {
         fs::write(
             change_dir(root, &record.id).join(artifact.file_name()),

@@ -52,6 +52,7 @@ fn every_approval_step_is_reported_in_order_and_waits_only_on_earlier_steps() {
             "roster",
             "baseline",
             "definition",
+            "affected_paths",
             "deltas",
             "ownership",
             "verification_ignored_paths",

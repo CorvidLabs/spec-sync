@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "workflow_version": 2,
+  "workflow_version": 3,
   "workflow_origin_version": 2,
   "id": "fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs",
   "slug": "fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs",
   "title": "Fix-1191: zero-change warning distinguishes archive-carrying PRs from no-change PRs",
   "description": "fix-1191: zero-change warning distinguishes archive-carrying PRs from no-change PRs",
   "kind": "feature",
-  "state": "draft",
+  "state": "approved",
   "base_commit": "e646d7a1399d88e7b00c238341ce7b69c1daa3de",
   "created_at": 1797744413,
-  "updated_at": 1797744507,
+  "updated_at": 1797745188,
   "affected_specs": [
     "cmd_change"
   ],

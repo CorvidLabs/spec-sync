@@ -1,4 +1,51 @@
 {
-  "approvals": [],
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797745188,
+      "digest": "2058f576c838a2d0fbaaeadcdfd65e44fb8380c31a06de3c6c2bf62f1dc19eff",
+      "note": "Approved by 0xLeif at the Chough gate \"Scope approval of fix-1191 (spec-sync #1191: zero-change warning distinguishes archive-carrying PRs from no-change PRs)\": \"Approve scope (Recommended)\" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, coordinator interview item 3 (fix-1191), 2026-12-19 ~22:33 America/Denver, relayed by t1x6; Leif selected the option himself in his own chat). Relayed and recorded by GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated) at 2026-12-20T05:39:46Z through chough checkpoint --close-gate; a relayed claim, not authenticated.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs",
+        "title": "Fix-1191: zero-change warning distinguishes archive-carrying PRs from no-change PRs",
+        "description": "fix-1191: zero-change warning distinguishes archive-carrying PRs from no-change PRs",
+        "kind": "feature",
+        "affected_specs": [
+          "cmd_change"
+        ],
+        "affected_paths": [
+          ".github/scripts/archive-readiness.sh",
+          ".github/scripts/test-archive-readiness.sh",
+          "src/commands/change.rs",
+          "tests/cmd_change.rs",
+          "tests/integration/documented_workflows.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "On a PR whose diff adds files under .specsync/archive/ (a shipped change's archive tip), the archive-readiness warning does NOT advise adding a change; it names the carried archive instead (or stays silent). On a PR with product-code changes and no change package ever present (no archive additions, no active workspace), the existing add-a-change advice still fires. --json carries the same distinction. Existing no-change-PR behavior is otherwise unchanged"
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "The shell sentence in .github/scripts/archive-readiness.sh and pull_request_archive_sentence in src/commands/change.rs must stay word-for-word in step (#1184 constraint) — the new archive-carrying sentence changes in both places together. REQ-cmd-change-029's upstream-archive sentence and classification untouched. The zero-workspace sentence stays for genuine no-change PRs and still exits 0.",
+          "public_contract": "yes"
+        }
+      },
+      "approved_delta_digests": {
+        "cmd_change": "6a5c2c1102570a1a0d9a3b247769218118aff5988e5bc8e87ad09fd29dda2034"
+      },
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "Approve scope (Recommended)",
+        "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, coordinator interview item 3 (fix-1191), 2026-12-19 ~22:33 America/Denver, relayed by t1x6; Leif selected the option himself in his own chat",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated)"
+      }
+    }
+  ],
   "reopenings": []
 }

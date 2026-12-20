@@ -131,6 +131,13 @@
       "approved_delta_bases": {
         "change: REQUIREMENT REQ-change-046": "f622d92d702d2b4b3f71f54bd014b8289fe91919da641df77ffbef113bf1e931"
       }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797740373,
+      "digest": "e70920228793a5296894ebe9ac0f0a6ee32fc952500bd022ef789b5045ad70a4",
+      "note": "Same-PR finalization closing digest"
     }
   ],
   "reopenings": [],

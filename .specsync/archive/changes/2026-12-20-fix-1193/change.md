@@ -1,6 +1,6 @@
 ---
 id: fix-1193
-state: verifying
+state: archived
 type: feature
 base_commit: e646d7a1399d88e7b00c238341ce7b69c1daa3de
 ---

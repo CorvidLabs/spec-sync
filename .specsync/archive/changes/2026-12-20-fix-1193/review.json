@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "change_id": "fix-1193",
+  "reviewer": "0xLeif",
+  "provenance": {
+    "schema_version": 1,
+    "provider": "github_actions_check",
+    "required_check": "SpecSync scoped review"
+  },
+  "verdict": "pass",
+  "implementation_commit": "34615b965d82778ffdd571962d72c79c422ede69",
+  "contract_digest": "65b851b8bf48cff5319865a22e668b64b76589417a95bec3b22d366fcc881215",
+  "execution_digest": "34ee110a6e29049223403d95ffe835fee4722ec0f037ecfaa7fffd6e268743db",
+  "workspace_digest": "3a5051a4e8f012422664ef503c7dbba392a0e5f381d2b40de256a7cf39004fea",
+  "timestamp": 1797739461
+}

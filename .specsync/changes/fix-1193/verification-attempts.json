@@ -289,6 +289,25 @@
         "REQ-change-046",
         "REQ-cmd-change-050"
       ]
+    },
+    {
+      "timestamp": 1797739288,
+      "commit": "f021f7607a96dec13965cf7c7f712ff4b143b46a",
+      "contract_digest": "65b851b8bf48cff5319865a22e668b64b76589417a95bec3b22d366fcc881215",
+      "execution_digest": "34ee110a6e29049223403d95ffe835fee4722ec0f037ecfaa7fffd6e268743db",
+      "workspace_digest": "3a5051a4e8f012422664ef503c7dbba392a0e5f381d2b40de256a7cf39004fea",
+      "passed": true,
+      "commands": [
+        {
+          "command": "specsync check --spec change --spec cmd_change",
+          "success": true,
+          "exit_code": 0
+        }
+      ],
+      "requirement_ids": [
+        "REQ-change-046",
+        "REQ-cmd-change-050"
+      ]
     }
   ]
 }

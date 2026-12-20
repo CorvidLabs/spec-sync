@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "workflow_version": 2,
+  "workflow_origin_version": 2,
+  "id": "example-creates-its-declared-runbook-artifacts-before-change-new",
+  "slug": "example-creates-its-declared-runbook-artifacts-before-change-new",
+  "title": "Example creates its declared runbook artifacts before change new",
+  "description": "example creates its declared runbook artifacts before change new",
+  "kind": "bug_fix",
+  "state": "draft",
+  "base_commit": "269323a18e2f774df2f1e89bc78e3767624cecd3",
+  "created_at": 1797788622,
+  "updated_at": 1797788652,
+  "affected_specs": [
+    "cmd_change"
+  ],
+  "affected_paths": [
+    "examples/sdd-concurrent-changes/run.sh"
+  ],
+  "no_spec_change": true,
+  "no_spec_change_rationale": "The first repair renamed the example's declared paths but did not create the files; the built binary with fix-1190's real-path requirement still refused change new, so CI stayed red. The example now creates and commits the runbooks. Docs-example repair only, no spec text changes.",
+  "acceptance_criteria": [
+    "With the built binary (SPECSYNC_BIN=target/debug/specsync), sdd-concurrent-changes passes; test-sdd-examples.py reports OK for all three examples, with and without CARGO_TARGET_DIR set."
+  ],
+  "selected_artifacts": [
+    "context",
+    "testing",
+    "tasks"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "none",
+    "public_contract": "no"
+  }
+}

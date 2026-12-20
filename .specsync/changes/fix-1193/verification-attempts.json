@@ -234,6 +234,24 @@
       "requirement_ids": [
         "REQ-cmd-change-050"
       ]
+    },
+    {
+      "timestamp": 1797736650,
+      "commit": "abadaa89f8f318f2c9d0e7210c7f5be287abf63e",
+      "contract_digest": "d6e2c596d42c6daa59fb5d4a2d2414d316abdbaa0a12a126a56f395553213d8b",
+      "execution_digest": "bfb905ecb93cdb822522b23b58e43ef0e77a959fd9103ffd59c6c1445eba1ea4",
+      "workspace_digest": "26d0f7030b1e9db003b6fc7134c34a985fc0ea451297de4d2cef2bf9e223082d",
+      "passed": true,
+      "commands": [
+        {
+          "command": "specsync check --spec agents --spec archive --spec change --spec changelog --spec cli --spec cli_args --spec cmd_agents --spec cmd_archive_tasks --spec cmd_change --spec cmd_changelog --spec cmd_check --spec cmd_comment --spec cmd_compact --spec cmd_coverage --spec cmd_deps --spec cmd_diff --spec cmd_generate --spec cmd_hooks --spec cmd_import --spec cmd_init --spec cmd_init_registry --spec cmd_issues --spec cmd_lifecycle --spec cmd_merge --spec cmd_migrate --spec cmd_new --spec cmd_report --spec cmd_resolve --spec cmd_rules --spec cmd_scaffold --spec cmd_score --spec cmd_stale --spec cmd_view --spec cmd_wizard --spec commands --spec comment --spec compact --spec config --spec deps --spec exports --spec generator --spec git_utils --spec github --spec hash_cache --spec hooks --spec ignore --spec importer --spec manifest --spec mcp --spec merge --spec output --spec parser --spec registry --spec rehash --spec schema --spec scoring --spec types --spec util --spec validator --spec view --spec watch",
+          "success": true,
+          "exit_code": 0
+        }
+      ],
+      "requirement_ids": [
+        "REQ-cmd-change-050"
+      ]
     }
   ]
 }

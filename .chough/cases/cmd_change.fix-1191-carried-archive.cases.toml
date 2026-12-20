@@ -1,0 +1,39 @@
+# Cases for fix-1191 (spec-sync #1191) — REQ-cmd-change-051
+profile = "chough-testing/1"
+module = "cmd_change"
+
+[[case]]
+id = "TC-cmd_change-carried-archive-gets-its-own-sentence"
+title = "a PR carrying an archived change gets the carried-archive sentence, not add-a-change advice"
+status = "active"
+track = "functional"
+method = "automated"
+criteria = ["CHANGE-26"]
+requirements = ["REQ-cmd-change-051"]
+paths = ["src/commands/change.rs", ".github/scripts/archive-readiness.sh", "tests/cmd_change.rs"]
+environments = ["local-macos-arm64", "ci-linux"]
+artifacts = ["test-log"]
+expected = ["tests/cmd_change.rs::a_pull_request_that_carried_and_archived_a_change_gets_the_carried_archive_sentence passes"]
+
+[case.bind]
+adapter = "cargo-test"
+test_target = "cmd_change"
+test = "a_pull_request_that_carried_and_archived_a_change_gets_the_carried_archive_sentence"
+
+[[case]]
+id = "TC-cmd_change-genuine-zero-change-keeps-advice"
+title = "a genuine no-change product PR keeps the existing zero-workspace advice"
+status = "active"
+track = "functional"
+method = "automated"
+criteria = ["CHANGE-26"]
+requirements = ["REQ-cmd-change-051"]
+paths = ["src/commands/change.rs", ".github/scripts/archive-readiness.sh", "tests/cmd_change.rs"]
+environments = ["local-macos-arm64", "ci-linux"]
+artifacts = ["test-log"]
+expected = ["tests/cmd_change.rs::a_genuine_zero_change_product_pull_request_keeps_the_existing_advice passes"]
+
+[case.bind]
+adapter = "cargo-test"
+test_target = "cmd_change"
+test = "a_genuine_zero_change_product_pull_request_keeps_the_existing_advice"

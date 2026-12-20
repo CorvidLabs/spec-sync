@@ -16,7 +16,9 @@ requirements: []
 cases: []
 design: []
 files: []
-observations: []
+observations:
+  - 2026-12-20-tc-cmd-change-carried-archive-gets-its-own-sentence
+  - 2026-12-20-tc-cmd-change-genuine-zero-change-keeps-advice
 bugs: []
 blockers: []
 waiting_on_human: []
@@ -36,6 +38,9 @@ Fix spec-sync #1191: the zero-change warning ('no SpecSync change workspace on t
 - 0xLeif decided "Scope approval of fix-1191 (spec-sync #1191: zero-change warning distinguishes archive-carrying PRs from no-change PRs)": "Approve scope (Recommended)" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, coordinator interview item 3 (fix-1191), 2026-12-19 ~22:33 America/Denver, relayed by t1x6; Leif selected the option himself in his own chat); recorded by GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated); a relayed claim, not authenticated; ran specsync change approve fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs as 0xLeif
 
 ## What was verified
+
+- [Ran cargo test --locked --test cmd_change -- --exact a_pull_request_that_carried_and_archived_a_change_gets_the_carried_archive_sentence for TC-cmd_change-carried-archive-gets-its-own-sentence: passed (exit 0, tests run 1).](evidence/2026-12-20-tc-cmd-change-carried-archive-gets-its-own-sentence.md)
+- [Ran cargo test --locked --test cmd_change -- --exact a_genuine_zero_change_product_pull_request_keeps_the_existing_advice for TC-cmd_change-genuine-zero-change-keeps-advice: passed (exit 0, tests run 1).](evidence/2026-12-20-tc-cmd-change-genuine-zero-change-keeps-advice.md)
 
 ## Open threads
 

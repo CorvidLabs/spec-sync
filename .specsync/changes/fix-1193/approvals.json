@@ -85,5 +85,31 @@
       "approved_delta_bases": {}
     }
   ],
-  "reopenings": []
+  "reopenings": [],
+  "send_backs": [
+    {
+      "schema_version": 1,
+      "change_id": "fix-1193",
+      "actor": "0xLeif",
+      "reason": "Authorize send-back (Leif, interview Q2 ~20:30 MT 'Authorize send-back (Recommended)'): mechanical rescope — the implementation necessarily edits src/change/* (module change-owned per the ownership oracle) while the approved scope declared only cmd_change; delta content is correct (t27g provenance read: no cross-contamination, no misplaced requirements)",
+      "timestamp": 1797737424,
+      "from_state": "verifying",
+      "to_state": "draft",
+      "cancelled_approvals": 2,
+      "cancelled_review_attempts": 0,
+      "canonical_applied": true,
+      "applied_items": [
+        {
+          "module": "cmd_change",
+          "operation": "added",
+          "target": "requirement",
+          "key": "REQ-cmd-change-050",
+          "content": "Review staleness ignores Chough session bookkeeping. The review staleness\ncheck SHALL ignore the same path set that verification staleness ignores:\n`.chough/archive/`, `.chough/bugs/` and `.chough/sessions/`. Committing or\nmodifying files only under those paths after a review is recorded SHALL NOT\nmark the review stale, and `change ship` and `change finalize` SHALL proceed\nwhen the reviewed implementation files are untouched. Any file outside the\nignored set keeps marking the review stale exactly as today.\n\n#### Acceptance Criteria\n\n- Record a review on a clean tree, then commit a change only under `.chough/sessions/` (for example a session record or evidence file): `change ship <id>` does not refuse with a stale-review error.\n- The same holds for files under `.chough/archive/` and `.chough/bugs/`.\n- Committing a file outside the ignored set still marks the review stale and ship refuses, as today.\n- `change status` shows the review staleness ignore-set equal to the verification one."
+        }
+      ],
+      "applied_modules": [
+        "cmd_change"
+      ]
+    }
+  ]
 }

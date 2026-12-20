@@ -13,10 +13,10 @@ native_change: fix-1193
 pr: ""
 criteria: [SHIP-3]
 requirements: []
-cases: []
+cases: [TC-cmd_change-review-staleness-ignores-session-records]
 design: []
 files: []
-observations: []
+observations: [2026-12-19-review-staleness-red-green]
 bugs: []
 blockers: []
 waiting_on_human: []
@@ -36,6 +36,8 @@ Fix 1193: review staleness ignores .chough/sessions/ like verification does
 - 0xLeif decided "Approve the scope of fix-1193: REQ-cmd-change-050 (review staleness ignores .chough/archive/, .chough/bugs/ and .chough/sessions/ — the same set verification ignores, single shared source; sessions-only commits no longer stale a review, product-file commits still do)": "I approve and yes let's try those" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 12:29 America/Denver — Leif approved wave-2 batch 1 (spec-sync #1193 = review staleness ignore-set); this is batch item 3's scope gate, text matches the plan item); recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi); a relayed claim, not authenticated; ran specsync change approve fix-1193 as 0xLeif
 
 ## What was verified
+
+- [Red-first for REQ-cmd-change-050: tests/cmd_change.rs a_review_survives_a_sessions_only_commit_and_a_product_file_commit_still_stales_it (new target), the flipped listed_prefix_commit_after_review_keeps_review_current (unit and _through_the_cli), and status_and_check_text_render_the_list_only_when_non_empty all failed on unfixed code and pass after the fix, via cargo test --locked on 2026-12-19. Full cargo test --locked suite: running with GIT_CONFIG_GLOBAL=/dev/null because this Mac's global gitconfig tag.gpgsign=true makes the changelog fixture's plain git tag v0.1 open vi and deadlock a no-tty suite; pre-existing and unrelated to this change.](evidence/2026-12-19-review-staleness-red-green.md)
 
 ## Open threads
 

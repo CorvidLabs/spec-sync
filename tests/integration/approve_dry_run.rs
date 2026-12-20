@@ -30,7 +30,7 @@ fn clean_delta() -> String {
 }
 
 /// The checks of a definition approval, in the order `change approve` makes them.
-const CHECKS: [&str; 13] = [
+const CHECKS: [&str; 14] = [
     "relay",
     "lifecycle_lock",
     "change",
@@ -39,6 +39,7 @@ const CHECKS: [&str; 13] = [
     "roster",
     "baseline",
     "definition",
+    "affected_paths",
     "deltas",
     "ownership",
     "verification_ignored_paths",

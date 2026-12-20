@@ -55,8 +55,8 @@ create_change() {
   printf '# Testing\n\nOrdering is verified by lifecycle gates.\n' > "$dir/testing.md"
 }
 
-create_change "Deploy dependent service" "ops/service/" first
-create_change "Provision prerequisite" "ops/platform/" second
+create_change "Deploy dependent service" "ops/service/runbook.md" first
+create_change "Provision prerequisite" "ops/platform/runbook.md" second
 "$bin" change depend "$first" "$second" >/dev/null
 "$bin" change approve "$first" --actor "Example Scope Owner" >/dev/null
 "$bin" change approve "$second" --actor "Example Scope Owner" >/dev/null

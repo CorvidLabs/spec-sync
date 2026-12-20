@@ -7,11 +7,11 @@
   "title": "Fix-1197-review-walk-utf8-decode-order",
   "description": "fix-1197-review-walk-utf8-decode-order",
   "kind": "bug_fix",
-  "state": "verifying",
+  "state": "accepted",
   "canonical_applied": true,
   "base_commit": "b5cd598a350c54a3d97f49b855104aa130191bb8",
   "created_at": 1797788064,
-  "updated_at": 1797802738,
+  "updated_at": 1797802780,
   "affected_specs": [
     "cmd_change",
     "change"

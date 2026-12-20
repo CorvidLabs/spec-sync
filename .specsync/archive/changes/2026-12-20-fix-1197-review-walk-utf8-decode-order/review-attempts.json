@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "fix-1197-review-walk-utf8-decode-order",
+      "reviewer": "leif",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "39a8a916d68094dba3066b60ad86a9cebea2100b",
+      "contract_digest": "bd3fae7f92c77b3c54ad04a8781801bcc720d4cdc06f1ea26814c16877550be3",
+      "execution_digest": "37fdf36df3d0b7adcf31f32cf0f577f4dd69f69f90d8d46fbfc90bdcf0f6368a",
+      "workspace_digest": "23a84b4d3f292d1d65200bca3589724c06a2e4ad3aadf7dc8463c18a196d9d24",
+      "timestamp": 1797802749,
+      "relayed_by": {
+        "decided_by": "leif",
+        "words": "Approve all 3 (Recommended) — drive approve→check→review→ship→push→resolve→merge for all three [t1x6 relay of Leif's batch answer]",
+        "where": "pi chat 01a289c2, ~13:40 MT, relayed via t1x6 hc message",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated)"
+      }
+    }
+  ]
+}

@@ -41,6 +41,13 @@
         "where": "pi chat 01a289c2, ~13:40 MT, answered to t1x6 (hc), relayed via t1x6 hc message",
         "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated)"
       }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797802780,
+      "digest": "131f82cb1acf5617e8fde05224226edbc28c7560b6e3432496a31d774ac1726b",
+      "note": "Same-PR finalization closing digest"
     }
   ],
   "reopenings": []

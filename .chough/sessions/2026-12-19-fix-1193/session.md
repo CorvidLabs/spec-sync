@@ -16,7 +16,9 @@ requirements: []
 cases: [TC-cmd_change-review-staleness-ignores-session-records]
 design: []
 files: []
-observations: [2026-12-19-review-staleness-red-green]
+observations:
+  - 2026-12-19-review-staleness-red-green
+  - 2026-12-20-tc-cmd-change-review-staleness-ignores-session-records
 bugs: []
 blockers: []
 waiting_on_human: []
@@ -38,6 +40,7 @@ Fix 1193: review staleness ignores .chough/sessions/ like verification does
 ## What was verified
 
 - [Red-first for REQ-cmd-change-050: tests/cmd_change.rs a_review_survives_a_sessions_only_commit_and_a_product_file_commit_still_stales_it (new target), the flipped listed_prefix_commit_after_review_keeps_review_current (unit and _through_the_cli), and status_and_check_text_render_the_list_only_when_non_empty all failed on unfixed code and pass after the fix, via cargo test --locked on 2026-12-19. Full cargo test --locked suite: running with GIT_CONFIG_GLOBAL=/dev/null because this Mac's global gitconfig tag.gpgsign=true makes the changelog fixture's plain git tag v0.1 open vi and deadlock a no-tty suite; pre-existing and unrelated to this change.](evidence/2026-12-19-review-staleness-red-green.md)
+- [Definitive green run for REQ-cmd-change-050, superseding the environment note on 2026-12-19-review-staleness-red-green. Toolchain: the repo pins rust-toolchain.toml channel 1.89.0; raw cargo invocations on this Mac resolve to Homebrew cargo 1.100.1 first, whose new artifact layout has no target/debug/deps, which made the four project_reads/project_writes hygiene scanners fail on a missing directory (pre-existing toolchain incompatibility, unrelated to this change). Under the pinned 1.89.0 toolchain (rustup shim cargo prefixed onto PATH) plus GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=tag.gpgsign GIT_CONFIG_VALUE_0=false (the global gitconfig tag.gpgsign=true makes the changelog fixture plain git tag v0.1 open an editor and deadlock a no-tty suite; pre-existing, unrelated): cargo test --locked = 3383 unit + 1 cmd_change + 830 integration = 4214 passed, 0 failed, 2 ignored. cargo fmt --check exit 0 (rustfmt 1.8.0-stable). fledge run lint (clippy --all-targets -D warnings) exit 0. Bound case argv exit 0. chough cases check exit 0 valid:true. chough change check fix-1193 --no-commit exit 0. specsync change check fix-1193 --commit exit 0 (materialized spec committed 8f0fb694, verification evidence committed 29609c46, consistent with committed tree). Code commit 45b04072. chough change ready fix-1193 exit 1 with 4 findings: 2 pre-existing cross-module case links (spec-sync #1195 subject) and 2 scope-audit artifacts - changelog.d/2026-12-19-review-staleness-ignore-set.md (required by the change docs.md and tasks.md, repo convention declares changelog.d in scope, but the approved affected_paths omits it) and specs/cmd_change/history/fix-1193.md (written by specsync itself as the mandated lifecycle history record). Resolving those two needs Leif's scope extension or a send-back; neither is the worker's to make.](evidence/2026-12-20-tc-cmd-change-review-staleness-ignores-session-records.md)
 
 ## Open threads
 

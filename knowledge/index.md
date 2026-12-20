@@ -24,6 +24,7 @@ changes. Changes archived before the journal began are in [.specsync/archive/cha
 
 Newest posts:
 
+- [Waiver extension: specs/change/history/fix-1193.md fragment (Leif's Add-REQ-046 answer)](journal/2026-12-20-waiver-extension-specs-change-history-fix-1193-md-fragment.md) (2026-12-20, learned)
 - [Leif waives fix-1193's path findings (changelog.d, fragment, case-links)](journal/2026-12-20-leif-waives-fix-1193-s-path-findings-changelog-d-fragment-case.md) (2026-12-20, learned)
 - [The run-scoped read memo](journal/2026-12-15-the-run-scoped-read-memo.md) (2026-12-15, shipped)
 - [Prepare the SpecSync 6.4.3 candidate so its version pins are covered…](journal/2026-12-14-prepare-the-specsync-6-4-3-candidate-so-its-version-pins-are.md) (2026-12-14, shipped)
@@ -33,7 +34,6 @@ Newest posts:
 - [Advance the Action default and current guidance to published…](journal/2026-11-24-advance-the-action-default-and-current-guidance-to-published.md) (2026-11-24, shipped)
 - [Delta validation reads a living requirement's block as the…](journal/2026-11-24-delta-validation-reads-a-living-requirement-s-block-as-the.md) (2026-11-24, shipped)
 - [check reports a module's .3md lesson file that does not parse](journal/2026-11-24-check-reports-a-module-s-3md-lesson-file-that-does-not-parse.md) (2026-11-24, shipped)
-- [check names each undocumented export's file from one lookup](journal/2026-11-24-check-names-each-undocumented-export-s-file-from-one-lookup.md) (2026-11-24, shipped)
 
 ## Where things live
 

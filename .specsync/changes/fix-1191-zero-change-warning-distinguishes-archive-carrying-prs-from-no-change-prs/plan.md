@@ -28,6 +28,9 @@ zero-workspace advice for the genuine no-change case.
 
 ## Constraints consulted
 
-#1184 word-for-word parity; REQ-cmd-change-049 shared-implementation precedent.
+- The #1184 word-for-word parity constraint: the shell sentence in
+  .github/scripts/archive-readiness.sh and pull_request_archive_sentence in
+  src/commands/change.rs change together, word for word.
+- REQ-cmd-change-049: shared-implementation precedent — one comparison, two
+  surfaces; the new sentence follows the same shape.
 
-#1184's word-for-word parity constraint; REQ-cmd-change-049's shared-implementation precedent (one comparison, two surfaces).

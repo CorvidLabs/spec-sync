@@ -2365,13 +2365,19 @@ fn review_commit_walk(
                 .split(|byte| *byte == 0)
                 .filter(|path| !path.is_empty())
             {
+                // The ignore filter runs on the raw bytes before the decode, so a
+                // descendant that touches only a non-UTF-8-named file under an
+                // ignored prefix cannot make the walk Unavailable (codex P2 on
+                // #1197). The validated entries are UTF-8, so for every decodable
+                // path the byte test and the string test agree; the non-UTF-8 error
+                // stays for paths that are not ignored.
+                if git_path_bytes_are_verification_ignored(raw_path, &ignored) {
+                    continue;
+                }
                 let path = std::str::from_utf8(raw_path).map_err(|_| {
                     "a review descendant contains a non-UTF-8 path, so the walk could not continue"
                         .to_string()
                 })?;
-                if path_is_verification_ignored(path, &ignored) {
-                    continue;
-                }
                 let Some(relative) = path.strip_prefix(&allowed_prefix) else {
                     return Ok(Some(format!(
                         "commit {descendant} changed `{path}`, which is outside this change's own lifecycle records"

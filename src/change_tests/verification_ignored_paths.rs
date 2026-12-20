@@ -21,6 +21,43 @@ fn vip_git(root: &Path, args: &[&str]) {
     );
 }
 
+/// Runs Git with byte-exact arguments — a path component that is not valid UTF-8 —
+/// optionally feeding stdin, and returns the raw stdout. Mirrors [`vip_git`]'s
+/// fail-closed assertion.
+#[cfg(unix)]
+fn vip_git_bytes(root: &Path, args: &[&[u8]], stdin: Option<&[u8]>) -> Vec<u8> {
+    use std::io::Write;
+    use std::os::unix::ffi::OsStrExt;
+
+    let mut command = Command::new("git");
+    command.current_dir(root);
+    command.stdout(std::process::Stdio::piped());
+    command.stderr(std::process::Stdio::piped());
+    for arg in args {
+        command.arg(std::ffi::OsStr::from_bytes(arg));
+    }
+    if stdin.is_some() {
+        command.stdin(std::process::Stdio::piped());
+    }
+    let mut child = command.spawn().unwrap();
+    if let Some(data) = stdin {
+        child.stdin.as_mut().expect("piped stdin").write_all(data).unwrap();
+    }
+    // Closing stdin gives `--stdin` readers their EOF before the wait.
+    drop(child.stdin.take());
+    let output = child.wait_with_output().unwrap();
+    assert!(
+        output.status.success(),
+        "git {} failed: {}",
+        args.iter()
+            .map(|arg| String::from_utf8_lossy(arg).to_string())
+            .collect::<Vec<_>>()
+            .join(" "),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    output.stdout
+}
+
 /// Write `verification_ignored_paths` into the existing policy as raw JSON, so the fixture also
 /// compiles and runs against a binary that does not know the key.
 fn vip_set_list(root: &Path, entries: &[&str]) {
@@ -640,6 +677,72 @@ fn listed_prefix_commit_after_review_keeps_review_current() {
     );
     let archive = finalize_change(&root, &id).unwrap();
     assert!(archive.is_dir());
+}
+
+// DISCRIMINATOR (codex P2 on #1197). The descendant walk filters the ignore-set on
+// the raw bytes before decoding Git's names, so a descendant commit that touches
+// only a non-UTF-8-named file under a listed prefix keeps the review current
+// instead of making it Unavailable and blocking ship/finalize. The odd names are
+// planted through Git plumbing (`update-index --cacheinfo` + `commit-tree`):
+// filesystems such as macOS refuse non-UTF-8 name bytes at `fs::write`, and the
+// walk reads the raw bytes `git diff-tree -z` names, on every platform.
+// Verifies REQ-cmd-change-050 and REQ-change-114.
+#[cfg(unix)]
+#[test]
+fn non_utf8_name_under_listed_prefix_after_review_keeps_review_current() {
+    /// Plants one commit whose only new path is `path` (raw bytes, added to the
+    /// blob already written by the caller) and moves `main` to it.
+    fn plant_descendant(root: &Path, blob: &str, path: &[u8]) {
+        let mut cacheinfo = format!("100644,{blob},").into_bytes();
+        cacheinfo.extend_from_slice(path);
+        vip_git_bytes(
+            root,
+            &[b"update-index", b"--add", b"--cacheinfo", cacheinfo.as_slice()],
+            None,
+        );
+        let tree = vip_git_bytes(root, &[b"write-tree"], None);
+        let tree = String::from_utf8(tree).unwrap();
+        let parent = vip_git_bytes(root, &[b"rev-parse", b"HEAD"], None);
+        let parent = String::from_utf8(parent).unwrap();
+        let commit = vip_git_bytes(
+            root,
+            &[
+                b"commit-tree",
+                tree.trim().as_bytes(),
+                b"-p",
+                parent.trim().as_bytes(),
+                b"-m",
+                b"record a non-UTF-8 name after the review",
+            ],
+            None,
+        );
+        let commit = String::from_utf8(commit).unwrap();
+        vip_git(root, &["update-ref", "refs/heads/main", commit.trim()]);
+    }
+
+    let (_temp, root, id) = vip_fixture(&[".chough/"]);
+    record_scoped_review(&root, &id, "Independent reviewer".into()).unwrap();
+    let blob = vip_git_bytes(
+        &root,
+        &[b"hash-object", b"-w", b"--stdin"],
+        Some(b"non-utf8 name\n"),
+    );
+    let blob = String::from_utf8(blob).unwrap();
+    let blob = blob.trim().to_string();
+    // The descendant's only path is under the listed prefix and not valid UTF-8.
+    plant_descendant(&root, &blob, b".chough/bad-\xff-name.json");
+    assert_eq!(
+        vip_review_currency(&root, &id),
+        Some(ScopedReviewCurrency::Current),
+        "a descendant touching only a non-UTF-8 name under a listed prefix must not make the walk Unavailable"
+    );
+    // CONTROL: the same odd name outside the ignore-set still errors the walk,
+    // so the decode error stays for non-ignored paths.
+    plant_descendant(&root, &blob, b"notes/\xff-bad");
+    assert!(matches!(
+        vip_review_currency(&root, &id),
+        Some(ScopedReviewCurrency::Unavailable(_))
+    ));
 }
 
 // CONTROL. An unlisted commit after the review stales it as before.

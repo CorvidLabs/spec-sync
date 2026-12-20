@@ -1,6 +1,6 @@
 ---
 id: example-repair-declaring-real-affected-paths-in-the-concurrent-changes-example
-state: draft
+state: verifying
 type: bug_fix
 base_commit: b8e406394de520acefc7972378c6f41c95edf86f
 ---

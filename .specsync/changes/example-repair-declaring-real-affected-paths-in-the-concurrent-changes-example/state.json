@@ -1,16 +1,17 @@
 {
   "schema_version": 1,
-  "workflow_version": 2,
+  "workflow_version": 3,
   "workflow_origin_version": 2,
   "id": "example-repair-declaring-real-affected-paths-in-the-concurrent-changes-example",
   "slug": "example-repair-declaring-real-affected-paths-in-the-concurrent-changes-example",
   "title": "Example repair declaring real affected paths in the concurrent-changes example",
   "description": "example repair declaring real affected paths in the concurrent-changes example",
   "kind": "bug_fix",
-  "state": "draft",
+  "state": "verifying",
+  "canonical_applied": true,
   "base_commit": "b8e406394de520acefc7972378c6f41c95edf86f",
   "created_at": 1797785124,
-  "updated_at": 1797785162,
+  "updated_at": 1797785630,
   "affected_specs": [
     "cmd_change"
   ],

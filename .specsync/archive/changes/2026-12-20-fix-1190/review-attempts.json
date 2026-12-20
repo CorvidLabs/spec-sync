@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "fix-1190",
+      "reviewer": "0xLeif",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "820c6d1a46aeacc007e699f3ec145c27b1c7c76e",
+      "contract_digest": "6c811918b9dd32ead2598eb994355f81454df9eb0dc34ebf69f1a098155ee6b5",
+      "execution_digest": "84e61ea07c3a887223a1363f383b6911fc4cd61ad48f06dc384074eda67149b2",
+      "workspace_digest": "95196fc5402c5025fdb1bb6cfa04afddd271ecfcb03a21f8e74f9cdeae3c0021",
+      "timestamp": 1797742965,
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "Pass + ship (Recommended)",
+        "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 ~22:10 America/Denver, t1x6 interview — same decision relayed; this gate was opened pre-narrow and is superseded by the narrowed-scope gate (mechanical send-back, delta byte-identical); decision unchanged",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)"
+      }
+    }
+  ]
+}

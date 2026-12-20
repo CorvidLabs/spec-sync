@@ -4499,6 +4499,11 @@ if the floor call is removed from this function"
 
     fn draft_fixture(root: &Path) -> ChangeRecord {
         change::write_default_policy(root, Vec::new()).expect("write default policy");
+        // fix-1190: the affected path this draft declares is a real file, so
+        // the approval's affected-paths shape check passes. The content is
+        // byte-identical to `git_project_fixture`'s README, so a caller that
+        // already committed one sees no change.
+        fs::write(root.join("README.md"), "# fixture\n").unwrap();
         change::create_change(
             root,
             CreateChangeRequest {
@@ -4580,6 +4585,13 @@ if the floor call is removed from this function"
         fs::write(root.join("src/billing/charge.ts"), "const rate = 1;\n").unwrap();
         git_in(root, &["add", "."]);
         git_in(root, &["commit", "-m", "billing"]);
+        // fix-1190: the scope this change declares is a real path — an existing
+        // directory the trailing-slash entry allows — so the approval's
+        // affected-paths shape check passes for whatever scope a caller
+        // declares (`.github/scripts/` in the reserved-delivery test). Git does
+        // not track an empty directory; the `extra` delivery files still land
+        // in the implement commit below, as they always did.
+        fs::create_dir_all(root.join(scope)).unwrap();
         let record = change::create_change(
             root,
             CreateChangeRequest {

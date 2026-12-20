@@ -5,7 +5,7 @@ aliases: [fix-1193]
 objective: "Fix 1193: review staleness ignores .chough/sessions/ like verification does"
 intent_scope: change
 modules: []
-stage: build
+stage: accept
 stage_status: active
 iteration: 1
 callers: []
@@ -23,7 +23,7 @@ bugs: []
 blockers: []
 waiting_on_human: []
 run_consents: []
-next: Continue build
+next: Continue accept
 ---
 # Fix 1193: review staleness ignores .chough/sessions/ like verification does
 
@@ -132,4 +132,14 @@ citation resolves exactly; nothing rewritten.
   - native_change: fix-1193
   - gate: native:verifying
   - revision: 5b4add3e1081f32aae69594ee9a52b1a9c51c770
+  - by: unknown agent (hc t27g)
+- 2026-12-20T03:16:23Z · advance · build → test · native:verifying ^t-8b4373
+  - native_change: fix-1193
+  - gate: native:verifying
+  - revision: 915d0b96aa771d9dbab47cae4c0377f58a364dfe
+  - by: unknown agent (hc t27g)
+- 2026-12-20T03:16:23Z · advance · test → accept · native:verifying ^t-51d6a7
+  - native_change: fix-1193
+  - gate: native:verifying
+  - revision: 915d0b96aa771d9dbab47cae4c0377f58a364dfe
   - by: unknown agent (hc t27g)

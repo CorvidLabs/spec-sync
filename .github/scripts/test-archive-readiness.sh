@@ -146,4 +146,93 @@ head="$seed"
 printf '{"verdict":"pass","implementation_commit":"%s"}\n' "$head" >"$tmp/.specsync/changes/stale-copy/review.json"
 assert_fail "This pull request is not finished. \`stale-copy\` is still open. Run \`specsync change ship stale-copy\`."
 
+# ── #1191: a carried archive is not a missing change ──────────────────────
+# A pull request whose diff adds .specsync/archive/ files carried a change and
+# archived it: with no workspace left, the gate names the carried archive
+# instead of advising a change that demonstrably existed. The same sentences
+# are CARRIED_ARCHIVE_SENTENCE and NO_CHANGE_WORKSPACE_SENTENCE in
+# src/commands/change.rs (#1184's word-for-word constraint).
+carried_sentence="A SpecSync change was carried and archived by this pull request (.specsync/archive/) — nothing to add."
+zero_sentence="No SpecSync change workspace on this pull request. If it changes product code, consider whether it needs a change; docs and CI-only pull requests are fine."
+
+carried_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp" "$upstream" "$carried_dir"' EXIT
+git init -q --bare -b main "$carried_dir/origin.git"
+mkdir -p "$carried_dir/project"
+project="$carried_dir/project"
+git -C "$project" init -q -b main
+git -C "$project" config user.email archive@specsync.dev
+git -C "$project" config user.name "Archive check"
+printf 'seed\n' >"$project/README.md"
+git -C "$project" add README.md
+git -C "$project" commit -qm seed
+git -C "$project" remote add origin "$carried_dir/origin.git"
+git -C "$project" push -q origin main
+git -C "$project" remote set-head origin main
+git -C "$project" checkout -q -b carried-pr
+
+# The carried branch: the diff adds an archive package and no workspace is open.
+printf 'code\n' >"$project/src.rs"
+git -C "$project" add src.rs
+git -C "$project" commit -qm "implement the carried change"
+mkdir -p "$project/.specsync/archive/changes/2026-12-19-carried-change"
+printf '{"id":"carried-change","state":"archived","workflow_version":2}\n' \
+    >"$project/.specsync/archive/changes/2026-12-19-carried-change/state.json"
+git -C "$project" add .specsync/archive
+git -C "$project" commit -qm "chore(lifecycle): archive carried-change"
+
+set +e
+output="$("$script" "$project" 2>&1)"
+status=$?
+set -e
+[[ "$status" -eq 0 ]] || { echo "carried archive must still exit 0, got ($status): $output" >&2; exit 1; }
+[[ "$output" == "$carried_sentence" ]] || { echo "got: $output" >&2; echo "want: $carried_sentence" >&2; exit 1; }
+[[ "$output" != *"consider whether it needs a change"* ]] || {
+    echo "a pull request that carried a change must not be advised to add one: $output" >&2
+    exit 1
+}
+[[ "$output" != "$zero_sentence" ]] || { echo "carried archive got the zero-workspace advice: $output" >&2; exit 1; }
+
+# The genuine zero-change branch: the default branch is visible, but the diff
+# adds no archive files, so the existing advice still fires.
+git -C "$project" checkout -q -b docs-pr main
+printf 'docs\n' >"$project/NOTES.md"
+git -C "$project" add NOTES.md
+git -C "$project" commit -qm "docs only"
+set +e
+output="$("$script" "$project" 2>&1)"
+status=$?
+set -e
+[[ "$status" -eq 0 ]] || { echo "zero-change gate must exit 0, got ($status): $output" >&2; exit 1; }
+[[ "$output" == "$zero_sentence" ]] || { echo "got: $output" >&2; echo "want: $zero_sentence" >&2; exit 1; }
+[[ "$output" != *"carried and archived"* ]] || {
+    echo "a genuine zero-change pull request got the carried sentence: $output" >&2
+    exit 1
+}
+
+# Archive additions in the diff do not mask an open workspace: the gate still
+# refuses with the not-finished sentence.
+git -C "$project" checkout -q carried-pr
+mkdir -p "$project/.specsync/changes/open-notes"
+printf '{"state":"draft"}\n' >"$project/.specsync/changes/open-notes/state.json"
+set +e
+output="$("$script" "$project" 2>&1)"
+status=$?
+set -e
+[[ "$status" -ne 0 ]] || { echo "an open change must still fail the gate: $output" >&2; exit 1; }
+[[ "$output" == "This pull request is not finished. \`open-notes\` is still open. Run \`specsync change status open-notes\`." ]] || {
+    echo "got: $output" >&2
+    exit 1
+}
+
+# Sentence parity (#1184's constraint): both sentences live word for word in
+# src/commands/change.rs, as single-line constants.
+repo_root="$(cd "$(dirname "$0")/../.." && pwd)"
+for sentence in "$carried_sentence" "$zero_sentence"; do
+    grep -qF -- "$sentence" "$repo_root/src/commands/change.rs" || {
+        echo "src/commands/change.rs does not carry the sentence word for word: $sentence" >&2
+        exit 1
+    }
+done
+
 echo "archive readiness ok"

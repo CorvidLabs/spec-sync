@@ -2,10 +2,12 @@
 # Say whether this pull request is finished.
 #
 # An open change workspace means the pull request is not finished. The message
-# names one change to archive first and one command. No workspace at all means
-# the pull request never carried a change, or every one is archived: the
-# message says so plainly instead of claiming changes were archived (#1184),
-# and the gate still passes — docs and CI-only pull requests are fine.
+# names one change to archive first and one command. No workspace at all splits
+# in two (#1191): when the pull request's diff adds .specsync/archive/ files,
+# the change was carried and archived, and the message names the carried
+# archive; otherwise the pull request never carried a change, and the message
+# says so plainly instead of claiming changes were archived (#1184). Both
+# still pass the gate — docs and CI-only pull requests are fine.
 #
 # The same sentences are produced by `pull_request_archive_sentence` in
 # src/commands/change.rs. Keep the two in step.
@@ -123,6 +125,29 @@ def archived_upstream(change_id):
     return False
 
 
+def pull_request_adds_archives():
+    """The #1191 test: does the pull request's diff add archive files?
+
+    A change the pull request carried and shipped ends as a package under
+    `.specsync/archive/` in the diff and an empty `.specsync/changes/`: the
+    archive tip. The three-dot diff against the remote default branch is the
+    pull request's diff. Without a visible default branch, or when Git cannot
+    answer, the answer is False — an unprovable claim gets no new sentence.
+    The same test is `pull_request_adds_archive_files` in src/commands/change.rs.
+    """
+    reference = remote_default_ref()
+    if reference is None:
+        return False
+    prefix = git_text("rev-parse", "--show-prefix")
+    if prefix is None:
+        return False
+    listing = git_text(
+        "diff", "--name-only", "--diff-filter=A",
+        f"{reference}...HEAD", "--", prefix.strip() + ".specsync/archive/",
+    )
+    return bool((listing or "").strip())
+
+
 if changes.is_dir():
     for directory in sorted(path for path in changes.iterdir() if path.is_dir()):
         state_file = directory / "state.json"
@@ -192,13 +217,22 @@ if changes.is_dir():
         rows.append((rank, change_id, ship))
 
 if not rows:
-    # #1184: no workspace at all is not "all changes are archived" — that would
-    # claim changes existed and were archived. The same words are
-    # NO_CHANGE_WORKSPACE_SENTENCE in src/commands/change.rs.
-    print(
-        "No SpecSync change workspace on this pull request. If it changes product code, "
-        "consider whether it needs a change; docs and CI-only pull requests are fine."
-    )
+    # #1191: a pull request whose diff adds .specsync/archive/ files carried a
+    # change and archived it; the empty workspace is the archive tip, not a
+    # missing change. The same words are CARRIED_ARCHIVE_SENTENCE in
+    # src/commands/change.rs.
+    if pull_request_adds_archives():
+        print(
+            "A SpecSync change was carried and archived by this pull request (.specsync/archive/) — nothing to add."
+        )
+    else:
+        # #1184: no workspace at all is not "all changes are archived" — that would
+        # claim changes existed and were archived. The same words are
+        # NO_CHANGE_WORKSPACE_SENTENCE in src/commands/change.rs.
+        print(
+            "No SpecSync change workspace on this pull request. If it changes product code, "
+            "consider whether it needs a change; docs and CI-only pull requests are fine."
+        )
     sys.exit(0)
 
 rows.sort()

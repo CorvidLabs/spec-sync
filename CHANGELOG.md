@@ -3976,7 +3976,8 @@ Published from candidate `v6.1.2-rc.2` (d08d2746), qualified on Ubuntu and macOS
   phantom documentation for non-existent exports (errors).
 - Dependency spec cross-referencing and Consumed By section validation.
 
-[Unreleased]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.4...HEAD
+[Unreleased]: https://github.com/CorvidLabs/spec-sync/compare/v6.5.0...HEAD
+[6.5.0]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.4...v6.5.0
 [6.4.4]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.3...v6.4.4
 [6.4.3]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.2...v6.4.3
 [6.4.2]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.1...v6.4.2

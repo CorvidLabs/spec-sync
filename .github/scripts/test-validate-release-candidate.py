@@ -1736,7 +1736,7 @@ class PublishedActionDefaultTests(unittest.TestCase):
     def test_candidate_keeps_published_previous_stable_default(self) -> None:
         result = self.validate()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Validated release version 6.4.4", result.stdout)
+        self.assertIn("Validated release version 6.5.0", result.stdout)
 
     def test_premature_candidate_default_is_rejected(self) -> None:
         self.set_default("6.4.2")
@@ -1763,17 +1763,17 @@ class PublishedActionDefaultTests(unittest.TestCase):
 
     def test_ci_still_requires_candidate_binary(self) -> None:
         self.replace(
-            ".github/workflows/ci.yml", "          version: '6.4.4'",
+            ".github/workflows/ci.yml", "          version: '6.5.0'",
             "          version: '6.1.0'",
         )
-        self.assert_rejected("packaged Action consumer must use 6.4.4, found 6.1.0")
+        self.assert_rejected("packaged Action consumer must use 6.5.0, found 6.1.0")
 
     def test_trust_still_requires_candidate_binary(self) -> None:
         self.replace(
-            ".github/workflows/trust.yml", '          specsync-version: "6.4.4"',
+            ".github/workflows/trust.yml", '          specsync-version: "6.5.0"',
             '          specsync-version: "6.1.0"',
         )
-        self.assert_rejected("Trust candidate must use 6.4.4, found 6.1.0")
+        self.assert_rejected("Trust candidate must use 6.5.0, found 6.1.0")
 
     def test_ci_candidate_mirror_remains_required(self) -> None:
         self.replace(
@@ -1784,8 +1784,8 @@ class PublishedActionDefaultTests(unittest.TestCase):
     def test_archive_gate_main_ref_expires_once_a_newer_release_is_published(self) -> None:
         self.replace(
             "site/src/content/docs/integrations/github-action.md",
-            "      - uses: CorvidLabs/spec-sync@v6.4.4\n        with:\n          version: '6.4.4'\n          archive-gate-only: 'true'\n",
-            "      - uses: CorvidLabs/spec-sync@main\n        with:\n          version: '6.4.4'\n          archive-gate-only: 'true'\n",
+            "      - uses: CorvidLabs/spec-sync@v6.5.0\n        with:\n          version: '6.5.0'\n          archive-gate-only: 'true'\n",
+            "      - uses: CorvidLabs/spec-sync@main\n        with:\n          version: '6.5.0'\n          archive-gate-only: 'true'\n",
         )
         self.replace(
             ".github/scripts/validate-release-version.py",
@@ -1799,10 +1799,10 @@ class PublishedActionDefaultTests(unittest.TestCase):
     def test_main_ref_without_archive_gate_inputs_is_rejected(self) -> None:
         self.replace(
             "site/src/content/docs/integrations/github-action.md",
-            "      - uses: CorvidLabs/spec-sync@v6.4.4\n        with:\n          version: '6.4.4'\n          strict: 'true'\n          require-coverage: '100'\n",
-            "      - uses: CorvidLabs/spec-sync@main\n        with:\n          version: '6.4.4'\n          strict: 'true'\n          require-coverage: '100'\n",
+            "      - uses: CorvidLabs/spec-sync@v6.5.0\n        with:\n          version: '6.5.0'\n          strict: 'true'\n          require-coverage: '100'\n",
+            "      - uses: CorvidLabs/spec-sync@main\n        with:\n          version: '6.5.0'\n          strict: 'true'\n          require-coverage: '100'\n",
         )
-        self.assert_rejected("site Action refs must all be @v6.4.4")
+        self.assert_rejected("site Action refs must all be @v6.5.0")
 
     def test_trust_candidate_mirror_remains_required(self) -> None:
         self.replace(
@@ -1813,10 +1813,10 @@ class PublishedActionDefaultTests(unittest.TestCase):
 
     def test_package_and_lock_must_still_match(self) -> None:
         self.replace(
-            "Cargo.lock", 'name = "specsync"\nversion = "6.4.4"',
+            "Cargo.lock", 'name = "specsync"\nversion = "6.5.0"',
             'name = "specsync"\nversion = "6.1.0"',
         )
-        self.assert_rejected("Cargo.lock specsync version must be 6.4.4")
+        self.assert_rejected("Cargo.lock specsync version must be 6.5.0")
 
     def test_postpublication_default_requires_deliberate_advance(self) -> None:
         # This is an offline consistency control, not proof of publication.
@@ -1825,9 +1825,9 @@ class PublishedActionDefaultTests(unittest.TestCase):
             'PUBLISHED_ACTION_DEFAULT = "6.1.0"', 'PUBLISHED_ACTION_DEFAULT = "6.4.2"',
         )
         # Publishing the first release with the archive gate inputs ended the `@main`
-        # allowance; the archive-gate example already pins the candidate @v6.4.4.
+        # allowance; the archive-gate example already pins the candidate @v6.5.0.
         content = (self.root / "site/src/content/docs/integrations/github-action.md").read_text(encoding="utf-8")
-        self.assertIn("      - uses: CorvidLabs/spec-sync@v6.4.4\n        with:\n          version: '6.4.4'\n          archive-gate-only: 'true'\n", content)
+        self.assertIn("      - uses: CorvidLabs/spec-sync@v6.5.0\n        with:\n          version: '6.5.0'\n          archive-gate-only: 'true'\n", content)
         self.set_default("6.4.2")
         result = self.validate()
         self.assertEqual(result.returncode, 0, result.stderr)

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.5.0] - 2026-12-21
+
+### Added
+
+- affected_paths validation: `change new` refuses entries that are not real paths and `change ready` names them, so a change's declared paths exist from the start (REQ-change-178, REQ-cmd-change-048, #1190, fixes #1190's C1/C3).
+- `change ship-status` runs the audit's meaningful-paths coverage comparison and fails closed through the same `governing_policy` helper audit uses, so the two gates select the same policy (blocker when the base policy is unreadable) and a ship-status with a coverage blocker exits 1 in audit's own words (REQ-cmd-change-049, #1190's C2, base-policy agreement fix disclosed in-PR).
+- Archive-readiness distinction: a pull request whose diff adds `.specsync/archive/` files gets the carried-archive sentence ("A SpecSync change was carried and archived by this pull request (.specsync/archive/) — nothing to add.") instead of the add-a-change advice, byte-identical between the Rust sentence and `.github/scripts/archive-readiness.sh`; nested-root runs get the right diff via the plain archive pathspec, and the base branch falls back to `origin/$GITHUB_BASE_REF` (REQ-cmd-change-051, #1191, #1184; the text/JSON distinction reworded per the spec owner: the sentence lives in text mode, `--json` carries the structured fields).
+- The post-ship Next guidance survives the carried-archive sentence on an archive tip, so `change ship` still names the push/wait/merge action (#1191's corvid-agent finding).
+
+### Fixed
+
+- Materializing an ADDED requirement at the end of a requirements file leaves exactly one trailing newline (#1181).
+- Zero-archive pull requests no longer pass archive-readiness as "All changes are archived" (#1184).
+- The review-staleness ignore-set is declared at the walk layer: verification filters raw diff-tree `-z` bytes through the ignore list before UTF-8 decoding, so non-UTF-8 (for example AppleDouble `._*`) ignored paths no longer break the walk while non-ignored ones still refuse (REQ-change-046, #1193).
+
 ## [6.4.4] - 2026-12-18
 
 ### Fixed

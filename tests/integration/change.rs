@@ -346,6 +346,10 @@ fn change_answer_rejects_unknown_question_key_and_persists_nothing() {
         "---\nmodule: auth\nversion: 1\nstatus: draft\nfiles:\n  - src/auth.rs\n---\n\n# Auth\n\n## Purpose\n\nAuth.\n",
     )
     .unwrap();
+    // fix-1190: the affected path this change declares is a real file, so
+    // `change new` accepts it.
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/auth.rs"), "// Authentication module.\n").unwrap();
     let created = specsync()
         .args([
             "--root",
@@ -414,6 +418,10 @@ fn change_answer_rejects_empty_and_whitespace_answers() {
         "---\nmodule: auth\nversion: 1\nstatus: draft\nfiles:\n  - src/auth.rs\n---\n\n# Auth\n\n## Purpose\n\nAuth.\n",
     )
     .unwrap();
+    // fix-1190: the affected path this change declares is a real file, so
+    // `change new` accepts it.
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/auth.rs"), "// Authentication module.\n").unwrap();
     let created = specsync()
         .args([
             "--root",
@@ -476,6 +484,10 @@ fn change_new_and_answer_reject_unregistered_affected_spec() {
         "---\nmodule: auth\nversion: 1\nstatus: draft\nfiles:\n  - src/auth.rs\n---\n\n# Auth\n\n## Purpose\n\nAuth.\n",
     )
     .unwrap();
+    // fix-1190: the affected path is a real file, so the refusal under test is
+    // the unregistered spec's, not the path shape check's.
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/auth.rs"), "// Authentication module.\n").unwrap();
 
     specsync()
         .args([
@@ -741,6 +753,14 @@ fn change_new_json_returns_state_and_interview() {
     fs::write(
         temp.path().join("specs/auth/auth.spec.md"),
         "---\nmodule: auth\nversion: 1\nstatus: draft\nfiles:\n  - src/auth.rs\n---\n\n# Auth\n\n## Purpose\n\nAuth.\n",
+    )
+    .unwrap();
+    // fix-1190: the affected path this change declares is a real file, so
+    // `change new` accepts it.
+    fs::create_dir_all(temp.path().join("src")).unwrap();
+    fs::write(
+        temp.path().join("src/auth.rs"),
+        "// Authentication module.\n",
     )
     .unwrap();
     let output = specsync()
@@ -1366,6 +1386,14 @@ fn eight_workflow_v2_changes_finalize_in_their_originating_prs_without_duplicate
         git(&["switch", "-c", &branch]);
         let affected_path = format!("docs/rune-change-{index}.md");
         let description = format!("Finalize Rune change {index}");
+        // fix-1190: the affected path this change declares is a real file by
+        // the time `change new` validates it; the implement commit below
+        // delivers the same bytes it always did.
+        fs::write(
+            root.join(&affected_path),
+            format!("# Rune change {index}\n\nDelivered in its originating PR.\n"),
+        )
+        .unwrap();
         let created = specsync()
             .args([
                 "--root",
@@ -1683,6 +1711,9 @@ fn workflow_v2_cannot_downgrade_by_omitting_workflow_version() {
     git(&["config", "user.email", "test@example.com"]);
     git(&["config", "user.name", "Test"]);
     git(&["commit", "--allow-empty", "-m", "base"]);
+    // fix-1190: the affected path this change declares is a real file, so
+    // `change new` accepts it.
+    fs::write(root.join("README.md"), "# fixture\n").unwrap();
     specsync()
         .args([
             "--root",
@@ -1755,6 +1786,9 @@ fn first_reachable_workflow_v1_state_requires_the_trusted_pre_v2_cutoff() {
     git(&["config", "user.email", "test@example.com"]);
     git(&["config", "user.name", "Test"]);
     git(&["commit", "--allow-empty", "-m", "trusted pre-v2 cutoff"]);
+    // fix-1190: the affected path this change declares is a real file, so
+    // `change new` accepts it.
+    fs::write(root.join("README.md"), "# fixture\n").unwrap();
     specsync()
         .args([
             "--root",
@@ -3950,6 +3984,11 @@ fn status_prints_a_handoff_line_and_json_carries_it() {
 fn a_change_reviewed_before_its_send_back_is_reviewed_again_and_finalizes() {
     let temp = TempDir::new().unwrap();
     let root = temp.path();
+    // fix-1190: the affected path this change declares is a real file, so
+    // `change new` accepts it; the implement commit below rewrites it with the
+    // delivered greeting, so its commit still carries the delivery.
+    fs::create_dir_all(root.join("docs")).unwrap();
+    fs::write(root.join("docs/greeting.md"), "# Greeting\n").unwrap();
     let git = |args: &[&str]| -> String {
         let output = Command::new("git")
             .args(args)
@@ -4154,6 +4193,11 @@ fn a_change_reviewed_before_its_send_back_is_reviewed_again_and_finalizes() {
 fn a_corrupt_archive_is_not_safe_to_leave_and_names_the_restore_that_recovers_it() {
     let temp = TempDir::new().unwrap();
     let root = temp.path();
+    // fix-1190: the affected path this change declares is a real file, so
+    // `change new` accepts it; the implement commit below rewrites it with the
+    // delivered greeting, so its commit still carries the delivery.
+    fs::create_dir_all(root.join("docs")).unwrap();
+    fs::write(root.join("docs/greeting.md"), "# Greeting\n").unwrap();
     let git = |args: &[&str]| -> String {
         let output = Command::new("git")
             .args(args)
@@ -4512,6 +4556,11 @@ fn a_corrupt_archive_is_not_safe_to_leave_and_names_the_restore_that_recovers_it
 fn a_send_back_needs_a_fresh_review_even_when_the_scope_comes_back_unchanged() {
     let temp = TempDir::new().unwrap();
     let root = temp.path();
+    // fix-1190: the affected path this change declares is a real file, so
+    // `change new` accepts it; the implement commit below rewrites it with the
+    // delivered greeting, so its commit still carries the delivery.
+    fs::create_dir_all(root.join("docs")).unwrap();
+    fs::write(root.join("docs/greeting.md"), "# Greeting\n").unwrap();
     let git = |args: &[&str]| -> String {
         let output = Command::new("git")
             .args(args)
@@ -6274,6 +6323,10 @@ fn lifecycle_commands_stay_within_git_spawn_ceilings() {
     git(&["commit", "-m", "base"]);
     git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
     git(&["switch", "-c", "spawn-ceiling"]);
+    // fix-1190: the affected path this change declares is a real file by the
+    // time `change new` validates it; the implement commit below delivers the
+    // same bytes it always did.
+    fs::write(root.join("docs/spawn-ceiling.md"), "# Spawn ceiling\n").unwrap();
 
     let created = run(
         "new",
@@ -7611,6 +7664,11 @@ fn change_answer_refuses_empty_lists_and_none_clears_optional_lists() {
 fn lifecycle_rewrites_keep_members_a_newer_specsync_wrote() {
     let temp = TempDir::new().unwrap();
     let root = temp.path();
+    // fix-1190: the affected path this change declares is a real file, so
+    // `change new` accepts it; the implement commit below rewrites it with the
+    // delivered greeting, so its commit still carries the delivery.
+    fs::create_dir_all(root.join("docs")).unwrap();
+    fs::write(root.join("docs/greeting.md"), "# Greeting\n").unwrap();
     let git = |args: &[&str]| -> String {
         let output = Command::new("git")
             .args(args)

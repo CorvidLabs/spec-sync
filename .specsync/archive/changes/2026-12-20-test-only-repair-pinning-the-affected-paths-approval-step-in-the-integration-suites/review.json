@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "change_id": "test-only-repair-pinning-the-affected-paths-approval-step-in-the-integration-suites",
+  "reviewer": "leif",
+  "provenance": {
+    "schema_version": 1,
+    "provider": "github_actions_check",
+    "required_check": "SpecSync scoped review"
+  },
+  "verdict": "pass",
+  "implementation_commit": "ea512fd108b3a7d075d3491df52b1fc998642adf",
+  "contract_digest": "acea551ac8cb76c4d7e8ba3c89f07f49cb7eb266a167a82f86585624ec8f3242",
+  "execution_digest": "c3df486c45f46fecddca9c702b6abfe4882f92de43cab0b21f5f9c41486e684e",
+  "workspace_digest": "bf2f9e088356c4b991b3e24a64cfddee01a19661afd7ee145482a52ecf4a81c1",
+  "timestamp": 1797782376,
+  "relayed_by": {
+    "decided_by": "leif",
+    "words": "Approve scope — drive approve→check→review→ship→push mechanically per your prep (gate record cites this answer; suite 830/0 stands) [t1x6 relay of Leif's batch answer]",
+    "where": "pi chat 01a289c2, ~08:50 MT, answered to t1x6 (hc), relayed via t1x6 hc message",
+    "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated)"
+  }
+}

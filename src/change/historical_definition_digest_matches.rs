@@ -5596,6 +5596,25 @@ fn policy_at_comparison_base(root: &Path) -> Result<Option<SddPolicy>, String> {
         .map_err(|error| format!("invalid trusted SDD policy `{object}`: {error}"))
 }
 
+/// The policy that governs the policy-gated comparisons — `change audit --strict`'s report and
+/// the meaningful-paths coverage blocker `change ship-status` shares with it (REQ-cmd-change-049):
+/// the enabled comparison-base policy when the delivery moved the policy away from an enabled
+/// base, else the current policy when it is enabled, else `None`. A branch does not leave the
+/// comparison by disabling or weakening its own policy (Codex on #1149, the P2 threads on #1199):
+/// the two gates select the policy through this one helper, so neither can read a policy the
+/// other would reject.
+fn governing_policy<'a>(
+    current: Option<&'a SddPolicy>,
+    base: Option<&'a SddPolicy>,
+) -> Option<&'a SddPolicy> {
+    if let Some(base) = base.filter(|policy| policy.enabled)
+        && current != Some(base)
+    {
+        return Some(base);
+    }
+    current.filter(|policy| policy.enabled)
+}
+
 /// Whether SDD governs this branch for the project-level comparison `check --strict` shares with
 /// `change audit` (REQ-cmd-check-004, REQ-change-archived-requirement-loss-001): the policy is
 /// enabled in the working tree, or at the trusted comparison base `change audit` reads it from.
@@ -5939,8 +5958,23 @@ fn check_project_with_command_output(
     report
         .errors
         .extend(send_back_history_errors(root, all_records.values()));
-    let policy = if let Some(base) = base_policy.filter(|policy| policy.enabled)
-        && current_policy.as_ref() != Some(&base)
+    // Codex P2 on #1199: the governing policy is selected by `governing_policy`, the same helper
+    // the ship-status coverage blocker reads — the enabled base policy when the delivery moved
+    // away from an enabled base, else the current policy when it is enabled. A branch does not
+    // leave the comparison by disabling or weakening its own policy.
+    let Some(policy) = governing_policy(current_policy.as_ref(), base_policy.as_ref()) else {
+        if current_policy.is_none() {
+            // Active workspaces exist without a policy file: keep list-load results
+            // (corrupt/ineligible changes already failed above) and skip policy-gated checks.
+            return report;
+        }
+        // Explicitly disabled policy: do not treat SDD as enabled.
+        return SddCheckReport::default();
+    };
+    // A committed policy change away from an enabled base must itself be covered by a
+    // same-delivery change; the audit's words, unchanged.
+    if let Some(base) = base_policy.as_ref().filter(|policy| policy.enabled)
+        && current_policy.as_ref() != Some(base)
     {
         match delivery_policy_is_covered(root, &records, &mut archived_integrity_cache) {
             Ok(true) => {}
@@ -5952,19 +5986,7 @@ fn check_project_with_command_output(
                 "committed SDD policy archive coverage is invalid: {error}"
             )),
         }
-        base
-    } else {
-        let Some(policy) = current_policy else {
-            // Active workspaces exist without a policy file: keep list-load results
-            // (corrupt/ineligible changes already failed above) and skip policy-gated checks.
-            return report;
-        };
-        if !policy.enabled {
-            // Explicitly disabled policy: do not treat SDD as enabled.
-            return SddCheckReport::default();
-        }
-        policy
-    };
+    }
     if let Err(error) = validate_change_sequences(root) {
         return SddCheckReport {
             enabled: true,
@@ -6218,10 +6240,10 @@ fn check_project_with_command_output(
         }
     }
     if policy.require_change_for_meaningful_files {
-        match uncovered_meaningful_paths(root, &policy, &records) {
+        match uncovered_meaningful_paths(root, policy, &records) {
             Ok(paths) => {
                 if !paths.is_empty() {
-                    report.errors.push(uncovered_paths_error(&policy, &paths));
+                    report.errors.push(uncovered_paths_error(policy, &paths));
                 }
             }
             Err(error) => report.errors.push(error),

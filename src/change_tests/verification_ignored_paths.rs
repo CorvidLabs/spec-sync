@@ -539,6 +539,9 @@ fn entry_overlapping_declared_affected_paths_is_refused_at_approve_and_check() {
     write_change_markdown(root, &record).unwrap();
     let approved = |root: &Path| approve_definition(root, &record.id, Some("Scope owner".into()), None);
     vip_set_list(root, &[".chough/"]);
+    // fix-1190: the declared scope is a real directory, so the shape check passes
+    // and the verification-ignored refusal below is the one that names.
+    fs::create_dir_all(root.join(".chough")).unwrap();
     let error = approved(root).unwrap_err();
     assert!(
         error.contains("entry `.chough/`") && error.contains("affected path `.chough/`"),

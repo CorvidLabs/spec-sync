@@ -703,6 +703,42 @@ The Archive gate SHALL report a pull request that holds no SpecSync change works
 - An empty `deltas/` husk, which is not an open change, also gets the zero-workspace sentence and exit 0.
 - With an open change workspace the gate is unchanged: it still refuses with the "This pull request is not finished..." sentence, exits 1, and names one change and one command.
 
+### REQ-cmd-change-048
+
+Affected-paths shape validation. `change new` and `change ready` SHALL validate
+every `affected_paths` entry against the repository: an entry SHALL be an
+existing repo-relative file path, or a directory prefix that exists and is
+explicitly allowed (trailing slash), and an entry that is neither SHALL refuse
+at `change new` and name a finding at `change ready` that quotes the offending
+entry, for example `affected_paths entry is not a path: '<entry>'`. An entry
+whose text contains characters that cannot appear in a repo-relative path
+prose pattern (a space followed by a lowercase word, a semicolon, or a
+parenthesis) SHALL draw a warning at `change approve` and `change check`
+output naming the entry as prose-looking.
+
+#### Acceptance Criteria
+
+- `change new` with an affected_paths entry that is not an existing repo-relative path or allowed directory prefix refuses, quoting the entry.
+- `change ready` on a draft whose affected_paths hold such an entry names a finding quoting the entry, before any approval.
+- An entry that exists as a file or an allowed existing directory prefix passes unchanged.
+- A prose-looking entry (spaces followed by words, semicolons, parentheses) draws a warning at approve and check naming the entry.
+
+### REQ-cmd-change-049
+
+Ship-status coverage truth. `change ship-status <id>` SHALL run the same
+meaningful-changed-paths-versus-affected-paths coverage comparison that
+`change audit --strict` runs, and SHALL report `ready_to_finalize: true` and
+the ready sentence only when that coverage passes; when changed meaningful
+paths are not covered by the change's affected_paths, ship-status SHALL name
+the uncovered paths as a blocker and SHALL exit 1, with the same finding
+sentence audit prints.
+
+#### Acceptance Criteria
+
+- A change whose affected_paths miss changed meaningful paths: `change ship-status` exits 1, `ready_to_finalize` is false, and the blocker quotes the uncovered paths, matching `change audit --strict`'s sentence.
+- The same change with correct affected_paths: ship-status reports ready as before.
+- A docs-only or fully-covered change shows no new blocker.
+
 ### REQ-cmd-change-050
 
 Review staleness ignores Chough session bookkeeping. The review staleness
@@ -719,6 +755,7 @@ ignored set keeps marking the review stale exactly as today.
 - The same holds for files under `.chough/archive/` and `.chough/bugs/`.
 - Committing a file outside the ignored set still marks the review stale and ship refuses, as today.
 - `change status` shows the review staleness ignore-set equal to the verification one.
+
 ### REQ-cmd-change-051
 
 The archive-readiness warning distinguishes carried archives from no change ever present. On a pull request whose diff adds files under `.specsync/archive/` — a change the PR demonstrably carried and shipped — the zero-workspace warning SHALL NOT advise adding a change; it SHALL instead name the carried archive (for example `A SpecSync change was carried and archived by this pull request (.specsync/archive/...) — nothing to add.`) and still exit 0. Only a PR that changes product code with no change package ever present — no archive additions and no active workspace — receives the existing `No SpecSync change workspace on this pull request. If it changes product code, consider whether it needs a change; docs and CI-only pull requests are fine.` advice. The shell sentence in `.github/scripts/archive-readiness.sh` and `pull_request_archive_sentence` in `src/commands/change.rs` SHALL stay word for word in step (#1184's constraint), including the new archive-carrying sentence; `--json` carries the same distinction.
@@ -729,4 +766,3 @@ The archive-readiness warning distinguishes carried archives from no change ever
 - A product-code PR with no archive additions and no workspace still gets the existing zero-workspace advice, exit 0 unchanged.
 - The shell and Rust sentences match word for word for both the zero and carried-archive cases.
 - --json carries the same distinction.
-

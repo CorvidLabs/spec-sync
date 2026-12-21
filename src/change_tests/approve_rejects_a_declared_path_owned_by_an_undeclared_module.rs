@@ -4247,6 +4247,14 @@ fn mixed_delivery_scope(root: &Path) -> ChangeRecord {
         b"version https://git-lfs.github.com/spec/v1\noid sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\nsize 7\n",
     )
     .unwrap();
+    // fix-1190: a declared affected path must be a real path, so the sequence
+    // ledger this scope names is a real (historical-ordinal) file in the delivery.
+    fs::create_dir_all(root.join(".specsync")).unwrap();
+    fs::write(
+        root.join(SEQUENCE_PATH),
+        "{\"schema_version\": 1, \"sequence\": 1, \"id\": \"CHG-0001-fixture\", \"acknowledged_collisions\": []}\n",
+    )
+    .unwrap();
     run_git(root, &["add", "."]);
     run_git(root, &["commit", "-m", "mixed delivery scope"]);
     let mut record = completed_no_spec_record(root);
@@ -4321,6 +4329,6 @@ fn streamed_acceptance_evidence_is_byte_identical_to_the_whole_scope_read() {
 }
 
 const PINNED_MIXED_SCOPE_MANIFEST_DIGEST: &str =
-    "3ec852ec16f05d7531c2f69c583e3ade6f9ce48f96f9f72f3a335019d0fb2c65";
+    "9ca1761739d8f6d88421ac35168fed1244b397a62ecf261b6e038b28ac268d18";
 const PINNED_MIXED_SCOPE_INPUT_DIGEST: &str =
-    "3cde45bbdf7a2cfa267ea76de4bfe82bf08953cc63a3ac6af5e7074ac06f5ffa";
+    "c6a305c4811c1a210ffdbcc5217b873574c89a155499285c2be52f60afe5d8aa";

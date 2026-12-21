@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "test-only-repair-pinning-the-affected-paths-approval-step-in-the-integration-suites",
+  "implementation_commit": "ea512fd108b3a7d075d3491df52b1fc998642adf",
+  "implementation_tree": "29658c9da781b5e793fab470d3c7d7410e6ac6e3",
+  "contract_digest": "acea551ac8cb76c4d7e8ba3c89f07f49cb7eb266a167a82f86585624ec8f3242",
+  "workspace_digest": "bf2f9e088356c4b991b3e24a64cfddee01a19661afd7ee145482a52ecf4a81c1",
+  "closing_digest": "f7ecdb398aae365e1def16049182fba2ee3e6df8fefafeee9feb0a79708bea17",
+  "review_digest": "5a56ac845578cdf6c5081731b20c23420dd86b0bf958facd72c09b368e7c6944",
+  "finalization_digest": "3ec93749ebd08b87c9bb03b42404d51702a68904e9cbc2a0b99748f2d4c5abd8",
+  "timestamp": 1797782405
+}

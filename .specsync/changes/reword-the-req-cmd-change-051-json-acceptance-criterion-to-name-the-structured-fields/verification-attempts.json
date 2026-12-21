@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "attempts": [
+    {
+      "timestamp": 1797828241,
+      "commit": "552c873c5f993c12cd133bce43947ee09b7c3906",
+      "contract_digest": "",
+      "workspace_digest": "",
+      "passed": false,
+      "commands": [],
+      "requirement_ids": [],
+      "refusal": "verification cannot start: no requirement evidence for REQ-cmd-change-051; add a row for it to the `## Requirement evidence` table in .specsync/changes/reword-the-req-cmd-change-051-json-acceptance-criterion-to-name-the-structured-fields/testing.md"
+    }
+  ]
+}

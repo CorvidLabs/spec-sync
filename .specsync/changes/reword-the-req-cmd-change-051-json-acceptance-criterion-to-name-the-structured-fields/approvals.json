@@ -1,0 +1,49 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "leif",
+      "timestamp": 1797828238,
+      "digest": "9ab68093fca1e9c4209f06ffc06ee7c4ee5d2cc042259678bb2683e893c7ef5c",
+      "note": null,
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "reword-the-req-cmd-change-051-json-acceptance-criterion-to-name-the-structured-fields",
+        "title": "Reword the REQ-cmd-change-051 json acceptance criterion to name the structured fields",
+        "description": "reword the REQ-cmd-change-051 json acceptance criterion to name the structured fields",
+        "kind": "documentation",
+        "affected_specs": [
+          "cmd_change"
+        ],
+        "affected_paths": [
+          "specs/cmd_change/requirements.md"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": "Spec-owner call from Leif's batch answer (13:40 MT via t1x6): the archive/no-change distinction lives in text mode; --json carries structured fields, not the sentence.",
+        "acceptance_criteria": [
+          "The REQ-cmd-change-051 AC and its prose no longer claim --json carries the sentence distinction; they name the structured fields (--json carries archive_carried, workspace state, blockers) from which the distinction is derivable. Spec text only; no code change."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {
+        "cmd_change": "e56688f433f13b141b25c1798e7388e3016b32bb9fbf78d8b0e2a18c381eab3c"
+      },
+      "approved_delta_bases": {
+        "cmd_change: REQUIREMENT REQ-cmd-change-051": "ac34ace16ddda6fd814dae66c391e6504a3b635119e8e73add25ee21c6aeb302"
+      },
+      "relayed_by": {
+        "decided_by": "leif",
+        "words": "Approve 6.5.0",
+        "where": "pi chat (t1x6 release interview), 21:39:37 MT, toolResult 2026-12-21T04:39:37.952Z, relayed via t1x6 hc message; the reword itself was Leif's 13:40 MT spec-owner call",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated)"
+      }
+    }
+  ],
+  "reopenings": []
+}

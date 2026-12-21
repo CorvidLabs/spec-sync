@@ -766,3 +766,4 @@ The archive-readiness warning distinguishes carried archives from no change ever
 - A product-code PR with no archive additions and no workspace still gets the existing zero-workspace advice, exit 0 unchanged.
 - The shell and Rust sentences match word for word for both the zero and carried-archive cases.
 - The distinction is a text-mode sentence; `--json` carries the structured fields (`archive_carried`, workspace state, blockers) and not the sentence itself.
+

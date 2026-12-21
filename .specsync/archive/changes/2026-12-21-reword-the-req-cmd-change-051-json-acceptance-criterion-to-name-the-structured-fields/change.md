@@ -1,6 +1,6 @@
 ---
 id: reword-the-req-cmd-change-051-json-acceptance-criterion-to-name-the-structured-fields
-state: verifying
+state: archived
 type: documentation
 base_commit: 552c873c5f993c12cd133bce43947ee09b7c3906
 ---

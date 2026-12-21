@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "reword-the-req-cmd-change-051-json-acceptance-criterion-to-name-the-structured-fields",
+  "implementation_commit": "d83dcddf432c817e5ee61ed3fad29e0f445c4000",
+  "implementation_tree": "0ad271c5348c58486649e3eb47fcc7ac8ea258f8",
+  "contract_digest": "9ab68093fca1e9c4209f06ffc06ee7c4ee5d2cc042259678bb2683e893c7ef5c",
+  "workspace_digest": "0a3c9f637cfe6ad38728e8cd0f1f43d38c20cdb410ac387701ee956d3e267ca9",
+  "closing_digest": "c80b8e5f219ac608a2dbfc8a88693ae67f0dca2304b10396445255d439fbdbff",
+  "review_digest": "46cfb78e4dc167acd4e504617ba3c66be0a6de8b56cdd56487bf1cabb4a21c30",
+  "finalization_digest": "a3ca22277f9541e2c695be472498bb9a0d309bd7741387300ad81a6e61d18918",
+  "timestamp": 1797828301
+}

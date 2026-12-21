@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "change_id": "reword-the-req-cmd-change-051-json-acceptance-criterion-to-name-the-structured-fields",
+  "reviewer": "leif",
+  "provenance": {
+    "schema_version": 1,
+    "provider": "github_actions_check",
+    "required_check": "SpecSync scoped review"
+  },
+  "verdict": "pass",
+  "implementation_commit": "d83dcddf432c817e5ee61ed3fad29e0f445c4000",
+  "contract_digest": "9ab68093fca1e9c4209f06ffc06ee7c4ee5d2cc042259678bb2683e893c7ef5c",
+  "execution_digest": "0da5e986d5cc82e76ecf5d45f09949349b595aa827c6a2563a4fdd073a643a6e",
+  "workspace_digest": "0a3c9f637cfe6ad38728e8cd0f1f43d38c20cdb410ac387701ee956d3e267ca9",
+  "timestamp": 1797828276,
+  "relayed_by": {
+    "decided_by": "leif",
+    "words": "Approve 6.5.0",
+    "where": "pi chat (t1x6 release interview), 21:39:37 MT, toolResult 2026-12-21T04:39:37.952Z, relayed via t1x6 hc message",
+    "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated)"
+  }
+}

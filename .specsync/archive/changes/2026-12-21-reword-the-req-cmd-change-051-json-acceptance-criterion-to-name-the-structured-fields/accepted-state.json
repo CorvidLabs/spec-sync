@@ -7,11 +7,11 @@
   "title": "Reword the REQ-cmd-change-051 json acceptance criterion to name the structured fields",
   "description": "reword the REQ-cmd-change-051 json acceptance criterion to name the structured fields",
   "kind": "documentation",
-  "state": "verifying",
+  "state": "accepted",
   "canonical_applied": true,
   "base_commit": "552c873c5f993c12cd133bce43947ee09b7c3906",
   "created_at": 1797828154,
-  "updated_at": 1797828267,
+  "updated_at": 1797828301,
   "affected_specs": [
     "cmd_change"
   ],

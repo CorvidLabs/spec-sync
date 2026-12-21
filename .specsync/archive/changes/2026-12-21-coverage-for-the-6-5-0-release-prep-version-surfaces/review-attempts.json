@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "coverage-for-the-6-5-0-release-prep-version-surfaces",
+      "reviewer": "leif",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "a9c7e89c7bf1e2118e7b5cdaebf284e63ea2f038",
+      "contract_digest": "1087475fa4ef1f8c6ada997d412d33ff79e2aaf2b21bcf8792ecae9e85b818fc",
+      "execution_digest": "b5a63b5cb08b149fd29341df43ccea73fafe21cb6bd0865bc98b8bc02bafe87c",
+      "workspace_digest": "7256439688c1b22945a434cee172aeccfd1913fcf19b5ec95d2877d27bbdd7fa",
+      "timestamp": 1797831071,
+      "relayed_by": {
+        "decided_by": "leif",
+        "words": "Approve 6.5.0",
+        "where": "pi chat (t1x6 release interview), 21:39:37 MT, relayed via t1x6 hc message",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated)"
+      }
+    }
+  ]
+}

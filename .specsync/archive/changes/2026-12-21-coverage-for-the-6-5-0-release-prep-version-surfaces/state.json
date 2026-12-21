@@ -7,11 +7,11 @@
   "title": "Coverage for the 6.5.0 release-prep version surfaces",
   "description": "coverage for the 6.5.0 release-prep version surfaces",
   "kind": "documentation",
-  "state": "verifying",
+  "state": "archived",
   "canonical_applied": true,
   "base_commit": "92a81e5f480c62ff220511d27e2680e820bdb9ce",
   "created_at": 1797831033,
-  "updated_at": 1797831067,
+  "updated_at": 1797831089,
   "affected_specs": [],
   "affected_paths": [
     "Cargo.toml",

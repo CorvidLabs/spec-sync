@@ -2,9 +2,37 @@
 <feed xmlns="http://www.w3.org/2005/Atom">
 <title>Project journal</title>
 <id>urn:chough:journal</id>
-<updated>2026-12-20T04:24:12Z</updated>
+<updated>2026-12-21T06:08:47Z</updated>
 <author><name>Chough</name></author>
 <link rel="self" href="feed.xml"/>
+  <entry>
+<title>specsync 6.5.0 published: tag v6.5.0 at 6520d4fa, crates.io, GitHub release, isolated install verified (Leif &apos;Approve 6.5.0&apos; 21:39:37 MT via t1x6)</title>
+<id>urn:chough:journal:2026-12-21-specsync-6-5-0-published-tag-v6-5-0-at-6520d4fa-crates-io</id>
+<updated>2026-12-21T06:08:47Z</updated>
+<link href="2026-12-21-specsync-6-5-0-published-tag-v6-5-0-at-6520d4fa-crates-io.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>Leif&apos;s batch (~13:40 MT via t1x6): approve+ship the three wave-2 review-fix changes; glyph CI approved as packeted; #1168 close as superseded; #1169 ask Gaspar; #1171 stays open</title>
+<id>urn:chough:journal:2026-12-20-leif-s-batch-13-40-mt-via-t1x6-approve-ship-the-three-wave-2</id>
+<updated>2026-12-20T21:37:48Z</updated>
+<link href="2026-12-20-leif-s-batch-13-40-mt-via-t1x6-approve-ship-the-three-wave-2.md"/>
+<category term="intent"/>
+</entry>
+  <entry>
+<title>Fix spec-sync #1191</title>
+<id>urn:chough:journal:2026-12-20-fix-spec-sync-1191</id>
+<updated>2026-12-20T15:50:44Z</updated>
+<link href="2026-12-20-fix-spec-sync-1191.md"/>
+<category term="shipped"/>
+</entry>
+  <entry>
+<title>Fix 1190: affected_paths must be real paths</title>
+<id>urn:chough:journal:2026-12-20-fix-1190-affected-paths-must-be-real-paths</id>
+<updated>2026-12-20T05:06:28Z</updated>
+<link href="2026-12-20-fix-1190-affected-paths-must-be-real-paths.md"/>
+<category term="shipped"/>
+</entry>
   <entry>
 <title>Leif&apos;s fix-1193 review + ship decision (Add-REQ-046 lineage)</title>
 <id>urn:chough:journal:2026-12-20-leif-s-fix-1193-review-ship-decision-add-req-046-lineage</id>
@@ -20,11 +48,39 @@
 <category term="learned"/>
 </entry>
   <entry>
+<title>Leif waives fix-1190&apos;s four path findings</title>
+<id>urn:chough:journal:2026-12-20-leif-waives-fix-1190-s-four-path-findings</id>
+<updated>2026-12-20T03:31:35Z</updated>
+<link href="2026-12-20-leif-waives-fix-1190-s-four-path-findings.md"/>
+<category term="learned"/>
+</entry>
+  <entry>
 <title>Leif waives fix-1193&apos;s path findings (changelog.d, fragment, case-links)</title>
 <id>urn:chough:journal:2026-12-20-leif-waives-fix-1193-s-path-findings-changelog-d-fragment-case</id>
 <updated>2026-12-20T02:48:07Z</updated>
 <link href="2026-12-20-leif-waives-fix-1193-s-path-findings-changelog-d-fragment-case.md"/>
 <category term="learned"/>
+</entry>
+  <entry>
+<title>2026-12-20-fix-1181-materializing-an-added-requirement-at-the-end-of-a</title>
+<id>urn:chough:journal:2026-12-20-fix-1181-materializing-an-added-requirement-at-the-end-of-a</id>
+<updated>2026-12-20T00:00:00Z</updated>
+<link href="2026-12-20-fix-1181-materializing-an-added-requirement-at-the-end-of-a.md"/>
+<category term=""/>
+</entry>
+  <entry>
+<title>2026-12-20-fix-1184-archive-gate-must-distinguish-zero-change-workspaces</title>
+<id>urn:chough:journal:2026-12-20-fix-1184-archive-gate-must-distinguish-zero-change-workspaces</id>
+<updated>2026-12-20T00:00:00Z</updated>
+<link href="2026-12-20-fix-1184-archive-gate-must-distinguish-zero-change-workspaces.md"/>
+<category term=""/>
+</entry>
+  <entry>
+<title>2026-12-20-specsync-6-4-4-release</title>
+<id>urn:chough:journal:2026-12-20-specsync-6-4-4-release</id>
+<updated>2026-12-20T00:00:00Z</updated>
+<link href="2026-12-20-specsync-6-4-4-release.md"/>
+<category term=""/>
 </entry>
   <entry>
 <title>The run-scoped read memo</title>
@@ -87,62 +143,6 @@
 <id>urn:chough:journal:2026-11-24-check-names-each-undocumented-export-s-file-from-one-lookup</id>
 <updated>2026-11-24T21:02:04Z</updated>
 <link href="2026-11-24-check-names-each-undocumented-export-s-file-from-one-lookup.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>A requirement whose SHALL sits at a line edge counts as a normative…</title>
-<id>urn:chough:journal:2026-11-24-a-requirement-whose-shall-sits-at-a-line-edge-counts-as-a</id>
-<updated>2026-11-24T20:57:52Z</updated>
-<link href="2026-11-24-a-requirement-whose-shall-sits-at-a-line-edge-counts-as-a.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>6.4.2: 120 minutes for the macOS candidate lane</title>
-<id>urn:chough:journal:2026-11-24-6-4-2-120-minutes-for-the-macos-candidate-lane</id>
-<updated>2026-11-24T18:47:27Z</updated>
-<link href="2026-11-24-6-4-2-120-minutes-for-the-macos-candidate-lane.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>check --strict keeps the lost-requirements comparison of #1149 when…</title>
-<id>urn:chough:journal:2026-11-24-check-strict-keeps-the-lost-requirements-comparison-of-1149</id>
-<updated>2026-11-24T14:47:48Z</updated>
-<link href="2026-11-24-check-strict-keeps-the-lost-requirements-comparison-of-1149.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>A clean merge-driver union keeps a quoted YAML date quoted</title>
-<id>urn:chough:journal:2026-11-24-a-clean-merge-driver-union-keeps-a-quoted-yaml-date-quoted</id>
-<updated>2026-11-24T00:12:31Z</updated>
-<link href="2026-11-24-a-clean-merge-driver-union-keeps-a-quoted-yaml-date-quoted.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>change adopt --dry-run refuses an unsupported import source as…</title>
-<id>urn:chough:journal:2026-11-24-change-adopt-dry-run-refuses-an-unsupported-import-source-as</id>
-<updated>2026-11-24T00:12:27Z</updated>
-<link href="2026-11-24-change-adopt-dry-run-refuses-an-unsupported-import-source-as.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>check --fix keeps stdout one JSON document in machine formats</title>
-<id>urn:chough:journal:2026-11-24-check-fix-keeps-stdout-one-json-document-in-machine-formats</id>
-<updated>2026-11-24T00:12:23Z</updated>
-<link href="2026-11-24-check-fix-keeps-stdout-one-json-document-in-machine-formats.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>The README and every current documentation page</title>
-<id>urn:chough:journal:2026-11-21-the-readme-and-every-current-documentation-page</id>
-<updated>2026-11-21T15:29:37Z</updated>
-<link href="2026-11-21-the-readme-and-every-current-documentation-page.md"/>
-<category term="shipped"/>
-</entry>
-  <entry>
-<title>Cover, as a second no-spec-change change in the 6.4.1 PR</title>
-<id>urn:chough:journal:2026-11-20-cover-as-a-second-no-spec-change-change-in-the-6-4-1-pr</id>
-<updated>2026-11-20T22:52:58Z</updated>
-<link href="2026-11-20-cover-as-a-second-no-spec-change-change-in-the-6-4-1-pr.md"/>
 <category term="shipped"/>
 </entry>
 </feed>

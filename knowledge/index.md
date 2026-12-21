@@ -24,16 +24,16 @@ changes. Changes archived before the journal began are in [.specsync/archive/cha
 
 Newest posts:
 
+- [specsync 6.5.0 published: tag v6.5.0 at 6520d4fa, crates.io, GitHub release, isolated install verified (Leif 'Approve 6.5.0' 21:39:37 MT via t1x6)](journal/2026-12-21-specsync-6-5-0-published-tag-v6-5-0-at-6520d4fa-crates-io.md) (2026-12-21, shipped)
+- [Leif's batch (~13:40 MT via t1x6): approve+ship the three wave-2 review-fix changes; glyph CI approved as packeted; #1168 close as superseded; #1169 ask Gaspar; #1171 stays open](journal/2026-12-20-leif-s-batch-13-40-mt-via-t1x6-approve-ship-the-three-wave-2.md) (2026-12-20, intent)
+- [Fix spec-sync #1191](journal/2026-12-20-fix-spec-sync-1191.md) (2026-12-20, shipped)
+- [Fix 1190: affected_paths must be real paths](journal/2026-12-20-fix-1190-affected-paths-must-be-real-paths.md) (2026-12-20, shipped)
 - [Leif's fix-1193 review + ship decision (Add-REQ-046 lineage)](journal/2026-12-20-leif-s-fix-1193-review-ship-decision-add-req-046-lineage.md) (2026-12-20, learned)
 - [Waiver extension: specs/change/history/fix-1193.md fragment (Leif's Add-REQ-046 answer)](journal/2026-12-20-waiver-extension-specs-change-history-fix-1193-md-fragment.md) (2026-12-20, learned)
+- [Leif waives fix-1190's four path findings](journal/2026-12-20-leif-waives-fix-1190-s-four-path-findings.md) (2026-12-20, learned)
 - [Leif waives fix-1193's path findings (changelog.d, fragment, case-links)](journal/2026-12-20-leif-waives-fix-1193-s-path-findings-changelog-d-fragment-case.md) (2026-12-20, learned)
-- [The run-scoped read memo](journal/2026-12-15-the-run-scoped-read-memo.md) (2026-12-15, shipped)
-- [Prepare the SpecSync 6.4.3 candidate so its version pins are covered…](journal/2026-12-14-prepare-the-specsync-6-4-3-candidate-so-its-version-pins-are.md) (2026-12-14, shipped)
-- [The parse_frontmatter content memo is bounded by summed document bytes](journal/2026-12-14-the-parse-frontmatter-content-memo-is-bounded-by-summed.md) (2026-12-14, shipped)
-- [check reports a broken lesson file on a cached run](journal/2026-11-25-check-reports-a-broken-lesson-file-on-a-cached-run.md) (2026-11-25, shipped)
-- [The quickstart and two example pages read as published for 6.4.2](journal/2026-11-24-the-quickstart-and-two-example-pages-read-as-published-for-6-4.md) (2026-11-24, shipped)
-- [Advance the Action default and current guidance to published…](journal/2026-11-24-advance-the-action-default-and-current-guidance-to-published.md) (2026-11-24, shipped)
-- [Delta validation reads a living requirement's block as the…](journal/2026-11-24-delta-validation-reads-a-living-requirement-s-block-as-the.md) (2026-11-24, shipped)
+- [2026-12-20-fix-1181-materializing-an-added-requirement-at-the-end-of-a](journal/2026-12-20-fix-1181-materializing-an-added-requirement-at-the-end-of-a.md) (2026-12-20) (no time)
+- [2026-12-20-fix-1184-archive-gate-must-distinguish-zero-change-workspaces](journal/2026-12-20-fix-1184-archive-gate-must-distinguish-zero-change-workspaces.md) (2026-12-20) (no time)
 
 ## Where things live
 
@@ -254,9 +254,9 @@ Lessons that span projects:
 
 Lesson bundles of the newest 3 archived changes:
 
-- [fix-1193](../.specsync/archive/changes/2026-12-20-fix-1193/lesson-bundle.md), Fix 1193
-- [fix-1184-zero-changes](../.specsync/archive/changes/2026-12-19-fix-1184-zero-changes/lesson-bundle.md), Fix-1184-zero-changes
-- [fix-1181-materialize-trailing-blank](../.specsync/archive/changes/2026-12-19-fix-1181-materialize-trailing-blank/lesson-bundle.md), Fix-1181-materialize-trailing-blank
+- [coverage-for-the-6-5-0-release-prep-version-surfaces](../.specsync/archive/changes/2026-12-21-coverage-for-the-6-5-0-release-prep-version-surfaces/lesson-bundle.md), Coverage for the 6.5.0 release-prep version surfaces
+- [reword-the-req-cmd-change-051-json-acceptance-criterion-to-name-the-structured-fields](../.specsync/archive/changes/2026-12-21-reword-the-req-cmd-change-051-json-acceptance-criterion-to-name-the-structured-fields/lesson-bundle.md), Reword the REQ-cmd-change-051 json acceptance criterion to name the structured fields
+- [ship-status-coverage-selects-the-audit-base-policy-so-the-two-gates-agree](../.specsync/archive/changes/2026-12-20-ship-status-coverage-selects-the-audit-base-policy-so-the-two-gates-agree/lesson-bundle.md), Ship-status coverage selects the audit base policy so the two gates agree
 
 ## Snapshots and briefs
 

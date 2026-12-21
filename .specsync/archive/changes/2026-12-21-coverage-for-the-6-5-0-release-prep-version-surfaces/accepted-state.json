@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "workflow_version": 3,
+  "workflow_origin_version": 2,
+  "id": "coverage-for-the-6-5-0-release-prep-version-surfaces",
+  "slug": "coverage-for-the-6-5-0-release-prep-version-surfaces",
+  "title": "Coverage for the 6.5.0 release-prep version surfaces",
+  "description": "coverage for the 6.5.0 release-prep version surfaces",
+  "kind": "documentation",
+  "state": "accepted",
+  "canonical_applied": true,
+  "base_commit": "92a81e5f480c62ff220511d27e2680e820bdb9ce",
+  "created_at": 1797831033,
+  "updated_at": 1797831086,
+  "affected_specs": [],
+  "affected_paths": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "CHANGELOG.md",
+    ".github/workflows/ci.yml",
+    ".github/workflows/trust.yml",
+    ".github/scripts/test-validate-release-candidate.py",
+    "README.md",
+    "site/src/content/docs/integrations/github-action.md",
+    "site/src/content/docs/quickstart.md",
+    "site/src/content/examples/ci-gate.mdx",
+    "site/src/content/examples/polyglot.mdx"
+  ],
+  "no_spec_change": true,
+  "no_spec_change_rationale": "Release-prep version-surface propagation per Leif's 'Approve 6.5.0' (21:39:37 MT via t1x6 release interview): the validator (test-validate-release-candidate.py 67/67) requires README/site/CI/Trust pins and changelog links at 6.5.0; a no-spec-change coverage change so the audit gate covers these surfaces. Recorded as a relayed claim.",
+  "acceptance_criteria": [
+    "Every version surface the release candidate validator checks reads 6.5.0 (README + site Action pins, CI/Trust candidate versions, Cargo.toml/Cargo.lock, changelog section + compare links) and test-validate-release-candidate.py runs 67/67 green at this HEAD; no product code changes."
+  ],
+  "selected_artifacts": [
+    "context",
+    "docs",
+    "design",
+    "tasks"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "none",
+    "public_contract": "no"
+  }
+}

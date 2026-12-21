@@ -1,0 +1,60 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "leif",
+      "timestamp": 1797831060,
+      "digest": "1087475fa4ef1f8c6ada997d412d33ff79e2aaf2b21bcf8792ecae9e85b818fc",
+      "note": null,
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "coverage-for-the-6-5-0-release-prep-version-surfaces",
+        "title": "Coverage for the 6.5.0 release-prep version surfaces",
+        "description": "coverage for the 6.5.0 release-prep version surfaces",
+        "kind": "documentation",
+        "affected_specs": [],
+        "affected_paths": [
+          ".github/scripts/test-validate-release-candidate.py",
+          ".github/workflows/ci.yml",
+          ".github/workflows/trust.yml",
+          "CHANGELOG.md",
+          "Cargo.lock",
+          "Cargo.toml",
+          "README.md",
+          "site/src/content/docs/integrations/github-action.md",
+          "site/src/content/docs/quickstart.md",
+          "site/src/content/examples/ci-gate.mdx",
+          "site/src/content/examples/polyglot.mdx"
+        ],
+        "no_spec_change": true,
+        "no_spec_change_rationale": "Release-prep version-surface propagation per Leif's 'Approve 6.5.0' (21:39:37 MT via t1x6 release interview): the validator (test-validate-release-candidate.py 67/67) requires README/site/CI/Trust pins and changelog links at 6.5.0; a no-spec-change coverage change so the audit gate covers these surfaces. Recorded as a relayed claim.",
+        "acceptance_criteria": [
+          "Every version surface the release candidate validator checks reads 6.5.0 (README + site Action pins, CI/Trust candidate versions, Cargo.toml/Cargo.lock, changelog section + compare links) and test-validate-release-candidate.py runs 67/67 green at this HEAD; no product code changes."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {},
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "leif",
+        "words": "Approve 6.5.0",
+        "where": "pi chat (t1x6 release interview), 21:39:37 MT, toolResult 2026-12-21T04:39:37.952Z, relayed via t1x6 hc message",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated)"
+      }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797831085,
+      "digest": "3a822caeae99bcbd4b3cf5ff3f1d395f6d641daaf49456cdbeb68b73f10fd0e5",
+      "note": "Same-PR finalization closing digest"
+    }
+  ],
+  "reopenings": []
+}

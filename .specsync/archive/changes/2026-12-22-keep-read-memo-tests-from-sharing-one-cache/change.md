@@ -1,6 +1,6 @@
 ---
 id: keep-read-memo-tests-from-sharing-one-cache
-state: verifying
+state: archived
 type: bug_fix
 base_commit: d00f4913306ba194bb9fb741145a00a0d15c07ae
 ---

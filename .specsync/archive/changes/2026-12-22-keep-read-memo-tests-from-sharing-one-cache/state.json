@@ -7,11 +7,11 @@
   "title": "Keep read memo tests from sharing one cache",
   "description": "Keep read memo tests from sharing one cache",
   "kind": "bug_fix",
-  "state": "verifying",
+  "state": "archived",
   "canonical_applied": true,
   "base_commit": "d00f4913306ba194bb9fb741145a00a0d15c07ae",
   "created_at": 1797960404,
-  "updated_at": 1797962421,
+  "updated_at": 1797962510,
   "affected_specs": [
     "util"
   ],

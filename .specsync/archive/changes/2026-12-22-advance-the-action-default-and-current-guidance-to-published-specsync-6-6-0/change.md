@@ -1,6 +1,6 @@
 ---
 id: advance-the-action-default-and-current-guidance-to-published-specsync-6-6-0
-state: verifying
+state: archived
 type: documentation
 base_commit: b976acca6c838ce3d2f758028d04aaeaee661daa
 ---

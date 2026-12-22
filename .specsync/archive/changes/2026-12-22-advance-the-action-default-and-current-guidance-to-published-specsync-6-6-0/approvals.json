@@ -50,6 +50,13 @@
       "approved_delta_bases": {
         "github: SPEC SECTION Purpose": "267012dc02f63e2b605e7a4783932737a2f4dfb88be3f6dcf740c67125afbf7c"
       }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797971204,
+      "digest": "044abb19adb8d76863a0b6feedc33ad91d89e5d4c8954d0abd7c64133ba5e3bb",
+      "note": "Same-PR finalization closing digest"
     }
   ],
   "reopenings": []

@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "attempts": [
+    {
+      "timestamp": 1797964241,
+      "commit": "696e1bee5f4a219ccc566718e09598553a83b0b9",
+      "contract_digest": "b6a64a1b4a5c711618936f05d888ececd19088f15efae4d7f6ebd59bd2076ad4",
+      "execution_digest": "5e264f2538a94c21b7aa8689d26b4a6ffdf0357dc5de1c2a0f766b45540f3d2b",
+      "workspace_digest": "c500c444399ccc485548302a6289ff7690248bb48be4c78a5543f3747ca6189c",
+      "passed": true,
+      "commands": [
+        {
+          "command": "specsync check --spec change --spec cmd_change",
+          "success": true,
+          "exit_code": 0
+        }
+      ],
+      "requirement_ids": [
+        "REQ-change-normative-loss-001",
+        "REQ-cmd-change-052"
+      ]
+    }
+  ]
+}

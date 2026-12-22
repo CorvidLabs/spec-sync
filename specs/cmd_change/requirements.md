@@ -767,3 +767,11 @@ The archive-readiness warning distinguishes carried archives from no change ever
 - The shell and Rust sentences match word for word for both the zero and carried-archive cases.
 - The distinction is a text-mode sentence; `--json` carries the structured fields (`archive_carried`, workspace state, blockers) and not the sentence itself.
 
+### REQ-cmd-change-052
+
+When `change check` is given `--allow-loss <digest>`, the command SHALL pass that digest to the change-check invocation, including a check that also has `--commit` or `--push`. A check without the flag SHALL pass no digest. A refusal that names the command to re-run SHALL include `--allow-loss` and the digest when the flag was given.
+
+#### Acceptance Criteria
+
+- A committing check with `--allow-loss` builds the invocation with that digest.
+- A plain check builds the invocation with no digest.

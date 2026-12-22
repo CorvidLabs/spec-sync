@@ -1,6 +1,6 @@
 ---
 id: keep-each-item-under-a-shall-lead-in-as-its-own-obligation
-state: approved
+state: verifying
 type: bug_fix
 base_commit: 28a6705449d4e89362de9939b788f2e21e7b05e6
 ---

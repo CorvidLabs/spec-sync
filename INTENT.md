@@ -8,7 +8,7 @@ A module's contract should be the thing you would hand a new teammate — why th
 - [agent](hi/agent.md): AGENT (15 criteria)
 - [change](hi/change.md): CHANGE (66 criteria)
 - [check](hi/check.md): CHECK (24 criteria)
-- [ci](hi/ci.md): CI (17 criteria)
+- [ci](hi/ci.md): CI (18 criteria)
 - [coverage](hi/coverage.md): COVERAGE (10 criteria)
 - [docs](hi/docs.md): DOCS (11 criteria)
 - [install](hi/install.md): INSTALL (4 criteria)

@@ -218,6 +218,7 @@ alone.
 | Tip | CI | Trust |
 |-----|----|-------|
 | Any tip with an open change | `Archive` fails; nothing else runs | `Archive` fails; `trust` does not run |
+| Any tip that tracks a folder under `.chough/sessions/` | `Archive` fails; nothing else runs | Not checked |
 | Archived tip of a product / full PR | `Archive`, then Ubuntu product lane + gates | `Archive`, then full Trust action (light lifecycle) |
 | PR that only moves packages into the archive | `Archive`, then lifecycle gates; heavy product lane deselected | `Archive`, then full Trust action |
 | Release candidate | Ubuntu + macOS release lane at one immutable SHA | Release identity and provenance |

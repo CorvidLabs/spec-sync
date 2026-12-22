@@ -26,11 +26,7 @@ observations:
   - 2026-11-19-refreshed-onto-main-3bebe8b0-with-945-and-961-test-required-ci
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: Implementation review of the-archive-check-sees-the-default-branch-s-history-so-it-never-tells-a-stale-copy-of-an-upstream-archive-to-ship
-    holds: accept
-    drives: review
-    opened: 2026-11-13T17:51:45Z
+waiting_on_human: []
 run_consents: []
 next: Read scoped intent and native status, then choose the next action within the authorized scope.
 ---
@@ -56,6 +52,7 @@ The Archive CI job fetches full history, so it sees the default branch and never
 - [Red-first control: on main 18385ef5e with only the new test, ArchiveGateHistoryTests.test_every_archive_gate_job_checks_out_full_history in .github/scripts/test-required-ci-gate.py fails. The failure is the defect #965 reports, fixed by this change; it is not a new bug.](evidence/2026-11-13-red-first-control-on-main-18385ef5e-with-only-the-new-test.md)
 - [Red-first control for the refresh onto main 3bebe8b0: test_every_archive_gate_job_checks_out_full_history fails against main's ci.yml and trust.yml (the Archive jobs check out one commit), the defect #965 reports; test_a_single_commit_checkout_before_the_archive_gate_fails passes there, as it tests the checker on a synthetic job.](evidence/2026-11-19-red-first-control-for-the-refresh-onto-main-3bebe8b0-test.md)
 - [Refreshed onto main 3bebe8b0 with #945 and #961; test-required-ci-gate.py passes all 38 tests at the tip. fledge lanes run verify at e816e662 with GIT_CONFIG_GLOBAL=/dev/null (#1092): 10 of 10 steps in 10m29s, 3079 unit and 627 integration tests passed, strict specs 62/62, file and LOC coverage 100%; change audit --strict and pre-push passed.](evidence/2026-11-19-refreshed-onto-main-3bebe8b0-with-945-and-961-test-required-ci.md)
+- 2026-11-13-red-first-control-on-main-18385ef5e-with-only-the-new-test
 
 ## Open threads
 
@@ -93,3 +90,8 @@ The Archive CI job fetches full history, so it sees the default branch and never
   - holds: accept
   - drives: review
   - by: claude-code (hc t38p)
+- 2026-12-22T20:51:48Z · gate-closed · accept → accept · Implementation review of the-archive-check-sees-the-default-branch-s-history-so-it-never-tells-a-stale-copy-of-an-upstream-archive-to-ship (withdrawn) ^t-a9615a
+  - native_change: the-archive-check-sees-the-default-branch-s-history-so-it-never-tells-a-stale-copy-of-an-upstream-archive-to-ship
+  - revision: 1af31ddfb24f4173db592edea8cbea01b0335d7a
+  - withdrawn: The change shipped, its SpecSync change is archived and its issue is closed. These gates were left open by mistake; closing them records no new approval.
+  - by: claude-code (hc t2hr)

@@ -23,11 +23,7 @@ observations:
   - 2026-11-19-refreshed-onto-main-3bebe8b0-with-929-and-1074-the-red-test
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: Implementation review of the-cutoff-archive-root-probe-reads-the-archive-root-as-a-literal-path
-    holds: accept
-    drives: review
-    opened: 2026-11-13T16:58:19Z
+waiting_on_human: []
 run_consents: []
 next: Read scoped intent and native status, then choose the next action within the authorized scope.
 ---
@@ -90,3 +86,8 @@ The cutoff check probes the archive root with a literal pathspec, so a project f
   - holds: accept
   - drives: review
   - by: claude-code (hc t38p)
+- 2026-12-22T20:51:49Z · gate-closed · accept → accept · Implementation review of the-cutoff-archive-root-probe-reads-the-archive-root-as-a-literal-path (withdrawn) ^t-be33ac
+  - native_change: the-cutoff-archive-root-probe-reads-the-archive-root-as-a-literal-path
+  - revision: 4e0dbcba1f1003e076b107b9c1030ebd0e679464
+  - withdrawn: The change shipped, its SpecSync change is archived and its issue is closed. These gates were left open by mistake; closing them records no new approval.
+  - by: claude-code (hc t2hr)

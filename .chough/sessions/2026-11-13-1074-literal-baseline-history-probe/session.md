@@ -23,11 +23,7 @@ observations:
   - 2026-11-19-refreshed-onto-main-3bebe8b0-with-929-and-990-the-red-test
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: Implementation review of the-workflow-v2-baseline-history-probe-reads-the-baseline-path-literally
-    holds: accept
-    drives: review
-    opened: 2026-11-13T19:22:48Z
+waiting_on_human: []
 run_consents: []
 next: Read scoped intent and native status, then choose the next action within the authorized scope.
 ---
@@ -90,3 +86,8 @@ The workflow-v2 baseline history probe reads the baseline path literally, so a p
   - holds: accept
   - drives: review
   - by: claude-code (hc t38p)
+- 2026-12-22T20:51:46Z · gate-closed · accept → accept · Implementation review of the-workflow-v2-baseline-history-probe-reads-the-baseline-path-literally (withdrawn) ^t-571c6c
+  - native_change: the-workflow-v2-baseline-history-probe-reads-the-baseline-path-literally
+  - revision: 34bdca887ec5b22109fd53e4f057b6e0276fc59a
+  - withdrawn: The change shipped, its SpecSync change is archived and its issue is closed. These gates were left open by mistake; closing them records no new approval.
+  - by: claude-code (hc t2hr)

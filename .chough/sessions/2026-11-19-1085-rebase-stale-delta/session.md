@@ -27,11 +27,7 @@ observations:
   - 2026-11-19-history-rewritten-onto-the-corrected-main-m2-7d8370f4-trees
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: "Leif's review of #1085 (PR #1089), option 2"
-    holds: accept
-    drives: review
-    opened: 2026-11-19T15:37:16Z
+waiting_on_human: []
 run_consents: []
 next: Continue accept
 ---
@@ -391,3 +387,8 @@ When a MODIFIED delta is stale only because main edited the same requirement, ch
   - holds: accept
   - drives: review
   - by: claude-code (hc t4t)
+- 2026-12-22T20:51:51Z · gate-closed · accept → accept · Leif's review of #1085 (PR #1089), option 2 (withdrawn) ^t-fa544e
+  - native_change: rebase-a-stale-modified-requirement-delta-automatically-when-main-s-edit-does-not-overlap-it-keeping-the-approval
+  - revision: 4f5c4db32cca3717581761e5abaa2c291b396d6b
+  - withdrawn: The change shipped, its SpecSync change is archived and its issue is closed. These gates were left open by mistake; closing them records no new approval.
+  - by: claude-code (hc t2hr)

@@ -22,11 +22,7 @@ observations:
   - 2026-11-20-1122-codex-round-two-2-p2-plus-two-gaps-the-rule-3-runs-found
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: "Leif's review of #1077"
-    holds: accept
-    drives: review
-    opened: 2026-11-20T14:11:27Z
+waiting_on_human: []
 run_consents: []
 next: Continue accept
 ---
@@ -342,3 +338,8 @@ In a partial clone, SpecSync downloads every history object its reads need in on
   - holds: accept
   - drives: review
   - by: claude-code (hc t4t)
+- 2026-12-22T20:51:53Z · gate-closed · accept → accept · Leif's review of #1077 (withdrawn) ^t-1a1828
+  - native_change: download-the-history-objects-a-partial-clone-lacks-in-one-fetch-with-the-user-s-own-git-before-specsync-reads-them
+  - revision: d8bae17f19288f5d0224a228a4d5d89e3522cd6a
+  - withdrawn: The change shipped, its SpecSync change is archived and its issue is closed. These gates were left open by mistake; closing them records no new approval.
+  - by: claude-code (hc t2hr)

@@ -25,11 +25,7 @@ observations:
   - 2026-11-19-supersedes-the-945-entry-recorded-at-0e9977c2-for-where-the
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: Implementation review of the-upstream-archive-lookup-reads-tree-entries-as-bytes-and-knows-an-archive-head-already-holds-after-an-upstream
-    holds: accept
-    drives: review
-    opened: 2026-11-13T19:22:35Z
+waiting_on_human: []
 run_consents: []
 next: Read scoped intent and native status, then choose the next action within the authorized scope.
 ---
@@ -94,3 +90,8 @@ The upstream archive lookup reads tree entries as bytes and knows an archive HEA
   - holds: accept
   - drives: review
   - by: claude-code (hc t38p)
+- 2026-12-22T20:51:48Z · gate-closed · accept → accept · Implementation review of the-upstream-archive-lookup-reads-tree-entries-as-bytes-and-knows-an-archive-head-already-holds-after-an-upstream (withdrawn) ^t-4b6607
+  - native_change: the-upstream-archive-lookup-reads-tree-entries-as-bytes-and-knows-an-archive-head-already-holds-after-an-upstream
+  - revision: d08800a0a2dbd3b9062628b49ed090c15de26897
+  - withdrawn: The change shipped, its SpecSync change is archived and its issue is closed. These gates were left open by mistake; closing them records no new approval.
+  - by: claude-code (hc t2hr)

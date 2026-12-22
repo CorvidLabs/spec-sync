@@ -21,11 +21,7 @@ observations:
   - 2026-11-20-1122-round-one-codex-2-p1-4-p2-corvid-agent-s-review-tester2-s
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: "Leif's review of #909"
-    holds: accept
-    drives: review
-    opened: 2026-11-20T05:50:03Z
+waiting_on_human: []
 run_consents: []
 next: Continue accept
 ---
@@ -122,3 +118,8 @@ When SpecSync's isolated Git refuses a repository for dubious ownership that the
   - holds: accept
   - drives: review
   - by: claude-code (hc t4t)
+- 2026-12-22T20:51:54Z · gate-closed · accept → accept · Leif's review of #909 (withdrawn) ^t-1c9f71
+  - native_change: pass-safe-directory-to-specsync-s-isolated-git-when-the-user-s-own-git-trusts-a-repository-owned-by-another-user
+  - revision: 685bcd8c03aa8761f06582bf1aa7aaf598bd3ea1
+  - withdrawn: The change shipped, its SpecSync change is archived and its issue is closed. These gates were left open by mistake; closing them records no new approval.
+  - by: claude-code (hc t2hr)

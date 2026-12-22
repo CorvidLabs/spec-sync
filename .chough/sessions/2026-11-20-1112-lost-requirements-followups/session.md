@@ -22,11 +22,7 @@ observations:
   - 2026-11-20-1134-codex-round-two-one-p2-red-first-c197e040-both-working
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: "Leif's review of the lost-requirements follow-ups (#1112, #1113, #1116, #1117)"
-    holds: accept
-    drives: review
-    opened: 2026-11-20T15:52:32Z
+waiting_on_human: []
 run_consents: []
 next: Continue accept
 ---
@@ -140,3 +136,8 @@ The lost-requirements check (REQ-change-169) reads only what was canonical at th
   - holds: accept
   - drives: review
   - by: claude-code (hc t81)
+- 2026-12-22T20:51:54Z · gate-closed · accept → accept · Leif's review of the lost-requirements follow-ups (#1112, #1113, #1116, #1117) (withdrawn) ^t-242405
+  - native_change: make-the-lost-requirements-check-read-only-the-reference-s-canonical-files-spare-archived-changes-report-beside-a
+  - revision: 961a2a374fc4c4ce2190c9a5482392971b46b9a3
+  - withdrawn: The change shipped, its SpecSync change is archived and its issue is closed. These gates were left open by mistake; closing them records no new approval.
+  - by: claude-code (hc t2hr)

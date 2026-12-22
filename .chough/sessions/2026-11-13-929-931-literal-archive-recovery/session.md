@@ -27,11 +27,7 @@ observations:
   - 2026-11-19-refreshed-onto-main-3bebe8b0-with-990-and-1074-materialized
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: Implementation review of print-archive-restore-steps-that-git-and-specsync-read-literally-with-control-bytes-shown-as-text
-    holds: accept
-    drives: review
-    opened: 2026-11-13T19:22:20Z
+waiting_on_human: []
 run_consents: []
 next: Read scoped intent and native status, then choose the next action within the authorized scope.
 ---
@@ -94,3 +90,8 @@ Corrupt-archive recovery prints restore commands Git and SpecSync read literally
   - holds: accept
   - drives: review
   - by: claude-code (hc t38p)
+- 2026-12-22T20:51:47Z · gate-closed · accept → accept · Implementation review of print-archive-restore-steps-that-git-and-specsync-read-literally-with-control-bytes-shown-as-text (withdrawn) ^t-cf4735
+  - native_change: print-archive-restore-steps-that-git-and-specsync-read-literally-with-control-bytes-shown-as-text
+  - revision: 933778e3e6b44219ac04eec18b6b98f31c3d6765
+  - withdrawn: The change shipped, its SpecSync change is archived and its issue is closed. These gates were left open by mistake; closing them records no new approval.
+  - by: claude-code (hc t2hr)

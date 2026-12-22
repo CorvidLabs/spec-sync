@@ -19,11 +19,7 @@ files: []
 observations: [2026-11-19-red-first-40f19ea4-s-tests-failed-on-main-m2-7d8370f4-the]
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: "Leif's review of #1090"
-    holds: accept
-    drives: review
-    opened: 2026-11-19T20:46:55Z
+waiting_on_human: []
 run_consents: []
 next: Continue accept
 ---
@@ -129,3 +125,8 @@ change audit reports a delta item that targets the frozen Change Log (#1090, P2;
   - holds: accept
   - drives: review
   - by: claude-code (hc t4t)
+- 2026-12-22T20:51:52Z · gate-closed · accept → accept · Leif's review of #1090 (withdrawn) ^t-19527e
+  - native_change: change-audit-reports-a-delta-item-that-targets-the-frozen-change-log
+  - revision: 9b0691349d68e1046049f70f33c2a9154a7f75fb
+  - withdrawn: The change shipped, its SpecSync change is archived and its issue is closed. These gates were left open by mistake; closing them records no new approval.
+  - by: claude-code (hc t2hr)

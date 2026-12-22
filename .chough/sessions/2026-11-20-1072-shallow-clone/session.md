@@ -19,11 +19,7 @@ files: []
 observations: [2026-11-20-1072-req-change-173-req-cmd-change-044-in-depth-1-and-depth-2]
 bugs: []
 blockers: []
-waiting_on_human:
-  - gate: "Leif's review of #1072"
-    holds: accept
-    drives: review
-    opened: 2026-11-20T05:49:59Z
+waiting_on_human: []
 run_consents: []
 next: Continue accept
 ---
@@ -129,3 +125,8 @@ In a shallow clone, every lifecycle-history refusal says the clone is shallow an
   - holds: accept
   - drives: review
   - by: claude-code (hc t4t)
+- 2026-12-22T20:51:52Z · gate-closed · accept → accept · Leif's review of #1072 (withdrawn) ^t-8aeddf
+  - native_change: in-a-shallow-clone-name-git-fetch-unshallow-origin-in-every-lifecycle-history-refusal-and-refuse-change-new-before
+  - revision: fb4a3bd6ee569ca2f08a0fde761cda17f0a89abe
+  - withdrawn: The change shipped, its SpecSync change is archived and its issue is closed. These gates were left open by mistake; closing them records no new approval.
+  - by: claude-code (hc t2hr)

@@ -21,6 +21,8 @@ CI-9 and CI-10 are captured from Leif's answer in the Herdr orc tab on 2026-11-0
 
 CI-11 is captured as written from Leif's approval in the Herdr orc tab on 2026-11-06 (relayed by orc t18, "Capture as written") for issue #614. Recorded by k-ss-ci.
 
+CI-12 is captured as proposed to Leif in a Claude Code session on 2026-12-22 and agreed there, after 18 finished session folders had merged to main.
+
 ## Criteria
 
 - **CI-1**  The same check I run locally runs in my pipeline as a ready-made step, with nothing to build.

@@ -1,0 +1,53 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797961377,
+      "digest": "7793640327dd16e7ed75bba1cf4a44278d85d1977de57d1150438b2dcf4946d7",
+      "note": null,
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "find-an-archive-s-own-commit-when-a-squash-copied-the-same-bytes",
+        "title": "Find an archive's own commit when a squash copied the same bytes",
+        "description": "Find an archive's own commit when a squash copied the same bytes",
+        "kind": "bug_fix",
+        "affected_specs": [
+          "change"
+        ],
+        "affected_paths": [
+          "changelog.d/",
+          "specs/change/",
+          "src/change/consider_accepted_evidence_anchor.rs",
+          "src/change_tests/fast_archived_reads.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "An archive that only a squash carried still authenticates as before.",
+          "An archive whose bytes reached main by both a squash and a merge of its own branch authenticates against the commit on its own branch.",
+          "Changed archive bytes are still refused."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "yes"
+        }
+      },
+      "approved_delta_digests": {
+        "change": "172a9df60737c23e11f7754bef4cc6a94a2e48ccc88b546080e524220016dc50"
+      },
+      "approved_delta_bases": {}
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797967428,
+      "digest": "b943741ed726aa2ab7e260c2e0538f88494a5b1b2848db16d7b774869fa80d6b",
+      "note": "Same-PR finalization closing digest"
+    }
+  ],
+  "reopenings": []
+}

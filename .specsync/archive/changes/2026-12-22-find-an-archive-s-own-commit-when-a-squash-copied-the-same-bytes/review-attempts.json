@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "find-an-archive-s-own-commit-when-a-squash-copied-the-same-bytes",
+      "reviewer": "0xLeif",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "c75555e121108e3fd75b2c9101debd3fa31cb06e",
+      "contract_digest": "7793640327dd16e7ed75bba1cf4a44278d85d1977de57d1150438b2dcf4946d7",
+      "execution_digest": "4fd4335f40b78787f2fdd816e7603ecddaba418e12c68cf1f5ab2b9b2b07905f",
+      "workspace_digest": "3f76101d738b40996005c9b77ba035bdd09d0965ec84a59838b144b7f7b4056a",
+      "timestamp": 1797967399
+    }
+  ]
+}

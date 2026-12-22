@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "advance-the-action-default-and-current-guidance-to-published-specsync-6-6-0",
+  "implementation_commit": "e4f294e26909f6dab9ae1450bb3813c17eeb1be0",
+  "implementation_tree": "8499ead35e4f701a35df2a95c08b6477c78e5a60",
+  "contract_digest": "b9543ac9a024bb6989bd12f70a513fd2db6d94609d81ba39b4c57d58efa9e67f",
+  "workspace_digest": "6c8c1022f49660162af369c60d63c47df829df90444a1a5da7698832cc01111b",
+  "closing_digest": "044abb19adb8d76863a0b6feedc33ad91d89e5d4c8954d0abd7c64133ba5e3bb",
+  "review_digest": "4638b2fd0138b240e90762766766e8a490264feb97b2b95283f4515f0abf7539",
+  "finalization_digest": "bccf764550d88bd97e869cbd7ed4460125498c371b527c8a516960185eb63fe8",
+  "timestamp": 1797971205
+}

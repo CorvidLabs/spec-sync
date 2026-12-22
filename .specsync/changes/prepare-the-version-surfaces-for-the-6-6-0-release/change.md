@@ -1,6 +1,6 @@
 ---
 id: prepare-the-version-surfaces-for-the-6-6-0-release
-state: approved
+state: verifying
 type: operations
 base_commit: 37747041dcf2ff0359a225b124cf73a180b1d22e
 ---

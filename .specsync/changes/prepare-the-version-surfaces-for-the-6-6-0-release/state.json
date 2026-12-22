@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "workflow_version": 2,
+  "workflow_origin_version": 2,
+  "id": "prepare-the-version-surfaces-for-the-6-6-0-release",
+  "slug": "prepare-the-version-surfaces-for-the-6-6-0-release",
+  "title": "Prepare the version surfaces for the 6.6.0 release",
+  "description": "Prepare the version surfaces for the 6.6.0 release",
+  "kind": "operations",
+  "state": "approved",
+  "base_commit": "37747041dcf2ff0359a225b124cf73a180b1d22e",
+  "created_at": 1797961520,
+  "updated_at": 1797961693,
+  "affected_specs": [],
+  "affected_paths": [
+    ".github/scripts/test-validate-release-candidate.py",
+    ".github/workflows/ci.yml",
+    ".github/workflows/trust.yml",
+    "CHANGELOG.md",
+    "Cargo.lock",
+    "Cargo.toml",
+    "README.md",
+    "site/src/content/docs/integrations/github-action.md",
+    "site/src/content/docs/quickstart.md",
+    "site/src/content/examples/ci-gate.mdx",
+    "site/src/content/examples/polyglot.mdx",
+    "changelog.d/2026-12-22-release-6-6-0.md"
+  ],
+  "no_spec_change": true,
+  "no_spec_change_rationale": "Only version numbers, Action pins and changelog text move to 6.6.0. No product code or requirement changes.",
+  "acceptance_criteria": [
+    "Every version surface the release validators check reads 6.6.0.",
+    "The changelog has a 6.6.0 section that describes GDScript support and the upgrade effect.",
+    "No product code changes."
+  ],
+  "selected_artifacts": [
+    "context",
+    "plan",
+    "testing",
+    "design",
+    "tasks"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "none",
+    "public_contract": "no"
+  }
+}

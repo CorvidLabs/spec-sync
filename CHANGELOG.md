@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.6.0] - 2026-12-22
+
+### Added
+
+- SpecSync reads the public surface of GDScript (`.gd`) files: `class_name`, `signal`, `func`, `static func`, named `enum`, `const`, `var`, `static var` and inner `class` names. Names starting with an underscore, inner-class members and enum values are left out (REQ-exports-012, REQ-types-009, REQ-deps-006, #1204).
+
+### Changed
+
+- **Upgrading a Godot project:** undocumented GDScript symbols are now warnings, so `check --strict` can start failing. Projects that do not set `source_extensions` also start counting `.gd` files in coverage, including third-party code under `addons/`; use `exclude_dirs` to leave it out. GDScript files named like tests, or under a `test` or `tests` directory, no longer count towards coverage.
+
 ## [6.5.0] - 2026-12-21
 
 ### Added
@@ -3976,7 +3986,8 @@ Published from candidate `v6.1.2-rc.2` (d08d2746), qualified on Ubuntu and macOS
   phantom documentation for non-existent exports (errors).
 - Dependency spec cross-referencing and Consumed By section validation.
 
-[Unreleased]: https://github.com/CorvidLabs/spec-sync/compare/v6.5.0...HEAD
+[Unreleased]: https://github.com/CorvidLabs/spec-sync/compare/v6.6.0...HEAD
+[6.6.0]: https://github.com/CorvidLabs/spec-sync/compare/v6.5.0...v6.6.0
 [6.5.0]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.4...v6.5.0
 [6.4.4]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.3...v6.4.4
 [6.4.3]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.2...v6.4.3

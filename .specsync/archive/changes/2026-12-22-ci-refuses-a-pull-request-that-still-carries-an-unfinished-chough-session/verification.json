@@ -1,0 +1,112 @@
+{
+  "timestamp": 1797974582,
+  "commit": "d29d5a7d3b6a669108e56d7b2fb8033b6f95ada4",
+  "contract_digest": "e82a946d8c50a75bf7494f6eb764c3970c74a9e96fcbf1dc3ad88b38dbb00c0a",
+  "execution_digest": "959f75c23cffce487801a9dd1a0f79bbc8bccaf93145a61e4ee6bd9b535dcba4",
+  "workspace_digest": "ecfff3d2188c0860dfb8108190a3563e79b4caaf7f6c1a41293ff854d98d2613",
+  "acceptance_input_digest": "aa9e7b9c1c9e38b6934debd164fa2025e172091882a905aa3723ffe1f1e01502",
+  "acceptance_manifest": {
+    "schema_version": 1,
+    "entries": [
+      {
+        "path": ".github/scripts/chough-sessions.sh",
+        "kind": "file",
+        "mode": 33261,
+        "payload_digest": "25aeb22120cd0e50d51c231d780741ffdf66cdb3c56f4a7946c62199b7183c95",
+        "entry_digest": "9c62444d8e8be1db36ff92817dc5a7e6a23cc4ee8397a7b46929cd1799a3fb58",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": ".github/scripts/test-chough-sessions.sh",
+        "kind": "file",
+        "mode": 33261,
+        "payload_digest": "b92a3dea47bb6ca24173d8fab22d5619ae9803f2b93e221eb7435ae5cec7c71b",
+        "entry_digest": "3057e7ea3d61158bcf3f4765f90ff33be58672409fc8e0af7e0cebf0518ac6ef",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": ".github/workflows/ci.yml",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "e005f05c3ee939deb6de7f47c3d1c7b3cac939f0cf8c95875a43f5f1fbc4dfb2",
+        "entry_digest": "d23a8d6c05d8250c7f7d543d6098fac181979f65c12a88271d1e74b669d7402b",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "AGENTS.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "cda3a32b85fd9dd0e00ba41f71461c07ffdfc1512fb9920e0cf09ba861d7d8d8",
+        "entry_digest": "09838306b27285db949a205287ba852b47b394d6ad8d106035674172972304b5",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "INTENT.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "f6330ca3c30d4861ab29c8424297b4b80ee239c13a34125af3e280c3323079fc",
+        "entry_digest": "96b59279e9e0e2cacf05f1ea76e4aaf492a9bc045d5429203b9419c7a66c6293",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "changelog.d/2026-12-22-no-open-chough-sessions.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "465247aa4692f71f1ef594f3561c4ed72d2a64fb32738d7d7b60bcd22c0d426d",
+        "entry_digest": "7c749035100684ac7d6fde3807cc5e5fed70f89ff65b3c0a141591c944843402",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "docs/ci-confidence.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "7ca602ca133b344d356e8a342d7b458ea66738f511e0c75577560deaa0bf099a",
+        "entry_digest": "2b88f726d9ba95a193f1cd9ee1a83c04c04b623811be3c3bea1747370c804058",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "fledge.toml",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "97fba7390da66318bab7985c91d45ae8e7c238bd9c719d079e0d2a99956126f7",
+        "entry_digest": "4877fc1d7aadf176aaa0dff90b91811d8ec73f2d71de9ec1ce0955e10f24c6a5",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "hi/ci.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "894f095af459a2061955550e2729cfaa2f7e29fa72d2600ebb01d5acd8d5b3ef",
+        "entry_digest": "83bebef7670ed927ed2e270bfe80ff4e57b441024037cc9d13e29f88694d0cba",
+        "owners": [
+          "@exact:delivery"
+        ]
+      }
+    ]
+  },
+  "passed": true,
+  "commands": [
+    {
+      "command": "specsync check (no spec in scope)",
+      "success": true,
+      "exit_code": 0
+    }
+  ],
+  "requirement_ids": []
+}

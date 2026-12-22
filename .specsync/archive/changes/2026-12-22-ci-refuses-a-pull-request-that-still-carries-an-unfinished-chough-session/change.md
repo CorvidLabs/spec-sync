@@ -1,6 +1,6 @@
 ---
 id: ci-refuses-a-pull-request-that-still-carries-an-unfinished-chough-session
-state: verifying
+state: archived
 type: operations
 base_commit: 7f01c3c8c9d3015e7676421adc86ea6c75ce245d
 ---

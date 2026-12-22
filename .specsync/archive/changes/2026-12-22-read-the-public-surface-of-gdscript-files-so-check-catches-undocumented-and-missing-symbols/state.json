@@ -7,11 +7,11 @@
   "title": "Read the public surface of GDScript files so check catches undocumented and missing symbols",
   "description": "Read the public surface of GDScript files so check catches undocumented and missing symbols",
   "kind": "feature",
-  "state": "verifying",
+  "state": "archived",
   "canonical_applied": true,
   "base_commit": "d00f4913306ba194bb9fb741145a00a0d15c07ae",
   "created_at": 1797955667,
-  "updated_at": 1797957637,
+  "updated_at": 1797958514,
   "affected_specs": [
     "exports",
     "types",

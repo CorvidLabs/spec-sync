@@ -1,6 +1,6 @@
 ---
 id: read-the-public-surface-of-gdscript-files-so-check-catches-undocumented-and-missing-symbols
-state: verifying
+state: archived
 type: feature
 base_commit: d00f4913306ba194bb9fb741145a00a0d15c07ae
 ---

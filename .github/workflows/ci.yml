@@ -54,6 +54,10 @@ jobs:
         uses: ./
         with:
           archive-gate-only: 'true'
+      # A session folder that merges stays on main for good (CI-12). Both checks report.
+      - name: Require every Chough session to be finished
+        if: ${{ !cancelled() }}
+        run: .github/scripts/chough-sessions.sh
 
   classify:
     name: Classify changed paths
@@ -143,6 +147,7 @@ jobs:
         run: |
           .github/scripts/test-classify-ci-paths.sh
           .github/scripts/test-archive-readiness.sh
+          .github/scripts/test-chough-sessions.sh
           python3 .github/scripts/test-validate-release-candidate.py
 
   preflight:

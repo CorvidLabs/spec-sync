@@ -1,0 +1,48 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797973296,
+      "digest": "e82a946d8c50a75bf7494f6eb764c3970c74a9e96fcbf1dc3ad88b38dbb00c0a",
+      "note": null,
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "ci-refuses-a-pull-request-that-still-carries-an-unfinished-chough-session",
+        "title": "CI refuses a pull request that still carries an unfinished Chough session",
+        "description": "CI refuses a pull request that still carries an unfinished Chough session",
+        "kind": "operations",
+        "affected_specs": [],
+        "affected_paths": [
+          ".github/scripts/chough-sessions.sh",
+          ".github/scripts/test-chough-sessions.sh",
+          ".github/workflows/ci.yml",
+          "AGENTS.md",
+          "INTENT.md",
+          "changelog.d/2026-12-22-no-open-chough-sessions.md",
+          "docs/ci-confidence.md",
+          "fledge.toml",
+          "hi/ci.md"
+        ],
+        "no_spec_change": true,
+        "no_spec_change_rationale": "Repository CI only: a script, its test and one job step. No SpecSync command, module contract or packaged Action input changes.",
+        "acceptance_criteria": [
+          "An open SpecSync change is still reported in the same run.",
+          "Archive fails on a tip that tracks any file inside a folder under .chough/sessions/, and names each session and the command that finishes it.",
+          "Archive passes when no such folder is tracked.",
+          "The check fails when Git cannot list the files."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {},
+      "approved_delta_bases": {}
+    }
+  ],
+  "reopenings": []
+}

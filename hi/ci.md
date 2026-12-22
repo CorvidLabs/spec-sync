@@ -40,3 +40,4 @@ CI-11 is captured as written from Leif's approval in the Herdr orc tab on 2026-1
 - **CI-9**  Every commit on main that passes its required checks gets its attestation recorded.
 - **CI-10**  The summary on a pull request never looks green when a check that gates it failed or was blocked.
 - **CI-11**  When I run the release tests, the race guards in the shipped profile are tested too.
+- **CI-12**  A pull request can't merge while it still carries an unfinished Chough session.

@@ -71,6 +71,8 @@ CI is **archive-first**: the `Archive` job runs before everything else, and ever
 6. push the archive commit that ship (or finalize) made, wait for CI (Archive → full lane on that tip), then merge on GitHub
 ```
 
+If the work used a Chough session, finish it, run `chough doctor --fix` and commit the result before the last push: `Archive` also fails while anything is left under `.chough/sessions/`.
+
 Pushing an unarchived tip is fine as a backup, but CI stops at `Archive`. If the full lane fails after archival, push a fix commit on top and keep specs in sync (`specsync check --strict`); a fix that changes the approved scope needs a new change.
 
 Use `change ship-status <id>` any time you are unsure which tip stage you are on.

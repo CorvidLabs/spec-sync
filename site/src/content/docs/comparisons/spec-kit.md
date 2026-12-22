@@ -17,7 +17,7 @@ Spec Kit is an extensible, agent-led development toolkit. Its core path is **Spe
 | How is work shaped? | Deterministic interview selects risk-appropriate artifacts | Templates, commands, presets, extensions, and workflows |
 | What implements the plan? | Any human or coding agent; SpecSync stays deterministic | The selected coding-agent integration |
 | Are human gates available? | One digest-bound scope approval plus independent scoped PR review | Configurable workflow gate steps |
-| Are public exports parsed from code? | Yes, for 33 languages | Not by the core workflow |
+| Are public exports parsed from code? | Yes, for 34 languages | Not by the core workflow |
 | Does CI fail on a phantom or undocumented export? | Yes, deterministically | Only through an added extension or custom check |
 | Are database tables/columns/types compared with specs? | Yes | Not by the core workflow |
 | How do requirements evolve? | Semantic deltas merge atomically into canonical truth at check/finalize | Flow-back, flow-forward, or living-spec conventions chosen by the team |

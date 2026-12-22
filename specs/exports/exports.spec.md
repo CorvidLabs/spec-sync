@@ -49,6 +49,7 @@ files:
   - src/exports/bash.rs
   - src/exports/powershell.rs
   - src/exports/vala.rs
+  - src/exports/gdscript.rs
 db_tables: []
 tracks: [60]
 depends_on:
@@ -60,7 +61,7 @@ depends_on:
 
 ## Purpose
 
-Language-aware export extraction from source files. Auto-detects the programming language from file extension and extracts public/exported symbol names using regex-based parsing or tree-sitter AST analysis. Supports 33 languages: TypeScript/JS, Rust, Go, Python, Swift, Kotlin, Java, C#, Dart, PHP, Ruby, YAML, C, C++, Scala, Crystal, Nim, Erlang, Elixir, Perl, Lisp (Common Lisp/Scheme/Emacs Lisp), Haskell, Lua, R, OCaml, Groovy, F#, Clojure, D, Objective-C, Bash, PowerShell, and Vala.
+Language-aware export extraction from source files. Auto-detects the programming language from file extension and extracts public/exported symbol names using regex-based parsing or tree-sitter AST analysis. Supports 34 languages: TypeScript/JS, Rust, Go, Python, Swift, Kotlin, Java, C#, Dart, PHP, Ruby, YAML, C, C++, Scala, Crystal, Nim, Erlang, Elixir, Perl, Lisp (Common Lisp/Scheme/Emacs Lisp), Haskell, Lua, R, OCaml, Groovy, F#, Clojure, D, Objective-C, Bash, PowerShell, Vala, and GDScript.
 
 ## Public API
 
@@ -150,6 +151,7 @@ Each language backend exposes a single `extract_exports(content: &str) -> Vec<St
 | Bash | `bash.rs` | `export -f name` statements (if any exist) are the authoritative export list; otherwise every `function name`/`name()` declaration not prefixed with `_` |
 | PowerShell | `powershell.rs` | `Export-ModuleMember -Function ...` statements (if any exist) are the authoritative export list; otherwise every `function Verb-Noun { ... }` declaration |
 | Vala | `vala.rs` | `public class/struct/interface/enum/delegate` types and `public` methods/auto-properties, excluding `private`/`protected`/`internal` |
+| GDScript | `gdscript.rs` | Top-level `class_name`/`signal`/`func`/`static func`/named `enum`/`const`/`var`/`static var` and inner `class` names, with or without annotations, not prefixed with `_`; inner-class members and enum values are not reported |
 
 ## Invariants
 

@@ -718,6 +718,7 @@ pub enum Language {
     Bash,
     PowerShell,
     Vala,
+    GDScript,
 }
 
 impl Language {
@@ -759,6 +760,7 @@ impl Language {
             "sh" | "bash" => Some(Language::Bash),
             "ps1" => Some(Language::PowerShell),
             "vala" => Some(Language::Vala),
+            "gd" => Some(Language::GDScript),
             _ => None,
         }
     }
@@ -800,6 +802,7 @@ impl Language {
             Language::Bash => &["sh", "bash"],
             Language::PowerShell => &["ps1"],
             Language::Vala => &["vala"],
+            Language::GDScript => &["gd"],
         }
     }
 
@@ -870,6 +873,7 @@ impl Language {
             Language::Bash => &["_test.sh", "test_"],
             Language::PowerShell => &["Tests.ps1", ".Tests.ps1"],
             Language::Vala => &["Test.vala", "Tests.vala"],
+            Language::GDScript => &["test_", "_test.gd", "Test.gd"],
         }
     }
 }
@@ -877,6 +881,13 @@ impl Language {
 #[cfg(test)]
 mod language_extension_tests {
     use super::Language;
+
+    #[test]
+    fn gd_extension_is_gdscript() {
+        // REQ-types-009
+        assert_eq!(Language::from_extension("gd"), Some(Language::GDScript));
+        assert_eq!(Language::GDScript.extensions(), ["gd"]);
+    }
 
     #[test]
     fn module_javascript_extensions_are_typescript_family_sources() {

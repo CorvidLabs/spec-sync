@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "workflow_version": 2,
+  "workflow_origin_version": 2,
+  "id": "read-the-public-surface-of-gdscript-files-so-check-catches-undocumented-and-missing-symbols",
+  "slug": "read-the-public-surface-of-gdscript-files-so-check-catches-undocumented-and-missing-symbols",
+  "title": "Read the public surface of GDScript files so check catches undocumented and missing symbols",
+  "description": "Read the public surface of GDScript files so check catches undocumented and missing symbols",
+  "kind": "feature",
+  "state": "archived",
+  "canonical_applied": true,
+  "base_commit": "d00f4913306ba194bb9fb741145a00a0d15c07ae",
+  "created_at": 1797955667,
+  "updated_at": 1797958514,
+  "affected_specs": [
+    "exports",
+    "types",
+    "deps"
+  ],
+  "affected_paths": [
+    "src/exports/",
+    "src/types.rs",
+    "src/deps.rs",
+    "tests/integration/languages.rs",
+    "README.md",
+    "CONTRIBUTING.md",
+    "Cargo.toml",
+    "docs/HLD.md",
+    "site/src/content/docs/",
+    "changelog.d/",
+    "specs/exports/",
+    "specs/types/",
+    "specs/deps/",
+    ".specsync/sdd.json"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "An undocumented public GDScript function fails check --strict, a documented one passes, and a documented one that no longer exists fails check; the declaration, annotation, string, comment and underscore rules in design.md each have a unit test; every existing test and the verify lane pass."
+  ],
+  "selected_artifacts": [
+    "context",
+    "requirements",
+    "plan",
+    "tasks",
+    "testing",
+    "docs",
+    "design",
+    "research"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "yes",
+    "constraints": "exports: strings are blanked, then comments, before matching; deps: languages whose imports were not read are disclosed",
+    "public_contract": "yes"
+  }
+}

@@ -466,7 +466,9 @@ fn language_has_import_concept(language: Language) -> bool {
         | Language::D
         | Language::ObjectiveC
         | Language::PowerShell
-        | Language::Vala => true,
+        | Language::Vala
+        // `preload`, `load` and `extends "res://..."` name other scripts.
+        | Language::GDScript => true,
         // No import construct at all: nothing was missed by not parsing these.
         Language::Yaml | Language::Bash => false,
     }
@@ -2264,6 +2266,26 @@ mod after_comment;
         assert!(unanalyzed_languages_note(&report).is_some());
         assert!(unresolved_imports_note(&report).is_some());
         assert!(report.errors.is_empty() && report.warnings.is_empty());
+    }
+
+    #[test]
+    fn test_gdscript_imports_are_disclosed_as_unanalyzed() {
+        // REQ-deps-006
+        let tmp = TempDir::new().unwrap();
+        create_spec(tmp.path(), "player", &[], &["src/player.gd"]);
+        create_source(
+            tmp.path(),
+            "src/player.gd",
+            "const Card = preload(\"res://card.gd\")\n",
+        );
+
+        let report = validate_deps(tmp.path(), "specs");
+        assert_eq!(
+            report.unanalyzed_languages,
+            vec![("GDScript".to_string(), 1)]
+        );
+        let note = unanalyzed_languages_note(&report).expect("GDScript must be disclosed");
+        assert!(note.contains("GDScript (1 file(s))"), "{note}");
     }
 
     #[test]

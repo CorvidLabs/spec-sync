@@ -1,0 +1,1141 @@
+{
+  "schema_version": 1,
+  "attempts": [
+    {
+      "timestamp": 1797957626,
+      "commit": "d00f4913306ba194bb9fb741145a00a0d15c07ae",
+      "contract_digest": "27d95797961f4be1eee5eaf0c038015e821bf635279277115afb1ed90b0196b9",
+      "execution_digest": "9ae78f17ed86d994678de9238f393bac07fb89640382b0894e58f5b352c04efc",
+      "workspace_digest": "7e0b8dfffd6e4f3cb1d0da69594afa501a47cfe78d37dd5b26b801e160a4991b",
+      "passed": true,
+      "commands": [
+        {
+          "command": "specsync check --spec deps --spec exports --spec types",
+          "success": true,
+          "exit_code": 0
+        }
+      ],
+      "requirement_ids": [
+        "REQ-deps-006",
+        "REQ-exports-012",
+        "REQ-types-009"
+      ]
+    },
+    {
+      "timestamp": 1797957634,
+      "commit": "f894ced0ab723c2b2218bec7cd1743ef91c3d56c",
+      "contract_digest": "27d95797961f4be1eee5eaf0c038015e821bf635279277115afb1ed90b0196b9",
+      "execution_digest": "9ae78f17ed86d994678de9238f393bac07fb89640382b0894e58f5b352c04efc",
+      "workspace_digest": "29450f0847588faae461fd322859aefa44f44a53ce5b579064ccf55ad96a7712",
+      "passed": true,
+      "commands": [
+        {
+          "command": "specsync check --spec deps --spec exports --spec types",
+          "success": true,
+          "exit_code": 0
+        }
+      ],
+      "requirement_ids": [
+        "REQ-deps-006",
+        "REQ-exports-012",
+        "REQ-types-009"
+      ]
+    },
+    {
+      "timestamp": 1797957634,
+      "commit": "5e6772ace2d16b72abc50a258998a6512bdac491",
+      "contract_digest": "27d95797961f4be1eee5eaf0c038015e821bf635279277115afb1ed90b0196b9",
+      "execution_digest": "9ae78f17ed86d994678de9238f393bac07fb89640382b0894e58f5b352c04efc",
+      "workspace_digest": "29450f0847588faae461fd322859aefa44f44a53ce5b579064ccf55ad96a7712",
+      "acceptance_input_digest": "19667e9e5fda46a0b7589bc16d849f8e54239d1acec61ad9c3902820eb538649",
+      "acceptance_manifest": {
+        "schema_version": 1,
+        "entries": [
+          {
+            "path": ".specsync/sdd.json",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "f836cb4d465f4dd4704ef23e0a6cf7ed09f11a75c43aeb9256b495d171b3fe37",
+            "entry_digest": "7a6119a511ee5d5a59444ca94b497c0e073c4e1ff11edc53141e21a818b1f813",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "CONTRIBUTING.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "89b9b76ff6c9be93aa02e66b7305632aac08bff3e708d9260a48deb5bbdd1a6e",
+            "entry_digest": "92291b70e8c180e20a381731d8b44a5287bee0002d38bdb946ef5a5fff1a8fb5",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "Cargo.toml",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "4cf5daffedaed6bd26b46cd5dfd08af04d23edb0b810d24fa5ff66ffec2a72e8",
+            "entry_digest": "2dfa25227bdaf2a3323bdd58ef7f737fa25557fe867d08291dc16d75f9dd7e24",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "README.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "5ecaf0c36ea29d3cce4dd71dde51ef8d0069f2594b792a87c636d468bd34f740",
+            "entry_digest": "8b8a6c0f57a113e8b919b715b8d1677c322149ab9efbef46e6d12788ab798e63",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "changelog.d/2026-12-14-parse-memo-byte-budget.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "3ebbcede140fbae94400f1fbef7c2a3ba6478b6ad2ae0e427a3ecdf15d1ae7d8",
+            "entry_digest": "7556a8d8b978b5f508cd539b48f6b9a2093b516d1a496c2ce1d0b0b193e14076",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "changelog.d/2026-12-14-read-memo-byte-budget.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "58106595a98e5cc0c77fc3e11b96a516e2c8563be513cc96fd4ec1528b827e87",
+            "entry_digest": "9a2879f6e26e434ea29be9f462e74697ddff35d31fd969ddd635014d6e52a5c8",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "changelog.d/2026-12-19-fix-1190-affected-paths.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "fd23fa5692b8ad955f4c6a5f00776f1cc9b8b28f4dd6962a77dab206c050c847",
+            "entry_digest": "51419d8a6407ea5e98fa26d5bc552b6250f54f5109d5228bbd574806458edd1f",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "changelog.d/2026-12-19-review-staleness-ignore-set.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "aa85725cdd9f5d3044c7a92dd85a1824acf23fc33b0ab06e15db6090eac75f60",
+            "entry_digest": "81b6661f427eae6072403fc9beddc043681a636f4ede03a57ec2bd7ff97acf18",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "changelog.d/2026-12-21-release-6-5-0.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "512a33c35dea8318a2672fea43e2a33023bebb76b98d49513acaf7d23973b68d",
+            "entry_digest": "27fdea71be94391f11bd16db48442dd4c6bf1b97dbe5aeb83746d8ef784380d5",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "changelog.d/2026-12-22-gdscript-exports.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "17735edc78d56f71b0cca88022bb1a558875913d7d1616b8c49d9af0d572e9f3",
+            "entry_digest": "ff9a5adf92fbc983f37e14cf15943869f43da52d98b59d6b343c2a9e55ef5d30",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "docs/HLD.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "a9ffff40dd38a2fd99a1c883670dc526a80b1d884d206d117b16e94c91147573",
+            "entry_digest": "51002ae2d979ef1606a3bf01a183ec5a2f39b15de4be207e44aee251e9f20f31",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/architecture.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "48c5f9e8f7570a63c00bb62c9d31dd7caf52a95a77f1ba71299ce3f3efa553ea",
+            "entry_digest": "83855fb165e5d73d02e303c9554393e75f6c7570d08539cc03951972a8f6f5f2",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/cli.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "38fccfb29ca08a0095d29b03a878c0e96929903cd54735b1e7a1c593fd6b1380",
+            "entry_digest": "3fdabd87d3c92a7265ae64f5ded90f1151f8d3e2d3663c9db1da70fd0fcc0138",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/companion-files.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "aaa99b4c625e0a903a6da534f28e69a724774756ffd5853a9824dc1f50dae80b",
+            "entry_digest": "ad5b336ed3d48ff0fae2ee4a011484e6fe9a7b47349d6ecbb94de8040ce0b233",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/comparisons/adversarial-proof.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "dd651bb94bcba2f727ceef27e6eb53386f685142e9e9380f65db47ff61d017b0",
+            "entry_digest": "ef4fa9dd5f36b730b3d7b741087b22fac13234b2b941624eaba2c12470896d46",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/comparisons/bmad.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "2610899ac26a07cd5ecf08e72caf4ac4b57979f4dc7f0e09ef8ff5e4bcbdfc30",
+            "entry_digest": "e64badcbc9dfb8a3520773aff451dc000c21bc5082350e926ea2ba12da47e198",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/comparisons/openspec.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "6efe3eae37e10670f634d317b5157079c832d6fd5bb57791c28768c305b715d6",
+            "entry_digest": "89740c23a88fa96c87c53157d1b6aaad43cb2d73afdae7acfeb7fa87baf66379",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/comparisons/spec-kit.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "9fc5984640d327560a62adac75e6159d98957c42ea81111d4e9c836e4138872d",
+            "entry_digest": "25d7fe5275731738bc5b0a56a781eb715005241d75a5ba16ee1082fca60f3b96",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/comparisons/using-together.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "f0f6d00c95d83e8f6e8dc28ccc9d713cb17418ed81263b250ec3f914a2e682c6",
+            "entry_digest": "97a82d073d7c228b36474c8767bce71b290ee698d3e7220d7586c812fc7f3ac4",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/configuration.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "d65603feb7248f02ac365d014508eaa793088790b1e5ef15864651f241769379",
+            "entry_digest": "9cd901626cce8934a1cce46f2dcf914bcc0ffa678d5ba851c1b85d445f2463b7",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/cross-project-refs.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "e0e97f76e77324dc515de9d485aac0e06df165c5d2d36b301281836da983f3ee",
+            "entry_digest": "01021c17c90d03885ad6b26675f51ed61147913b3d9df48b3b981ceb5d7d3af4",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/deltas.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "57a07829bdb0be911007d3c0c0255e5fbd7209c5f234b4841c61ef9a0d585b27",
+            "entry_digest": "84f05756aac768d1d46b65b1204cb6830a2d7c25e7a7d0476c44c187c8bd648b",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/github-import-security.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "30536f514b098b2b969567cfa74064718def2f98a3f58e8c21d5366a91a31375",
+            "entry_digest": "ee979717c9b6fb52181cac74d225526f7090f6c329b863d5de63255baeeda614",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/index.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "a2efa99a773ff1084fe651968f7b2957988daaa66e217ac2558225f47861a38b",
+            "entry_digest": "165b1bc283cac4799ea2f0f2955e54ea21964c865d79a9b13f4f797b1f167286",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/integrations/ai-agents.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "ec2336c0a62e9823accf7f730f9b1cec85b20589a17d702380c044e1c946a6b4",
+            "entry_digest": "58f21e9f68a1a18f03543f79f32c8d557183b7e5fc93ea52c7132f18845da9cb",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/integrations/github-action.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "58941e8f7dca221c695e13e262e502eafe425f352f1d5a53c6d2193f3739b5e6",
+            "entry_digest": "3659eae6417989f8f80fc0e92a705af045aa82edb9572ce2ce8eaaf2490fbc49",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/integrations/vscode-extension.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "29134cca14f1e5319317a06200c9daf628515b8114119ee27a66b8718013e48f",
+            "entry_digest": "134d6f6ae5fcae3c99ce31c635e13b8e0aea4ce34775f53beffee88d598e9f2c",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/mcp-security.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "ca1e08d4cca70e72d8827a4363d4b8e75d43e90c02e5bdd32fd264176ebbedda",
+            "entry_digest": "0402c3b95324d8546c7f5e7fa7d187d3c1a7f5376df8ebe6af9abad74f0e8c08",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/quickstart.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "be5f931f6d409ed519d201c103b9e8a9bff5e432885ab68c8967303c04607f2f",
+            "entry_digest": "84520777ca91a306942d3b71345dc6c0cb7fad3e55e2d4197a235abc9ae4d347",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/spec-format.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "19299846cb2562222dfaf4c1848365d528d7857923969d56a5cca84c3d45655f",
+            "entry_digest": "5bf8c43eaef4a8518d4dc0ad92008124fb9159e2a3ef4c5e3da6e54df976b7dc",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/why-specsync.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "aebc9752ddf20adf68ca5e8d94d1f7b235d977acc14214f1a56c44d3ebd8b581",
+            "entry_digest": "d5abbfee1aa9c8fe346095591a3c52d87d63fb18389a192867d08f15d4a18427",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "site/src/content/docs/workflow.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "6837f2553f913fc7775943ed98c2a1e3d5e4544790c1c245f2c896705c580787",
+            "entry_digest": "045aa06cd0e2580aead23265e75eb1140696e8fbc629fffc86bfff4532545074",
+            "owners": [
+              "@exact:delivery"
+            ]
+          },
+          {
+            "path": "specs/deps/context.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "bb526660886a9b4689bab6a9998f804383afae911382134617070be72a42f314",
+            "entry_digest": "64d7aadf853ef31f6c84d5e91d9fab50eec2c90bf065b4d1f35ca653fbbf70b7",
+            "owners": [
+              "deps"
+            ]
+          },
+          {
+            "path": "specs/deps/deps.3md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "7ec2a501b9ac51e0168185901ee14f9c921db8d0678aad8ac048eac608ee6f9d",
+            "entry_digest": "914c818639aafb786a1fed2a3b124fff3ec881883db3d82e8552547535cafc76",
+            "owners": [
+              "deps"
+            ]
+          },
+          {
+            "path": "specs/deps/deps.spec.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "7804c972750c54c25bee20dc3a6c083b42968a592fc4b2d677244417ab942c5a",
+            "entry_digest": "1557b206f4f0257db73e023f56860c25ccfbbed03df43b7646a1517995cda44b",
+            "owners": [
+              "deps"
+            ]
+          },
+          {
+            "path": "specs/deps/history/keep-writes-reads-and-caches-a-repository-can-steer-inside-its-git-work-tree.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "e5706aefd9e7b39313cd5314c4ea2d4362fdc8715a6906cee91177455ceb0425",
+            "entry_digest": "c203982f858d6d16b2be8362390a83fa1989175ee75a453bd5c485de23ce9c78",
+            "owners": [
+              "deps"
+            ]
+          },
+          {
+            "path": "specs/deps/history/never-read-a-project-file-through-a-link-that-leaves-the-project-a-non-regular-file-or-past-a-size-bound.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "505f4ea4c379eb9523f17845ec3793c57aa1d3a2b8dc3e4ebf1fc8e0d182a067",
+            "entry_digest": "386f9f9a22101686ce933fbbd48915d8e254beab4295a01901608a00e19c2672",
+            "owners": [
+              "deps"
+            ]
+          },
+          {
+            "path": "specs/deps/history/read-the-public-surface-of-gdscript-files-so-check-catches-undocumented-and-missing-symbols.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "19c1ed1b1aae05eb76c4ffa7f0dc7a52b907359eae04d728956974ddbfb68907",
+            "entry_digest": "4cb92edf9c166be65d215794cd6f11b80f66a3cf79c93b63488eca46218ed6b9",
+            "owners": [
+              "deps"
+            ]
+          },
+          {
+            "path": "specs/deps/requirements.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "aa353b4d34998602f48a1367fcb17f18258ee9436f29171b2db86118a0370f84",
+            "entry_digest": "3ee6934e80a888e781af40e66c7a19d498ff983fec8c0f48d639da55540f0a76",
+            "owners": [
+              "deps"
+            ]
+          },
+          {
+            "path": "specs/deps/tasks.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "6923dd01c30b8ece5d435e747557ab274fdd16249377d084225b52b12726aca7",
+            "entry_digest": "84a3e192efa1851ce0cbdf8f5dfe994d88b1900d54f58fbd4c6a5e8491a9ab51",
+            "owners": [
+              "deps"
+            ]
+          },
+          {
+            "path": "specs/deps/testing.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "6f3e389c67ffd6810d6cdc15412398c3bd3c960b8d2c92fc52b0cf5330d13ad7",
+            "entry_digest": "81157c5ea0a41cffe95052ae803fc2c05f681884b46c63fcd6efb2255c5f0ae7",
+            "owners": [
+              "deps"
+            ]
+          },
+          {
+            "path": "specs/exports/context.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "e3a3dafc79cb34e7f83f3770519229b837b550151d914e013b0867eef4c92133",
+            "entry_digest": "1dbb1a7273091fedec392fc489848a0f3ccb2dde54ff58cfe205571227d1b249",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "specs/exports/exports.3md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "3fe6befbdc14581e22acec45cc30b86a51f5425caee3d2d2c18a776920851704",
+            "entry_digest": "2fcb9f4dc1d495a27ea3a267f537cf24cd4e4151a61910cce9012d991e4821a5",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "specs/exports/exports.spec.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "978ac73dae3b870525f2cd0e5701ea2c8cdee7258c48a4f530cabc365de5d5b9",
+            "entry_digest": "1286e3c1dd984b3ef96337e4b416586ff44f930e40442a6f7cea496dc04fdfb3",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "specs/exports/history/never-read-a-project-file-through-a-link-that-leaves-the-project-a-non-regular-file-or-past-a-size-bound.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "505f4ea4c379eb9523f17845ec3793c57aa1d3a2b8dc3e4ebf1fc8e0d182a067",
+            "entry_digest": "68fa0878d89ed579075a38fb7e3a1d361f96cd3d68f8979e9da5778c7a699435",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "specs/exports/history/read-the-public-surface-of-gdscript-files-so-check-catches-undocumented-and-missing-symbols.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "19c1ed1b1aae05eb76c4ffa7f0dc7a52b907359eae04d728956974ddbfb68907",
+            "entry_digest": "b61b5f0ebb3ccd5d5461f781ab925effec07ce22b8b66d3375d80cfff6044974",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "specs/exports/history/speed-up-strict-check-run-scoped-memos-warm-thread-git-coverage-overlap-t4-validation-record-pools-ring-sha-256-and-one.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "a02b92373be199c6772888ad04c53042f6c00019a5fcf18be29ee724a8d5f8cf",
+            "entry_digest": "39dc466bdf9c42a4c54f3b16382b2b891bc89f9191c93bdc199adcb4e30fc273",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "specs/exports/requirements.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "6fc0bd41e563d16620d5eb7690e8c94678a121cb73148a6c3971944ef1e60ae0",
+            "entry_digest": "be6e2089bf5a293763d8b64aec3651b93b7a25fb0a723feea8709e712816417d",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "specs/exports/tasks.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "e7f33de7157fff5d537522e427847ecf7b5cdd08fb76cb2768a51a8de23b6f25",
+            "entry_digest": "d797e93a7c3460c7b0a448599922f0cec2159bd2da38129ca81aa5885ec60f2c",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "specs/exports/testing.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "9bf2545efd26764da70e32ae8b4f0b7d3e8690b266a28de046fa84e0d6480d58",
+            "entry_digest": "517c8892b6b3a2b76ca78ccb73cea74bf6cde2470f7f982af0b0091106ab06f8",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "specs/types/context.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "7b4587fb72f679c33fe0c83222356fb2e56739cc23654f09099ebe32699e9d55",
+            "entry_digest": "5e49990a712ba4cbdc9ce8e98f6c18b63c96d0b9c939adf95f63a2c8df1ba673",
+            "owners": [
+              "types"
+            ]
+          },
+          {
+            "path": "specs/types/history/read-the-public-surface-of-gdscript-files-so-check-catches-undocumented-and-missing-symbols.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "19c1ed1b1aae05eb76c4ffa7f0dc7a52b907359eae04d728956974ddbfb68907",
+            "entry_digest": "5f4fbca3cdf310cb62c48d99ac4b3293e41bea64143ddc646f952fb64471a5c5",
+            "owners": [
+              "types"
+            ]
+          },
+          {
+            "path": "specs/types/requirements.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "1b758bdc62f8d64e6ade99e1ec3be199bd64635eb2fd65f1dc28986a6d14f37f",
+            "entry_digest": "3d3db8e9d8f39606108a4d9be8145d760cc04a7f6de135b9bc6ba8837ca5fbaa",
+            "owners": [
+              "types"
+            ]
+          },
+          {
+            "path": "specs/types/tasks.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "44f593d0e8d5236831b011049455228d170e3f9fcb9b3b9347e7311e216da333",
+            "entry_digest": "a2ba8924341107cf22b6405bc09f64754da00de440a894311f78b7e46720ca0e",
+            "owners": [
+              "types"
+            ]
+          },
+          {
+            "path": "specs/types/testing.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "70ac0235348ace7746ba5e173d8eccb4980c47d567dd79492bc2708597b3d859",
+            "entry_digest": "4ebe923e882be460dbc840d9a735da79252057c0907b8e8645e91fccb10401bf",
+            "owners": [
+              "types"
+            ]
+          },
+          {
+            "path": "specs/types/types.3md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "69253347102b8cb52cf3511b7f767823353f793970e91a97857e0b9f4a30f296",
+            "entry_digest": "302d795dd3d95a90866cfc8deec83ef9a19a4a482e31ecbc1e6639c11062754d",
+            "owners": [
+              "types"
+            ]
+          },
+          {
+            "path": "specs/types/types.spec.md",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "ffbd115c9d092956dd0a21957a8d322aed6dad8b693a35d8f17f01f886644699",
+            "entry_digest": "884be5e7daded6d39ea16036408aa37f40801ebdc892338ab8dbc155e83dd975",
+            "owners": [
+              "types"
+            ]
+          },
+          {
+            "path": "src/deps.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "5768899961b20692df87b7381ce705d77a91ed184661fb138e98a7a8041136b6",
+            "entry_digest": "d92ef5d4f99781ffc021f6066e645fe96a44503ef70e3a6a7d7666b9d90073db",
+            "owners": [
+              "deps"
+            ]
+          },
+          {
+            "path": "src/exports/ast/c.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "ad9da4d80b3d161de7e8a8adfb6b403f0170691535cd029ffd3dbffa814d27bc",
+            "entry_digest": "2395d405b25caf60509fa2e6881a0beeb92dbf98d7eb9d928be18f1829462fdd",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/ast/cpp.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "704ff7182c43f9f84dbc16c0c6b49f6b253a2cbd48ed0303fd11158a1ef09f6b",
+            "entry_digest": "a925a8eb415e84a0d83a83cbb2920ac9a4d7277573f61269ec13033e69d72a58",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/ast/elixir.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "ffa57552643dd4a3ef74c1080268b9ad304fa81d91425e45b7bf28255246a6e5",
+            "entry_digest": "e33e17919880e4191e41950a7c59ed9011cb4a49f8fc43e18e959c1bb32cba3d",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/ast/erlang.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "0faf2f5cf051e5295f74e65725cc5bd70480d3b1bcaef7b9ee50bb4bcf1348b4",
+            "entry_digest": "39026778f7a08a2b2c37b89b301bec17240dbe0ca6ed0ff0cf76f8d07d54a0d5",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/ast/lisp.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "a34a7ad50eba393a0558175315afaac8d0375862a5501fbe12e39dfcd1b439dc",
+            "entry_digest": "dda070d834aacb401e91344762711fa9d2e41cccad9a5da02026d2a25590801c",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/ast/mod.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "878b769df5ce6ff316b73dd797e1811ceb0a0b1208785c89ce36c1d87d095aee",
+            "entry_digest": "8e8b7f4caf88fd22d593747e15caf54fadbf8c4355e3773cbaa1f17147f9b3ff",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/ast/perl.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "d291a5a8535003fbb5ed6e47b887fd281eef7d13cae148657ade36ed7cdc3a30",
+            "entry_digest": "896fb3e24ec068be2050b33f8dedb813ed8e07fb0b33caa77feda93921c0f5af",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/ast/python.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "98bc0cd26d337ab47d8ba22dcaa496a73673346001f059e0e36a3777264fb8ed",
+            "entry_digest": "31530389f89a6824a3c97aeeb958254243c91c6b7af8346992c54aa7ca682bd0",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/ast/rust_lang.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "14357ae7d9e826455f6477f1acaee018004f47bf7e0c64c6d0170435502f1d3b",
+            "entry_digest": "dcd89677285a93644d19e5a7e0c5ee38cc33e7fc5760f2c55b4868cec74f9d9c",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/ast/scala.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "23fb405dd8c67d8b3f973da88100ca61f81781b7424a85157b5940d7b7ea4857",
+            "entry_digest": "a0598b8ee94e16a16721ff5fd6777d827c6f2c15cf2934e79e7ad2a922bb8234",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/ast/tests.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "5091809eb4db1c470ae86e7a73ef8bb2c7b40bb02e97577f26161440bdeb6d8c",
+            "entry_digest": "b1be08490fa203bca6c5d1c74a71e764442b40e45a3381b610101859a45b446a",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/ast/typescript.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "013d25ec4a85f7906301128d5d9d7ede3e164e38b25b110210095a983ae07d15",
+            "entry_digest": "685e5585ef90f32cec881a838d4744eae30da1f2e8c96fd720d89fb949dfe484",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/bash.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "80f1f8ac1395beb4ebe04d9e2878337d0f75279cf85d6b44aa97c3199494f673",
+            "entry_digest": "e849a6de04d4325bc1bbad0891d4f0ed68ff07649a4957ca87d502e6e702cc1c",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/c.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "3a372ab83194937082832838479165858a54cc85f4dfcd8551f6dcfc12ca2a80",
+            "entry_digest": "76302beef3d7877f216b8ff74ac8037e8d1e8c0b33d6e02929788b4f927a66b0",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/clojure.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "a02555912a3f3d8b7a3b6fef173b85dea5013c669d67ec3404c70d1c6855463e",
+            "entry_digest": "135c2d0fac08fae37bbc513d512105b8d8fc5abd593a0114bf78539711c6e525",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/cpp.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "ea88996fb6a571e6cd7ddb661730b8dd314a54494665ef319a694b2c44d2111b",
+            "entry_digest": "9cddee8aa7ea776f24e57ca4604135fd87f55b0c87a54f9ad90cd8089e930244",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/crystal.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "96ff6c7cb32168ee6097a6d2988bc38fa7046c6fe817d010f1e99e304acf02c7",
+            "entry_digest": "f8cbcad5b1d79795bc3605c2707ebb611d269c133b5e66b9f71ab7f6a7ece73c",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/csharp.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "754791d83517463f59afa9b5e60fd25b3d9580312aa91dacc71859ef7090bce8",
+            "entry_digest": "4324ef4e7d1cc77fc4821964262a9b79277a382781f68a0076e3160a5d455b36",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/d.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "5ed15c84541eb6590640496f26f4909851735411a0e69e78aa517f5de2f447d3",
+            "entry_digest": "2bc28c53471493abab020da7a9c5bf3a4b82864cb94064be167809e50df46e43",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/dart.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "8ac24ab5c383cd01cf1f49c648727bb2a5fa84fca5256be0d361920e62d11eff",
+            "entry_digest": "f8f602f6dd5b94afb36153b63e912e5bd9eca5b557b3ae9e5b7d934554ce2886",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/elixir.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "1e8419c4c92ea5578f2250e9e233278992d9337b2746bdc02b18de7a17c871a4",
+            "entry_digest": "e782e500f76007841a8ae946ab07953501f096846af5b61d9d5516ed653a7b5f",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/erlang.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "efe9b7576b0e20f98f0d3ff10dee3765d10d9c7f7ab8a67b0a1add1a38b6c5df",
+            "entry_digest": "67180ffc937a8f81410f10f002136971da8fe068ae2343294b7baefdae81ee65",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/fsharp.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "b91a241f026b88cf6aabbc3fbd22632aad6a152a9c6d17829ef4f9e45f8ae131",
+            "entry_digest": "ac58fc1ca1b1b0e8a81ca1b6af9b230a850a027dd3b1f02c29badba327930d41",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/gdscript.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "05fbbe6a5bb4e0bd17ab8e95db963a408545f946adf8665b2883574c8cd64ef0",
+            "entry_digest": "2d17e0b19992a0b7ba1d7691e196ce96b4c5d5aa1d14d6f98e64f17667994b0c",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/go.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "3d7febde64e612354669a6a587e30bd3ab254ff346e9834904a85a8bd6368cbc",
+            "entry_digest": "3f28da3660152c13bb74519a16d9d9cfd929fe89b62c79a1650fc006b391fd23",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/groovy.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "db96ecfe878c962cf917b6cbf939589e35c18bd30254268e6abc255529fc7480",
+            "entry_digest": "30bb61eefc915c20f00d01f35d442c582e0df043bfa6d41fdc52202377d30655",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/haskell.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "69e437bfa3f2984702c22d52a7a287673dd3c1057d5949ba45106a632197ba2d",
+            "entry_digest": "600a72ac9b6095abbca2cbd502aed93ac715a43c7e1e8bd3c49e4181c64d73ce",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/java.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "75fe2671e40dec7d430edf302d665b6c71aa42a5c0aa7bcbbb987b20aaa8a6ca",
+            "entry_digest": "9277d901baf101c8bed618551a8f6c15be5dd0dd5006fc878a9daeab6ac1e4c3",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/kotlin.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "fccf97b322cd64976594a9faabb033e0f977762a74134c80e526f6879bd889c8",
+            "entry_digest": "3364e3029ed89ef36bbffbaf9bb08f05b4b93e9728d8887b475104a9cbd91f69",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/lisp.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "82d2e4a663d9066babc61e105022f19b4fd3105956102e3aae7a413db9f01ef8",
+            "entry_digest": "5ae1b1392d4f415ccc8c89795bf64b9dbde9b72f518ff68969a636f4f5ff1317",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/lua.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "7c3a3cefd16a9f9fd718ff7b8f6f466d13d45ee540d4c059cad79ec3f6ece437",
+            "entry_digest": "2bd5369b93af931b79e4dc2a01857c8fdd46ab9a311f2662a973e93f3cc66bba",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/mod.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "560122c3c2ddaa61f008f04cf78d6d2555f2f0828df7ceffec308ec47cbfe2b4",
+            "entry_digest": "0aea416729708affa7ecfda45a7f132eafe0d492f167d4a8307a69c7bf72ecb8",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/nim.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "c9bb13cc2e6bff8387d911b28825ad9ae5c812e5c117c5e1d96c855a7cb18abd",
+            "entry_digest": "a0f599602ded8058e3cc751415e2691b1f862526f87554e8da3b0d6eb5339e9f",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/objective_c.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "43ef07d8a2501203facee964ea66260037897e198563afc0d70f0c5adb857c0f",
+            "entry_digest": "d6bedaac35605c8077b12d53f60b32833794ba462895d0f59f07b93f23bdb6e9",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/ocaml.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "6187099be5ac91e6d0abef6ed46383bb249e378583964d5ede0d19d09b8214cc",
+            "entry_digest": "5e934e8afd00341426cd757fdcd0c167179164ccb4b2d30c2082bfab84300686",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/perl.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "b5d3a581615f537639377b44c9f20a2b0bc7a8e5ecabbaacc161c2ecd94b7fe1",
+            "entry_digest": "0befa2351bfe424264009cf2071c2f783d0b8051b3815bb3fac9b85e353e1ef7",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/php.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "c39bc976a9f6f5ffd709e452407e152d4f86df556a105646ff89c3488e3828de",
+            "entry_digest": "066da904139bc904e219b8c71be0239cf986d4b1e9780cc1745099a591cea0dc",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/powershell.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "aac0145b588b61a28f5304430b815b9ec62ee82188c398335f280ecec5e6cd89",
+            "entry_digest": "2254058cf12d437815b00e6cde09fcd17bc764a99ebe016a0fff7b53c3c4ad7c",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/python.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "cc026082e90d8de4b5b77531a56c1b2718f7b4761063cfc3156527b123d5181d",
+            "entry_digest": "340f80054f625dff00b79e37b5d00c0676f418d0449612d6bbd0823d3025bbb8",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/r.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "055cc5085995908babd5cb6dc5c8818a99840cfa408a7d5d333ddb0978b32674",
+            "entry_digest": "2818a8afda7c8f186bf746690796f0e6a817346f946fdce8adf11e11c5294fb7",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/ruby.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "7f0d204f71fe05bfd223657fe5f13005d17feb36756dd184cb76014be9802dd1",
+            "entry_digest": "cafdb9c07c9ef9cb208f68e384ebd3d4019bcc720c07c1dec67c6ebd1b6e388a",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/rust_lang.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "16d07eddb8f66c18496418528c88d7bb9bc5a0f8619a82cce555300e7811d96e",
+            "entry_digest": "0768b4f7aa4dfacb9a3466b2f81878e62fdcae25d995c3d65bcef2b9be8dac2d",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/scala.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "2d56dbb1702e42a969cac6539baa930bc95e3763b309857d6ced3685f4f87805",
+            "entry_digest": "62870678f3548aa5534e116bb864954076e282a34e3c92ed598cf34a4fcfb0a6",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/swift.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "52f7c15fbd02e309a887c5fa660818e993d08a38a8e0386024a146bc5e93da33",
+            "entry_digest": "c2071b76a21a3df7f5600ec7fe3a239a5a5dd78250ac08e715627c8139e17188",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/typescript.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "657b22cb72d73df0a576220515569cce245b94340e5475477fc0f4f61e1239c6",
+            "entry_digest": "2400161cae14a2289ba92dab7f4dc62d7029840134c8a4abd610f27227729302",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/vala.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "a635f483ce46d7c5b7db6a3b460982413d192c74eccfd8ca7341eb30eb747cff",
+            "entry_digest": "ceef25fa87699b3bc2849d7d95ad26187c7976cd5ed54bab39947e52c205f6ff",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/exports/yaml.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "994fa52f974247c2b6dbe074c772afc471eb118fa61691db6f085740260d4a9b",
+            "entry_digest": "19f8d232bd3107906b8eb20fe774f69dc0467768803c6247895621fa2eac2a46",
+            "owners": [
+              "exports"
+            ]
+          },
+          {
+            "path": "src/types.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "72abfcdb4221421be8aca514092df65fe6c5da0945d035799a90f50d3830b3d4",
+            "entry_digest": "696d77c152bfe584b2609900f8f4849c52176ab8931e8e8f0128219878f31e83",
+            "owners": [
+              "types"
+            ]
+          },
+          {
+            "path": "tests/integration/languages.rs",
+            "kind": "file",
+            "mode": 33188,
+            "payload_digest": "509e3fdfff4c803d7ec2ca08a7623aa6257797d0083405ea1c68483a6ac8146f",
+            "entry_digest": "dc5a05615da6ee4b99f6572054b8705a0b7605758dec76bcccc7e6661c8bc6ab",
+            "owners": [
+              "@exact:test"
+            ]
+          }
+        ]
+      },
+      "passed": true,
+      "commands": [
+        {
+          "command": "specsync check --spec deps --spec exports --spec types",
+          "success": true,
+          "exit_code": 0
+        }
+      ],
+      "requirement_ids": [
+        "REQ-deps-006",
+        "REQ-exports-012",
+        "REQ-types-009"
+      ]
+    }
+  ]
+}

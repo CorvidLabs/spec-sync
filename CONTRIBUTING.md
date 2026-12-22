@@ -113,7 +113,7 @@ deployment. Verify the canonical hub pages after its deployment when checking pu
 
 ### Adding a Language Parser
 
-SpecSync supports 33 languages via extractors in `src/exports/`. To add a new one:
+SpecSync supports 34 languages via extractors in `src/exports/`. To add a new one:
 
 1. Create `src/exports/<language>.rs` implementing an `extract_exports(content: &str) -> Vec<String>` function
 2. Register the extractor in `src/exports/mod.rs` and update the `Language` enum in `src/types.rs`

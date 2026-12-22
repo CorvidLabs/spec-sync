@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "change_id": "prepare-the-version-surfaces-for-the-6-6-0-release",
+  "reviewer": "0xLeif",
+  "provenance": {
+    "schema_version": 1,
+    "provider": "github_actions_check",
+    "required_check": "SpecSync scoped review"
+  },
+  "verdict": "pass",
+  "implementation_commit": "b24cd40017439f88c034521654bf728a39879ed9",
+  "contract_digest": "938edfce5728ce1edf77e7b53448c491c61027e22c82df17073b81b077c69126",
+  "execution_digest": "702daf0878cb7cb78d9ed5c2a75746192272743de7ffc17eea20a96c44331f15",
+  "workspace_digest": "109843068212eddea8bc17c7e90a0d7c6a75650f3c481680b599e004a6495baa",
+  "timestamp": 1797961763
+}

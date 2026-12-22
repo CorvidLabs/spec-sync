@@ -7,10 +7,11 @@
   "title": "CI refuses a pull request that still carries an unfinished Chough session",
   "description": "CI refuses a pull request that still carries an unfinished Chough session",
   "kind": "operations",
-  "state": "approved",
+  "state": "verifying",
+  "canonical_applied": true,
   "base_commit": "7f01c3c8c9d3015e7676421adc86ea6c75ce245d",
   "created_at": 1797973276,
-  "updated_at": 1797973296,
+  "updated_at": 1797973301,
   "affected_specs": [],
   "affected_paths": [
     ".github/workflows/ci.yml",

@@ -1,0 +1,232 @@
+{
+  "timestamp": 1797970308,
+  "commit": "e4f294e26909f6dab9ae1450bb3813c17eeb1be0",
+  "contract_digest": "b9543ac9a024bb6989bd12f70a513fd2db6d94609d81ba39b4c57d58efa9e67f",
+  "execution_digest": "087f44c646d7f27166d950534c5c3c09c1592f8d939900988e5800248db21023",
+  "workspace_digest": "6c8c1022f49660162af369c60d63c47df829df90444a1a5da7698832cc01111b",
+  "acceptance_input_digest": "41032206855d9a01974864c3f82b7464ce3252cece4961490c81621d33c53905",
+  "acceptance_manifest": {
+    "schema_version": 1,
+    "entries": [
+      {
+        "path": ".github/scripts/validate-release-version.py",
+        "kind": "file",
+        "mode": 33261,
+        "payload_digest": "856db4c5a29b019db8408dd4d83d7510e2c72d1b92cfb2536995c4927f9b1ac9",
+        "entry_digest": "af13a21e1f6f2e0ff1f4b500a918e525bb9d47336aae766622e4850484df174c",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "MIGRATION.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "63aaaad50a32abd5066381942636263a39e278097c56816dcba457f6b1c8240b",
+        "entry_digest": "e3a0ead72c8481a2c3b6196e01c5d0878b12599f90807500c77e712d321df2a7",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "README.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "2449b79ce9199d3d95d25875bd31058ab3e353c5d840cbb53cd69e9a82ef6280",
+        "entry_digest": "710c8bd36b2045ae04b3e51f87379bf28e602123309715567b8397707b0ea072",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "SECURITY.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "929caf61be088055e99a7c29b8fcb6c086525201b6606fbbbf5fe8dfa86ba263",
+        "entry_digest": "b76a8320fbf7c8302f51584508a4a55489e0f7a856bf80bb29b0068031f603b6",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "action.yml",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "166fb31f4ee706444d3c14700ac84e698b5a0acf111a0f7e1d37cb703af00bd6",
+        "entry_digest": "2a70faa461a49f2802ab77b03ced2b0c56ffc55c738f55018e1f6d0cd48b446e",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "changelog.d/2026-12-22-action-default-6-6-0.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "90775bccab480fca54ee328283c707e7b305e8fb282a28d857efa5656709802e",
+        "entry_digest": "81e9cd5b51fd0a308bd1a509b06c272e59091daeaa38a6a105d8fa7d2c63dd79",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "docs/ADOPTING.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "fac55817b6f6d42b4f49b5039fe0dd0bfe6db72a7ef76dbb28743a5583684938",
+        "entry_digest": "95d810e82292d724023a3e0d41e9af37af08c5978e033ccb6585997359981792",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "docs/releases/6.6.0.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "c46d0f2f0ee26662ee6ac4b2e5d8af7fec1635e60fdbc772589c411ffd2553bd",
+        "entry_digest": "173c4b1ad7d7b16015e6880eb33f5ce37ec7ae94038bc79622c8a6f147710ea2",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/index.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "3fbde408ea1a2d4aa6bb2f2cc29df1066d60c6a9b01be2e5a116312ff8fe6e4a",
+        "entry_digest": "4d82aa38b6a10b6841a2fd22aadabe821687e0a3f42c907ae9b9e680cba40fb5",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/integrations/github-action.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "8b085a39f66a455834f975b706874e283a4e2ba4135551486e6c6ba9d54950b2",
+        "entry_digest": "48e2460e9a91b64cf8623515c3855aa20d5985e76e0bb4073e588bf7af7fc000",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/examples/ci-gate.mdx",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "69a602eaf9e7012814092f79de04e2079c00464a85b50925b86f6f54ebd3f0fc",
+        "entry_digest": "0a9d8540f1862f9b6bfd6268ba5122b3131ecf343d4a695fe86ddc80172d976c",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "specs/github/context.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "56b2f63c4cd47aed196a117e398c483fd6fb334992aff18b4726caf5cd6ca857",
+        "entry_digest": "5fef5be52688097bfb0b8aac23be0290131aba130877efc66218dbe1210fb34c",
+        "owners": [
+          "github"
+        ]
+      },
+      {
+        "path": "specs/github/github.3md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "2de3f36ef6a2341e9b346aa3a5ebf526e9c0591c90a05d2b032407741a49cc64",
+        "entry_digest": "7ccf9e406123da4296b21a81d9210ca2a91bd4a24c782b7d1592d1696f066433",
+        "owners": [
+          "github"
+        ]
+      },
+      {
+        "path": "specs/github/github.spec.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "1de01d818e64d16005675477501e71aec0e13cc15521f3ebecb1a5b66d21af67",
+        "entry_digest": "803f396e20d60afb02601f25f63a4aea96256442fc8dd3c4df08a925750f6a1d",
+        "owners": [
+          "github"
+        ]
+      },
+      {
+        "path": "specs/github/history/advance-the-action-default-and-current-guidance-to-published-specsync-6-4-0.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "d80dc37e8c8c8a63a02b17c7811c6e41d09f49607537319661bd0248e7075320",
+        "entry_digest": "b9fa7fe1c01dbcdec4f0afa88dd7a3afd956109cc2368e834ab56ecdb72c302a",
+        "owners": [
+          "github"
+        ]
+      },
+      {
+        "path": "specs/github/history/advance-the-action-default-and-current-guidance-to-published-specsync-6-4-1.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "b0d1c7ce64380b83d96d02b749310767fbdc471bb60c8f1a3b8fa1087be7235b",
+        "entry_digest": "9b01582f6eaa045d7783df831df6b8f0b626ac264ffd5633970ab0fc40593274",
+        "owners": [
+          "github"
+        ]
+      },
+      {
+        "path": "specs/github/history/advance-the-action-default-and-current-guidance-to-published-specsync-6-4-2.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "22e62b12e1679dbefa185741911f32165736b4046c0ab662763f4905f7c3475a",
+        "entry_digest": "7eaf740c73a04f028f646208eb741ba75d8f8373d840088fea4200eca99e47ce",
+        "owners": [
+          "github"
+        ]
+      },
+      {
+        "path": "specs/github/history/advance-the-action-default-and-current-guidance-to-published-specsync-6-6-0.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "37c5d526d0423e5b59f4424404e1539662da17e2f25f0b020cb8e8ab693a251c",
+        "entry_digest": "9b85fe6379f068e3b65b7157afb5d8810360f87e01cc1cafc439debe0ab3e3b4",
+        "owners": [
+          "github"
+        ]
+      },
+      {
+        "path": "specs/github/requirements.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "803af237e76f10dc0fa148996bd92711f971cd5da86035961f164eaccea59a31",
+        "entry_digest": "adf36a2d5d103f46e2ab88d262f49426180d86f42244c02c11e36a2884912a90",
+        "owners": [
+          "github"
+        ]
+      },
+      {
+        "path": "specs/github/tasks.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "db484617ccd098d2137123c280f308f3aeffe786c77fd3cf6610b7cc97ec9ce2",
+        "entry_digest": "9f1897aa18897dd162d6282503d37ce466c6d85fd1989626517ea5e4c1da8d49",
+        "owners": [
+          "github"
+        ]
+      },
+      {
+        "path": "specs/github/testing.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "5a3f2e3569c61ac52ab72e9f9f90065ef15e1c6aa194ca2f93a845d5a7e6d1fd",
+        "entry_digest": "6b00583fe40b9ba6327878b77c06d191ed61b55765c26c16cc55b752afaed268",
+        "owners": [
+          "github"
+        ]
+      }
+    ]
+  },
+  "passed": true,
+  "commands": [
+    {
+      "command": "specsync check --spec cmd_change --spec github",
+      "success": true,
+      "exit_code": 0
+    }
+  ],
+  "requirement_ids": []
+}

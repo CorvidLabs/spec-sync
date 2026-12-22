@@ -1,0 +1,1 @@
+- The GitHub Action downloads SpecSync 6.6.0 when no `version` is given, and the install, pin, migration and security guidance names 6.6.0.

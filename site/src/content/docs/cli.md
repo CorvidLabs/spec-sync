@@ -284,7 +284,6 @@ Post spec-sync check results as a PR comment. Useful in CI to surface spec drift
 
 ```bash
 specsync comment --pr 42                   # post comment to PR #42
-specsync comment --pr 42 --base main       # compare against specific base branch
 specsync comment                           # print comment body to stdout (no posting)
 ```
 

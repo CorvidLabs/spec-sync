@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "workflow_version": 2,
+  "workflow_origin_version": 2,
+  "id": "keep-read-memo-tests-from-sharing-one-cache",
+  "slug": "keep-read-memo-tests-from-sharing-one-cache",
+  "title": "Keep read memo tests from sharing one cache",
+  "description": "Keep read memo tests from sharing one cache",
+  "kind": "bug_fix",
+  "state": "archived",
+  "canonical_applied": true,
+  "base_commit": "d00f4913306ba194bb9fb741145a00a0d15c07ae",
+  "created_at": 1797960404,
+  "updated_at": 1797962510,
+  "affected_specs": [
+    "util"
+  ],
+  "affected_paths": [
+    "src/util.rs",
+    "changelog.d/2026-12-22-read-memo-test-isolation.md"
+  ],
+  "no_spec_change": true,
+  "no_spec_change_rationale": "Only test builds change: a consistent-reads span covers the test thread that opened it. The released binary, the public functions and every util requirement stay as they are.",
+  "acceptance_criteria": [
+    "A read on another test thread neither uses the open span budget nor is served its copies.",
+    "The full unit suite passes with all tests in one process.",
+    "The released binary behaves as before."
+  ],
+  "selected_artifacts": [
+    "context",
+    "testing",
+    "tasks"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "none",
+    "public_contract": "no"
+  }
+}

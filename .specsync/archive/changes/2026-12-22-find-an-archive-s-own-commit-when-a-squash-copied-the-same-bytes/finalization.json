@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "find-an-archive-s-own-commit-when-a-squash-copied-the-same-bytes",
+  "implementation_commit": "c75555e121108e3fd75b2c9101debd3fa31cb06e",
+  "implementation_tree": "d6b4aca7b298a6d48ddd52400a8ba09a7fab9d7f",
+  "contract_digest": "7793640327dd16e7ed75bba1cf4a44278d85d1977de57d1150438b2dcf4946d7",
+  "workspace_digest": "3f76101d738b40996005c9b77ba035bdd09d0965ec84a59838b144b7f7b4056a",
+  "closing_digest": "b943741ed726aa2ab7e260c2e0538f88494a5b1b2848db16d7b774869fa80d6b",
+  "review_digest": "e152910f76f7e5d7f612f97336f7b5559a45cfa41210abf0204312282ec689ff",
+  "finalization_digest": "f622ff8b5bb739f4a3e4ce35834f5fd9dd1fc4642ffb0fe2d611a7cd0397fb81",
+  "timestamp": 1797967428
+}

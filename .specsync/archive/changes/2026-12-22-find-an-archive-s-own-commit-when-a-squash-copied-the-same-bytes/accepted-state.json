@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "workflow_version": 2,
+  "workflow_origin_version": 2,
+  "id": "find-an-archive-s-own-commit-when-a-squash-copied-the-same-bytes",
+  "slug": "find-an-archive-s-own-commit-when-a-squash-copied-the-same-bytes",
+  "title": "Find an archive's own commit when a squash copied the same bytes",
+  "description": "Find an archive's own commit when a squash copied the same bytes",
+  "kind": "bug_fix",
+  "state": "accepted",
+  "canonical_applied": true,
+  "base_commit": "6c92c95b2866fe5d34c3db39c892fcca2dba6e37",
+  "created_at": 1797960921,
+  "updated_at": 1797967428,
+  "affected_specs": [
+    "change"
+  ],
+  "affected_paths": [
+    "src/change/consider_accepted_evidence_anchor.rs",
+    "src/change_tests/fast_archived_reads.rs",
+    "specs/change/",
+    "changelog.d/"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "An archive whose bytes reached main by both a squash and a merge of its own branch authenticates against the commit on its own branch.",
+    "An archive that only a squash carried still authenticates as before.",
+    "Changed archive bytes are still refused."
+  ],
+  "selected_artifacts": [
+    "context",
+    "testing",
+    "tasks",
+    "requirements",
+    "docs"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "none",
+    "public_contract": "yes"
+  }
+}

@@ -6,22 +6,10 @@ objective: A cold archived change status answers every archive's workflow-versio
 intent_scope: SPEED-1.a.1
 modules: [change]
 stage: intent
-stage_status: active
+stage_status: archived
 iteration: 1
-callers: []
-native_change: ""
-pr: ""
-criteria: []
-requirements: []
-cases: []
-design: []
-files: []
-observations: []
-bugs: []
-blockers: []
-waiting_on_human: []
-run_consents: []
-next: Read scoped intent and native status, then choose the next action within the authorized scope.
+closed: 2026-12-22
+outcome: closed-without-done
 ---
 # A cold archived change status answers every archive's workflow-version history from one history walk and the command's batch reader (#915)
 
@@ -33,8 +21,22 @@ A cold archived change status answers every archive's workflow-version history f
 
 ## Decisions and why
 
+- Closed without done: Never used. Issue 915 is closed and its change was archived on 2026-11-06, before this session started.
+
 ## What was verified
+
+## Bugs
+
+None.
 
 ## Open threads
 
 ## Timeline
+
+Closed 2026-12-22: closed-without-done.
+
+## Receipts
+
+```yaml
+receipts: []
+```

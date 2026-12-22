@@ -10,7 +10,7 @@ End-to-end walkthrough of the verified SpecSync 6.0 change workflow.
 
 ## The Change Workflow
 
-A pull request has an Archive check. While a change is still open the check fails, names the one change to archive first, and names one command. When every change is archived, the check says the pull request is ready to merge once the other checks are green.
+A pull request has an Archive check. While a change is still open the check fails, names the one change to archive first, and names one command. When no change is open the check passes: it says that the pull request carried and archived a change, or that it has no change workspace and you should consider whether it needs one.
 
 `specsync change pr` archives the change when it is ready, pushes the branch, and opens the pull request. An open pull request for that branch is left in place. The command does not merge.
 
@@ -45,6 +45,8 @@ specsync change answer add-passkeys architecture_risk yes --json
 Acceptance criteria preserve the submitted prose as one criterion, including commas and line breaks. To submit more than one criterion, pass an explicit JSON string array such as `'["Passkey login works", "Recovery remains available"]'`. Scope questions such as `affected_specs` and `affected_paths` continue to accept comma- or newline-separated lists.
 
 The shared deterministic engine asks only unresolved questions and selects requirements, research, design, plan, tasks, context, testing, docs, or custom artifacts according to change type and risk. After those questions, and only when an affected module already has lessons or the project names a principles file, it asks which of them constrain the change. "none" is a complete answer. A change that has left draft without that answer is not sent back to the interview. Agent skills present the same questions conversationally.
+
+Every affected path must exist in the repository (from SpecSync 6.5.0). For a file you have not written yet, declare its folder.
 
 A selected plan has to say what the change will do, what it will not do, the steps, the risks, and which existing constraints it honors before it can be approved. A bug fix or a documentation change that did not select a plan does not grow one.
 
@@ -117,7 +119,9 @@ fix commit on top with specs kept in sync (`specsync check --strict`). A fix tha
 approved scope needs a new change.
 
 `change check` applies approved semantic deltas and compares specs to code in-process for
-**this change only**. It does not run the project's tests and does not re-validate archived
+**this change only**. It refuses missing requirement evidence before it writes any spec, and on
+`main`, after 6.6.0, it refuses a delta that
+[drops normative text](deltas.md#dropping-normative-text). It does not run the project's tests and does not re-validate archived
 terminal evidence — archives are history. Use `change audit` for project health over **active**
 workspaces and living specs. CI owns `cargo test` / `swift test` / `bun test`. Explicit `--strict`, project policy, and deterministic release/security classification add
 validators to the same scoped evidence path. Source, test, configuration, or contract edits stale
@@ -769,9 +773,8 @@ Default audit reports that archived retirement custody was not inspected. Use ch
 --archives for archive-history/custody validation. Explicit retired status and finalization
 also refuse invalid custody when relying on it.
 
-Published 6.2 readers do not understand the new retired state. Every required lifecycle
-consumer needs an explicitly qualified updated reader. Structural checks or existing site Trust
-do not establish this compatibility. This candidate is unreleased; no merge/release/global install.
+`change retire` is available from SpecSync 6.3.0. SpecSync 6.2.0 and older do not understand the
+retired state, so every machine that runs change commands on that repository needs 6.3.0 or later.
 
 
 ### Explicit schema-v2 retirement custody

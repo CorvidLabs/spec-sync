@@ -3,8 +3,8 @@
   "name": "TypeScript / JS",
   "family": "managed",
   "detection_style": "ast",
-  "extensions": [".ts", ".tsx", ".js", ".jsx", ".mts", ".cts"],
-  "test_patterns": [".test.ts", ".spec.ts", ".d.ts", ".test.js", ".spec.js"],
+  "extensions": [".ts", ".tsx", ".js", ".jsx", ".mts", ".cts", ".mjs", ".cjs"],
+  "test_patterns": [".test.ts", ".spec.ts", ".test.tsx", ".spec.tsx", ".test.js", ".spec.js", ".test.jsx", ".spec.jsx", ".test.mjs", ".spec.mjs", ".test.cjs", ".spec.cjs", ".d.ts"],
   "exports_detected": [
     "export function/class/interface/type/const/enum",
     "export default class/function",

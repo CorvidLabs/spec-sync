@@ -4,7 +4,7 @@
   "family": "managed",
   "detection_style": "regex",
   "extensions": [".kt", ".kts"],
-  "test_patterns": ["*Test.kt", "*Spec.kt"],
+  "test_patterns": ["*Test.kt", "*Tests.kt", "*Spec.kt", "*Specs.kt", "*Mock.kt", "*Fake.kt"],
   "exports_detected": [
     "Top-level fun / class / object / interface / typealias / val / var",
     "data class / sealed class / enum class / annotation class",

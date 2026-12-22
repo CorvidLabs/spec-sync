@@ -4,7 +4,7 @@
   "family": "dynamic",
   "detection_style": "regex",
   "extensions": [".php"],
-  "test_patterns": ["*Test.php"],
+  "test_patterns": ["*Test.php", "test_*.php"],
   "exports_detected": [
     "class / abstract class / final class / readonly class",
     "interface / trait / enum",

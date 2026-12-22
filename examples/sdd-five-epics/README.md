@@ -22,11 +22,11 @@ The final `review-report.md` contains the strict validation, coverage, quality s
 
 A successful run ends with:
 
-- SpecSync `6.0.0`,
+- the version of the SpecSync binary you ran,
 - five finalized and archived epics with zero active changes,
 - ten approval records (one definition approval and one finalization approval per epic) and five scoped-review records,
 - five verification records,
-- a six-version canonical spec with six permanent requirements,
+- a canonical spec with six permanent requirements and one history fragment per epic (`version:` stays 1),
 - six passing product tests,
 - 100% file and LOC coverage,
 - an A/100 spec quality score, and

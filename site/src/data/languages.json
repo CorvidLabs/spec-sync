@@ -4,8 +4,8 @@
     "name": "TypeScript / JS",
     "family": "managed",
     "detection_style": "ast",
-    "extensions": [".ts", ".tsx", ".js", ".jsx", ".mts", ".cts"],
-    "test_patterns": [".test.ts", ".spec.ts", ".d.ts", ".test.js", ".spec.js"],
+    "extensions": [".ts", ".tsx", ".js", ".jsx", ".mts", ".cts", ".mjs", ".cjs"],
+    "test_patterns": [".test.ts", ".spec.ts", ".test.tsx", ".spec.tsx", ".test.js", ".spec.js", ".test.jsx", ".spec.jsx", ".test.mjs", ".spec.mjs", ".test.cjs", ".spec.cjs", ".d.ts"],
     "exports_detected": [
       "export function/class/interface/type/const/enum",
       "export default class/function",
@@ -22,12 +22,13 @@
     "family": "native",
     "detection_style": "regex",
     "extensions": [".rs"],
-    "test_patterns": ["_test.rs", "#[cfg(test)]"],
+    "test_patterns": ["#[cfg(test)]"],
     "exports_detected": [
       "pub fn / pub async fn / pub unsafe fn",
       "pub struct / pub enum / pub trait",
       "pub type / pub const / pub static / pub mod",
-      "pub(crate) items"
+      "pub(crate) items",
+      "pub use re-exports, by name or alias"
     ],
     "description": "🦀 Tracks every pub and pub(crate) declaration. Strips strings and comments first to kill false positives.",
     "since_version": "v1.0"
@@ -67,7 +68,7 @@
     "family": "native",
     "detection_style": "regex",
     "extensions": [".swift"],
-    "test_patterns": ["*Tests.swift", "*Test.swift"],
+    "test_patterns": ["*Tests.swift", "*Test.swift", "*Spec.swift", "*Specs.swift", "*Mock.swift", "*Mocks.swift", "*Stub.swift", "*Fake.swift"],
     "exports_detected": [
       "public / open func, class, struct, enum, protocol, actor",
       "public / open var, let, typealias",
@@ -82,7 +83,7 @@
     "family": "managed",
     "detection_style": "regex",
     "extensions": [".kt", ".kts"],
-    "test_patterns": ["*Test.kt", "*Spec.kt"],
+    "test_patterns": ["*Test.kt", "*Tests.kt", "*Spec.kt", "*Specs.kt", "*Mock.kt", "*Fake.kt"],
     "exports_detected": [
       "Top-level fun / class / object / interface / typealias / val / var",
       "data class / sealed class / enum class / annotation class",
@@ -97,7 +98,7 @@
     "family": "managed",
     "detection_style": "regex",
     "extensions": [".java"],
-    "test_patterns": ["*Test.java", "*Tests.java"],
+    "test_patterns": ["*Test.java", "*Tests.java", "*Spec.java", "*Mock.java", "*IT.java"],
     "exports_detected": [
       "public class / interface / enum / record / @interface (annotation)",
       "public abstract class / sealed class",
@@ -112,7 +113,7 @@
     "family": "managed",
     "detection_style": "regex",
     "extensions": [".cs"],
-    "test_patterns": ["*Test.cs", "*Tests.cs"],
+    "test_patterns": ["*Test.cs", "*Tests.cs", "*Spec.cs", "*Mock.cs"],
     "exports_detected": [
       "public class / struct / interface / enum / record / delegate",
       "public sealed / partial / abstract / static types",
@@ -142,7 +143,7 @@
     "family": "dynamic",
     "detection_style": "regex",
     "extensions": [".php"],
-    "test_patterns": ["*Test.php"],
+    "test_patterns": ["*Test.php", "test_*.php"],
     "exports_detected": [
       "class / abstract class / final class / readonly class",
       "interface / trait / enum",
@@ -158,7 +159,7 @@
     "family": "dynamic",
     "detection_style": "regex",
     "extensions": [".rb"],
-    "test_patterns": ["*_test.rb", "*_spec.rb"],
+    "test_patterns": ["*_test.rb", "*_spec.rb", "test_*.rb"],
     "exports_detected": [
       "class and module declarations (always public at namespace level)",
       "Top-level def (zero indentation, no _ prefix)",

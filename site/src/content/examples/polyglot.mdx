@@ -42,7 +42,7 @@ exclude_patterns = ["**/*.test.ts", "**/*.test.py", "**/*.test.rs"]
 
 ## 4. Define cross-language references
 
-The TypeScript API spec references a type owned by the Rust server. Use a cross-project reference:
+The TypeScript API spec references a type owned by the Rust server. Link to its spec:
 
 ```markdown
 <!-- specs/web/api.spec.md -->
@@ -86,11 +86,9 @@ Pin both the Action ref and the binary version. The `@v6.0.0` Action tag still d
 
 ## 7. Add the VS Code extension
 
-Install [spec-sync for VS Code](https://github.com/CorvidLabs/spec-sync/tree/main/vscode-extension) on every developer machine. Spec drift surfaces inline in the editor: no `cargo install`, no terminal, no excuse.
+Install [spec-sync for VS Code](https://github.com/CorvidLabs/spec-sync/tree/main/vscode-extension) on every developer machine, next to the `specsync` binary it runs. Spec drift then shows inline in the editor.
 
-```
-# in any of the spec files, undocumented exports appear with a yellow squiggle
-# and a quick-fix offers "Generate spec entry"
-```
+Errors and warnings from `specsync check` appear in the Problems panel and in the spec files. To add
+rows for undocumented exports, run `specsync check --fix`.
 
 Now you have one spec format, three languages, one CI gate, and an editor that nudges before drift ever lands in a PR.

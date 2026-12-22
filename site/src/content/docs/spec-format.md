@@ -127,6 +127,12 @@ This lets specs document the full API surface — HTTP endpoints, component sign
 
 For a `.gd` file, SpecSync checks the script's own top level: `class_name`, `signal`, `func`, `static func`, named `enum`, `const`, `var` and `static var`, with or without annotations such as `@export`. Names that start with an underscore, such as `_ready`, are private. An inner `class` is checked by name only, and its members and any enum values are not checked. With `export_level = "type"`, only `class_name`, inner classes and named enums count.
 
+GDScript support starts with SpecSync 6.6.0. Before you upgrade a Godot project:
+
+- Undocumented GDScript symbols become warnings, so `check --strict` can start failing.
+- `.gd` files start to count towards coverage unless `source_extensions` leaves them out. That includes third-party code under `addons/`; add `addons` to `exclude_dirs` to leave it out.
+- Files named `test_*.gd`, `*_test.gd` or `*Test.gd`, and files under a test directory such as `tests/`, do not count.
+
 ---
 
 ## Consumed By Section

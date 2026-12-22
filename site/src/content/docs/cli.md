@@ -29,6 +29,10 @@ specsync check --strict --require-coverage 100
 specsync check --json                   # machine-readable output
 specsync check --spec auth               # one module (repeatable)
 specsync check auth                     # same filter, positional SPEC
+specsync check --fix --dry-run          # preview the rows --fix would add
+specsync check --fix --backup           # keep a .bak copy of each spec it changes
+specsync check --explain                # show why each spec lost score points
+specsync check --stale 5                # also warn on specs 5+ commits behind their source
 ```
 
 Three validation stages:
@@ -51,6 +55,7 @@ Scaffold spec files for modules that don't have one. Uses `specs/_template.spec.
 
 ```bash
 specsync generate                          # deterministic guided starter specs
+specsync generate --batch auth billing     # only these modules
 ```
 
 Generation is local and deterministic. It never accepts provider or model flags, reads API keys, sends source to a model, or executes an AI command. Use `specsync agents install` or `specsync mcp` for enrichment through your coding agent's own trust boundary.
@@ -61,6 +66,8 @@ Quality-score your spec files on a 0–100 scale with per-spec improvement sugge
 
 ```bash
 specsync score                          # score all specs
+specsync score auth --explain           # one spec, with every point it lost
+specsync score --min-score 80           # exit 1 when any spec scores lower
 specsync score --json                   # machine-readable scores
 ```
 
@@ -128,6 +135,7 @@ Verify that all `depends_on` references in your specs actually exist. By default
 ```bash
 specsync resolve                           # verify local refs
 specsync resolve --remote                  # also verify cross-project refs via GitHub
+specsync resolve --verify                  # also fetch the remote specs and exit 1 on drift
 ```
 
 Cross-project refs use the `owner/repo@module` syntax in `depends_on`. The `--remote` flag fetches the target repo's `.specsync/registry.toml` from GitHub to confirm the module exists. See [Cross-Project References](cross-project-refs.md) for details.
@@ -276,11 +284,10 @@ Post spec-sync check results as a PR comment. Useful in CI to surface spec drift
 
 ```bash
 specsync comment --pr 42                   # post comment to PR #42
-specsync comment --pr 42 --base main       # compare against specific base branch
 specsync comment                           # print comment body to stdout (no posting)
 ```
 
-Requires `GITHUB_TOKEN` environment variable when posting. The comment includes a markdown diff of exports added/removed. Existing SpecSync comments are updated rather than duplicated.
+Posting uses the GitHub CLI (`gh`) and its login. The comment reports the check result, findings and coverage, and the command exits with the same verdict as `check`. Each run posts a new comment; the [GitHub Action](integrations/github-action.md#pr-comments) updates its own comment instead.
 
 ### `deps`
 
@@ -292,6 +299,9 @@ specsync deps --json                       # machine-readable output
 specsync deps --mermaid                    # output Mermaid diagram
 specsync deps --dot                        # output Graphviz DOT
 ```
+
+Imports are read for Rust, TypeScript/JavaScript, Python and Kotlin. For any other language that has
+imports, such as GDScript, `deps` names the language and says its imports were not checked.
 
 ### `scaffold`
 
@@ -305,13 +315,14 @@ specsync scaffold auth --template custom   # use custom template
 
 ### `import`
 
-Import specs from external sources — GitHub Issues, Jira, or local directories.
+Import specs from external sources — GitHub Issues, Jira, Confluence, or local directories.
 
 ```bash
 specsync import github 123                 # import from GitHub issue #123
 specsync import github --all-issues        # import all open issues as specs
 specsync import github --all-issues --label spec  # import open issues with a specific label
 specsync import jira PROJ-123              # import from Jira ticket
+specsync import confluence 98765           # import from a Confluence page ID
 specsync import --from-dir ./docs/specs    # import from local directory
 ```
 
@@ -458,6 +469,10 @@ specsync change finalize add-passkeys
 specsync change pr add-passkeys   # archive when ready, push the branch, open or reuse its PR; never merges
 ```
 
+From SpecSync 6.5.0, every `--path` must exist in the repository. `change new` refuses an entry that
+does not, with `affected_paths entry is not a path: '<entry>'`, and `change approve` refuses the same
+in a draft. For a file you have not written yet, declare its folder.
+
 `change answer` checks an answer before it stores anything. An unknown question id is refused
 with the accepted ids. An empty answer is refused, and so is a list answer that names nothing:
 `,` for `affected_specs`, `affected_paths` or `dependencies`, `[]` for `acceptance_criteria` or
@@ -470,6 +485,15 @@ unless the project has no specs yet. A new module's spec must exist before the m
 declared, including a module that so far exists only under `[modules]` in the config. An `--actor` is trimmed
 and refused when it holds a newline, a control character or an invisible character other than
 ZWNJ and ZWJ.
+
+`change ship <id> --push` also pushes the archive commit, and `--wait` then waits for the GitHub
+check runs. `change ship --dry-run` only reports. When the policy requires a change for meaningful
+files, `change ship-status` names each changed file that no change covers as a blocker, in the words
+`change audit` uses.
+
+`change check <id> --allow-loss <digest>` accepts dropping a SHALL sentence, an acceptance criterion
+or a requirement. It is on `main`, after 6.6.0. See
+[Dropping normative text](deltas.md#dropping-normative-text).
 
 `change approve <id> --dry-run` says whether the approval would be accepted, and writes nothing:
 no approval, no `state.json`, no cache, not even the lifecycle lock. It runs the approval's own
@@ -793,6 +817,7 @@ specsync watch
 |:-----|:--------|
 | `0` | All checks passed |
 | `1` | Errors found, warnings with `--strict`, or coverage below threshold |
+| `124` | A `change` read passed its `--timeout` ([Read timeouts](#read-timeouts)) |
 
 `change ship-status` prints its whole report first, then exits `1` when the report names a blocker, for one change or for any change in the roster. With `--json` the output stays one document. A report with no blocker exits `0`.
 
@@ -870,9 +895,8 @@ Default audit reports that archived retirement custody was not inspected. Use ch
 --archives for archive-history/custody validation. Explicit retired status and finalization
 also refuse invalid custody when relying on it.
 
-Published 6.2 readers do not understand the new retired state. Every required lifecycle
-consumer needs an explicitly qualified updated reader. Structural checks or existing site Trust
-do not establish this compatibility. This candidate is unreleased; no merge/release/global install.
+`change retire` is available from SpecSync 6.3.0. SpecSync 6.2.0 and older do not understand the
+retired state, so every machine that runs change commands on that repository needs 6.3.0 or later.
 
 
 ### Explicit schema-v2 retirement custody

@@ -93,7 +93,8 @@ Use `specsync archive-tasks` to move completed canonical tasks into their archiv
 Context is the handoff surface for decisions that code and API tables cannot explain. When a
 parseable `<module>.3md` exists beside the spec, briefings read its first plane for context and
 later planes for lessons instead. Keep `context.md`; it is the fallback when the 3md file is
-absent or cannot be parsed.
+absent or cannot be parsed. From SpecSync 6.4.3, `specsync check` warns about a 3md file it cannot
+read or parse, so `check --strict` fails on it.
 
 ```markdown
 ---

@@ -29,7 +29,7 @@ The CLI is the source of truth. Editor extensions, GitHub Actions, MCP clients, 
 | Area | Responsibility |
 |---|---|
 | `main.rs`, `cli.rs`, `output.rs` | Command parsing, dispatch, enforcement, and output formats |
-| `change.rs` | Verified SDD interviews, approvals, deltas, evidence, acceptance, and archival |
+| `change.rs`, `change/` | Verified SDD interviews, approvals, deltas, evidence, acceptance, history fragments, and archival |
 | `parser.rs`, `validator.rs` | Spec structure, Public API tables, coverage, and canonical checks |
 | `deps.rs` | Source import discovery and dependency graph validation |
 | `exports/` | Language detection and public-symbol extraction |
@@ -37,6 +37,7 @@ The CLI is the source of truth. Editor extensions, GitHub Actions, MCP clients, 
 | `config.rs`, `types.rs` | Canonical TOML configuration and shared data models |
 | `generator.rs`, `commands/` | Scaffolding and command implementations |
 | `hash_cache.rs`, `watch.rs` | Incremental validation and filesystem watching |
+| `merge.rs`, `merge_driver.rs` | Spec conflict repair and the Git merge driver |
 | `registry.rs`, `importer.rs` | Cross-project references and external spec import |
 | `github.rs`, `comment.rs` | GitHub metadata, drift issues, and PR summaries |
 | `agents.rs`, `hooks.rs`, `mcp.rs` | Coding-agent skills, Git hooks, and JSON-RPC integration |
@@ -106,7 +107,7 @@ API completeness, depth, and freshness; ordinary `check` does not run that scori
 1. Add or update the extractor in `src/exports/`.
 2. Register extensions, test exclusions, and parser support.
 3. Add focused fixtures for visibility, comments, strings, re-exports, and malformed input.
-4. Update the language registry data in `site/src/data/languages/`.
+4. Update the language lists, and the registry data in `site/src/data/languages.json` and `site/src/data/languages/` when the language has a profile there.
 5. Run the full export verification suite and strict SpecSync check.
 
 Extractors must fail safely on unreadable input and must not require a language compiler or server at runtime.

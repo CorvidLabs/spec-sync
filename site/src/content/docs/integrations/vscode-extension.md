@@ -11,7 +11,7 @@ Real-time spec validation, quality scores, and coverage reports inside VS Code.
 ## Installation
 
 Build a local VSIX from this repository. The `corvidlabs.specsync` Marketplace listing returned
-HTTP 404 when checked on 2026-11-06, so Marketplace installation is not currently verified.
+HTTP 404 when checked on 2026-12-22, so it cannot be installed from there.
 From the repository root, with Bun installed:
 
 ```bash

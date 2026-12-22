@@ -79,7 +79,7 @@ All keys use `snake_case`. `specsync migrate` preserves explicit empty arrays an
 | `schema_dir` | string | unset | SQL migration directory |
 | `schema_pattern` | string | built-in CREATE TABLE pattern | Table-name capture regex |
 | `required_sections` | string[] | seven contract sections | Required `##` headings |
-| `exclude_dirs` | string[] | common test directories | Directory exclusions |
+| `exclude_dirs` | string[] | common test directories | Directory exclusions. In a Godot project, list `addons` to leave third-party GDScript out |
 | `exclude_patterns` | string[] | common test globs | Additive source exclusions |
 | `source_extensions` | string[] | all supported | Restrict source discovery |
 | `include_extensionless` | boolean | `false` | Add files without a filename extension to source discovery |
@@ -191,9 +191,9 @@ Another tool may keep its records beside your project, in a directory of its own
 }
 ```
 
-What it does: files under a listed directory, tracked or untracked, do not change the verification project-input digest. Writing, editing or deleting them, or committing them before the review, does not stale verification or the review.
+What it does: files under a listed directory, tracked or untracked, do not change the verification project-input digest. Writing, editing, deleting or committing them does not stale verification. From SpecSync 6.5.0, a commit after `change review` that touches only listed directories does not stale the review either; before 6.5.0 any such commit did.
 
-What still stales the review: any commit after `change review`, including one that touches only a listed directory. Keep such records uncommitted until after `change finalize`, as the "review and ship are one step" rule already says.
+What still stales the review: a commit after `change review` that touches any other project file. The change's own lifecycle records are the exception.
 
 What it does not do:
 
@@ -214,7 +214,7 @@ Where an invalid entry shows up: `change new`, `answer`, `approve`, `check`, `re
 
 Editing the list is an edit to `.specsync/sdd.json`. It needs a covering change when your policy requires one, and it stales existing verification.
 
-Compatibility: SpecSync versions before this release ignore the key and treat evidence recorded with it as stale. Raise the SpecSync version your CI pins before adding an entry.
+Compatibility: SpecSync versions before 6.1.2 ignore the key and treat evidence recorded with it as stale. Raise the SpecSync version your CI pins before adding an entry.
 
 ## Custom modules
 

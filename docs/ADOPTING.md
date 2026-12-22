@@ -92,6 +92,7 @@ Do not skip this. It is the only way to find out whether the setup is right.
 
     specsync change new "<a real thing you are about to do>" --kind feature --spec <module> --path <file>
 
+`--path` must name a file or folder that exists; for a file you have not written yet, give its folder.
 `change new` prints an interview. Answer every question, then fill the artifacts it selected in
 `.specsync/changes/<id>/` — the selection is adaptive, so a low-risk change gets fewer.
 

@@ -17,7 +17,7 @@ quickstart/
 ├── Cargo.toml                      # minimal Rust crate
 ├── .specsync/
 │   ├── config.toml                 # SpecSync project config
-│   ├── hashes.json                 # hash cache (normally gitignored; committed here)
+│   ├── hashes.json                 # hash cache from SpecSync 6.3 or earlier; 6.4 and later never read it
 │   └── registry.toml               # spec name → file mapping
 ├── specs/
 │   └── greeter/
@@ -35,8 +35,8 @@ cd examples/quickstart
 specsync check --force
 ```
 
-(`--force` skips the committed hash cache; a plain `specsync check` on an untouched
-clone reports the spec as unchanged and validates nothing. CI passes `--force` too.)
+(`--force` skips the hash cache SpecSync keeps in your user cache folder. Without it, a second
+run on unchanged files reports the spec as unchanged. The GitHub Action passes `--force` too.)
 
 Expected output:
 

@@ -85,4 +85,5 @@ TypeScript/JavaScript, Rust, Go, Python, Swift, Kotlin, Java, C#, Dart, PHP, Rub
 | [Spec Format](spec-format.md) — how to write specs | [Cross-Project Refs](cross-project-refs.md) — multi-repo validation |
 | [Companion Files](companion-files.md) — requirements, tasks, context, and evidence | [Language Reference](/spec-sync/languages/) — extraction rules and caveats |
 | [Workflow Guide](workflow.md) — full lifecycle | [AI Agents](integrations/ai-agents.md) — native skills + MCP |
+| [Semantic Deltas](deltas.md) — how a change edits a spec | [GitHub Action](integrations/github-action.md) — CI setup |
 | [Architecture](architecture.md) — how it works | [VS Code Extension](integrations/vscode-extension.md) — editor integration |

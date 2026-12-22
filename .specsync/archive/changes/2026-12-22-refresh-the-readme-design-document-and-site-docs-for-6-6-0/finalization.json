@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "refresh-the-readme-design-document-and-site-docs-for-6-6-0",
+  "implementation_commit": "a834065205455dee8c3e5e7d1adb3d9c65600655",
+  "implementation_tree": "423923828f7c122859604c9cee104c2da7c21fe8",
+  "contract_digest": "92b591bb21c237836e14464da6ae6cc082b86152998693d895b0ffff4aa9fa52",
+  "workspace_digest": "0a77f5d716f652b5d19a2aa24371ecf9be81e8c6cfd78f5c135f6b06b4d5e25f",
+  "closing_digest": "96f0dfce856fb3d22ccd996d2c2c4ad3913adabc0ed813a96abb711d233640e9",
+  "review_digest": "af674c869366b37bc8c25ed16715eda98b601fbb22c2c83de91825063fb3439c",
+  "finalization_digest": "bcafb1d4b84bf47977ae437c4aab110f7cef77758dd3c09fb834dc5184f13859",
+  "timestamp": 1797976965
+}

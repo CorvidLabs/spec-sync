@@ -117,12 +117,12 @@ SpecSync supports 34 languages via extractors in `src/exports/`. To add a new on
 
 1. Create `src/exports/<language>.rs` implementing an `extract_exports(content: &str) -> Vec<String>` function
 2. Register the extractor in `src/exports/mod.rs` and update the `Language` enum in `src/types.rs`
-3. Add test fixtures in `tests/fixtures/<language>/`
-4. Add tests covering:
+3. Decide in `src/deps.rs` whether the language has imports (`language_has_import_concept`)
+4. Add unit tests beside the extractor and an integration test in `tests/integration/languages.rs`, covering:
    - Export detection (functions, classes, types, constants)
    - Visibility filtering (skip private/internal items)
    - Test file exclusion patterns
-5. Update `README.md` with the language in the supported languages table
+5. Update the language lists and counts in `README.md`, `site/src/content/docs/index.md` and `docs/HLD.md`
 6. Update `site/src/content/docs/spec-format.md` if the language has any special behaviors
 
 ### Commit Messages
@@ -146,6 +146,7 @@ Write clear, concise commit messages. Use the imperative mood:
 ```
 src/
   commands/     # CLI command implementations
+  change/       # Verified change lifecycle
   exports/      # Language export extractors and AST backends
   parser.rs     # Spec markdown/frontmatter parsing
   validator.rs  # Bidirectional validation and coverage
@@ -154,7 +155,7 @@ src/
 tests/
   integration/  # CLI and MCP integration-test modules
 specs/          # Module contracts and companion files
-site/           # Documentation marketing site (Astro + MDX)
+site/           # Documentation content and standalone redirects (Astro + MDX)
 vscode-extension/ # VS Code integration
 ```
 

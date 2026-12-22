@@ -4,7 +4,7 @@
   "family": "dynamic",
   "detection_style": "regex",
   "extensions": [".rb"],
-  "test_patterns": ["*_test.rb", "*_spec.rb"],
+  "test_patterns": ["*_test.rb", "*_spec.rb", "test_*.rb"],
   "exports_detected": [
     "class and module declarations (always public at namespace level)",
     "Top-level def (zero indentation, no _ prefix)",

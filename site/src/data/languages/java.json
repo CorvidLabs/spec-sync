@@ -4,7 +4,7 @@
   "family": "managed",
   "detection_style": "regex",
   "extensions": [".java"],
-  "test_patterns": ["*Test.java", "*Tests.java"],
+  "test_patterns": ["*Test.java", "*Tests.java", "*Spec.java", "*Mock.java", "*IT.java"],
   "exports_detected": [
     "public class / interface / enum / record / @interface (annotation)",
     "public abstract class / sealed class",

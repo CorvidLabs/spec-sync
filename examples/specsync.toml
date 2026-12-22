@@ -1,5 +1,6 @@
-# .specsync.toml — Alternative to specsync.json
-# Place this file in your project root as `.specsync.toml`
+# SpecSync configuration example
+# `specsync init` writes this file as `.specsync/config.toml`. A root `.specsync.toml` is a legacy
+# location that is still read.
 
 # Directory containing spec files (default: "specs")
 specs_dir = "specs"

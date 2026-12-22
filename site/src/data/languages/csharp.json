@@ -4,7 +4,7 @@
   "family": "managed",
   "detection_style": "regex",
   "extensions": [".cs"],
-  "test_patterns": ["*Test.cs", "*Tests.cs"],
+  "test_patterns": ["*Test.cs", "*Tests.cs", "*Spec.cs", "*Mock.cs"],
   "exports_detected": [
     "public class / struct / interface / enum / record / delegate",
     "public sealed / partial / abstract / static types",

@@ -64,6 +64,8 @@ Once finalized, requirement IDs remain reserved; removing one creates a permanen
 requirement evidence missing for REQ-auth-004
 ```
 
+This refusal comes before `change check` writes any spec.
+
 Bind evidence by naming the exact requirement ID in the change's `testing.md` artifact or in a detected test file. `change check` then compares specs to code; it does not run the project's tests (see [Workflow](workflow.md)).
 
 ---
@@ -133,6 +135,26 @@ Otherwise, rewrite the delta body onto the current canonical text, then run `cha
 because it would record the newer text as the base and let the old body overwrite it. Approvals
 recorded before SpecSync carried this field keep their earlier behaviour, but once a change has
 recorded these bases, a later approval cannot drop them.
+
+### Dropping normative text
+
+This guard is on `main`, after 6.6.0. `change check` refuses to write a `## MODIFIED` block that
+drops a SHALL sentence or an acceptance criterion the canonical block holds. It also refuses to
+remove a requirement, or a spec section that holds either. Each item of a list under a SHALL sentence
+counts as part of that sentence. Adding or reordering text is not a loss.
+
+The refusal quotes each lost sentence or criterion, names the file and block, and gives the command
+that accepts the loss:
+
+```text
+refusing to materialize add-passkeys: the write would drop normative text:
+- specs/auth/requirements.md REQ-auth-001: The system SHALL expire a session after one hour.
+Re-run `specsync change check add-passkeys --allow-loss 1a2b3c4d5e6f` with the definition approval digest, or a prefix of it at least 12 hexadecimal characters.
+```
+
+Nothing is written until the digest matches. If the loss is a mistake, put the text back in the delta
+and approve it again. `--allow-loss` does not override the refusal of a block that changed after its
+approval.
 
 A delta cannot target the `## Change Log` section. The table is frozen, and each change is recorded
 in its own history fragment, so `change approve`, `change check`, verification and acceptance refuse an `ADDED`,

@@ -4,7 +4,7 @@
   "family": "native",
   "detection_style": "regex",
   "extensions": [".swift"],
-  "test_patterns": ["*Tests.swift", "*Test.swift"],
+  "test_patterns": ["*Tests.swift", "*Test.swift", "*Spec.swift", "*Specs.swift", "*Mock.swift", "*Mocks.swift", "*Stub.swift", "*Fake.swift"],
   "exports_detected": [
     "public / open func, class, struct, enum, protocol, actor",
     "public / open var, let, typealias",

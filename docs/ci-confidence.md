@@ -186,8 +186,8 @@ extra, duplicate, failed, or mixed-identity receipts remain invalid. Windows rem
 and unpublished.
 
 This section records the 6.0.0 qualification, not the latest release's qualification. As checked
-on 2026-11-06, GitHub Latest and the Homebrew formula identify 6.2.0. Check crates.io separately;
-do not infer package availability on every advertised channel from a source tag. The tap lagged
+on 2026-12-22, GitHub Latest, the Homebrew formula and crates.io identify 6.6.0. Check each one
+separately; do not infer package availability on every advertised channel from a source tag. The tap lagged
 at 5.2.0 for a window after 6.0.0, illustrating that distinction. The standalone site emits
 redirects to the CorvidLabs hub, so verify the hub actually serves the corrected pages after its
 deployment.

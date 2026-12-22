@@ -23,8 +23,7 @@ Rust · single binary · 34 language families · no SpecSync API key required
 
 The GitHub **6.6.0** release is the published binary, and crates.io serves 6.6.0.
 The Action examples below pin `@v6.6.0` and `version: '6.6.0'`, and the main wrapper
-defaults to published 6.6.0. GitHub asset publication does not itself establish Homebrew
-publication. See [the 6.6.0 release handoff](docs/releases/6.6.0.md).
+defaults to published 6.6.0. The Homebrew formula serves 6.6.0 too. See [the 6.6.0 release handoff](docs/releases/6.6.0.md).
 Confirm what you received with `specsync --version`, and pin all lifecycle writers and CI to
 the same 6.x version.
 
@@ -298,7 +297,8 @@ diagrams for the key commands, the evidence files and digests, and CI, Trust and
 | [Why SpecSync?](site/src/content/docs/why-specsync.md) | [CLI reference](site/src/content/docs/cli.md) |
 | [Quick start](site/src/content/docs/quickstart.md) | [Configuration](site/src/content/docs/configuration.md) |
 | [Workflow guide](site/src/content/docs/workflow.md) | [Spec format](site/src/content/docs/spec-format.md) |
-| [Companion files](site/src/content/docs/companion-files.md) | [Language registry](site/src/data/languages.json) |
+| [Semantic deltas](site/src/content/docs/deltas.md) | [Language registry](site/src/data/languages.json) |
+| [Companion files](site/src/content/docs/companion-files.md) | [Adopting SpecSync in a repository](docs/ADOPTING.md) |
 | [Architecture](site/src/content/docs/architecture.md) | [Cross-project references](site/src/content/docs/cross-project-refs.md) |
 | [AI and coding agents](site/src/content/docs/integrations/ai-agents.md) | [GitHub Action](site/src/content/docs/integrations/github-action.md) |
 | [Live docs hub](https://corvidlabs.xyz/spec-sync/docs/) | [VS Code extension](site/src/content/docs/integrations/vscode-extension.md) |
@@ -332,6 +332,7 @@ TypeScript/JavaScript, Rust, Go, Python, Swift, Kotlin, Java, C#, Dart, PHP, Rub
 
 See the [detailed language profiles](site/src/data/languages.json) for 12 representative stacks and the
 [extractor source](src/exports/) for exact support, export detection, and test exclusions across all 34 families.
+GDScript, new in 6.6.0, is described in the [spec format guide](site/src/content/docs/spec-format.md#gdscript).
 
 ## Contributing
 

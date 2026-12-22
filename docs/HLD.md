@@ -2,7 +2,7 @@
 
 This document explains how SpecSync works end to end: the binary, the validation engine, the
 verified change lifecycle, the evidence it leaves in Git, and the CI, Trust and release machinery
-around it. It describes **SpecSync 6.2.0** and the changes on `main` as of 2026-11-11. Claims are traceable to files in this
+around it. It describes **SpecSync 6.6.0** and the changes on `main` as of 2026-12-22. Claims are traceable to files in this
 repository, linked inline. Where something could not be established from the code, it says
 **Unknown**.
 
@@ -81,7 +81,7 @@ for them:
 | External system | Used by | How | Source |
 |---|---|---|---|
 | GitHub REST API (`api.github.com`) | `import github`, `issues`, MCP `specsync_issues`, `change ship-status`, `change ship --wait` | in-process `ureq`, needs `GITHUB_TOKEN` | [`src/github.rs`](../src/github.rs), [`src/commands/change.rs`](../src/commands/change.rs) |
-| GitHub via `gh` CLI | `comment --pr`, `issues --create`, `check --create-issues` | `gh pr comment`, `gh issue create`, using gh's own login | [`src/commands/comment.rs`](../src/commands/comment.rs), [`src/github.rs`](../src/github.rs) |
+| GitHub via `gh` CLI | `change pr`, `comment --pr`, `issues --create`, `check --create-issues` | `gh pr create`, `gh pr comment`, `gh issue create`, using gh's own login | [`src/commands/comment.rs`](../src/commands/comment.rs), [`src/github.rs`](../src/github.rs) |
 | `raw.githubusercontent.com` | `resolve --remote` / `--verify` | `ureq`, optional `GITHUB_TOKEN` / `GH_TOKEN` | [`src/registry.rs`](../src/registry.rs) |
 | Jira, Confluence | `import jira`, `import confluence` | `ureq`, `JIRA_*` / `CONFLUENCE_*` env vars | [`src/importer.rs`](../src/importer.rs) |
 | Git | nearly everything that records evidence | the `git` CLI, bounded by [`src/lifecycle-validation-limits.json`](../src/lifecycle-validation-limits.json) | [`src/change.rs`](../src/change.rs), [`src/git_utils.rs`](../src/git_utils.rs) |
@@ -104,7 +104,7 @@ flowchart TB
     subgraph cmds[commands/]
         cmdcheck[check.rs]
         cmdchange[change.rs]
-        cmdother[coverage, score, deps,<br/>generate, init, resolve,<br/>issues, import, comment ...]
+        cmdother[coverage, score, deps,<br/>generate, init, resolve,<br/>issues, import, comment,<br/>doctor, history ...]
     end
 
     subgraph engine[Validation engine]
@@ -116,7 +116,7 @@ flowchart TB
         exports[exports/<br/>34 languages]
     end
 
-    change[change.rs<br/>lifecycle, digests,<br/>evidence, archive]
+    change[change.rs + change/<br/>lifecycle, digests,<br/>evidence, archive]
 
     subgraph adapters[Adapters]
         gitcli[git CLI<br/>git_utils.rs]
@@ -140,6 +140,7 @@ flowchart TB
     change -->|scoped spec-to-code sync| validator
     change --> gitcli
     cmdchange -->|ship-status| github
+    cmdother -->|doctor, history| change
     cmdother --> validator
     cmdother --> github
     cmdother --> registry
@@ -167,10 +168,10 @@ repository checks itself at 100% file coverage. The table names the spec to read
 | Dependency graph | [`src/deps.rs`](../src/deps.rs) | `depends_on` graph, cycles, undeclared imports, Mermaid/DOT output | `specs/deps` |
 | Incremental cache | [`src/hash_cache.rs`](../src/hash_cache.rs), [`src/commands/rehash.rs`](../src/commands/rehash.rs) | `hashes.json` in the local state folder outside the work tree, and replayable findings | `specs/hash_cache`, `specs/rehash` |
 | Quality | [`src/scoring.rs`](../src/scoring.rs) | 0–100 score over five 20-point components | `specs/scoring` |
-| Change lifecycle | [`src/change.rs`](../src/change.rs), [`src/commands/change.rs`](../src/commands/change.rs) | Interview, approvals, deltas, verification, review, finalization, archive, recovery | `specs/change`, `specs/cmd_change` |
+| Change lifecycle | [`src/change.rs`](../src/change.rs), [`src/change/`](../src/change/), [`src/commands/change.rs`](../src/commands/change.rs), `commands/doctor.rs`, `commands/history.rs` | Interview, approvals, deltas, verification, review, finalization, archive, history fragments, recovery, record repair | `specs/change`, `specs/cmd_change` |
 | Module maturity | [`src/commands/lifecycle.rs`](../src/commands/lifecycle.rs) | Spec `status` transitions (`draft → review → active → stable → deprecated → archived`) | `specs/cmd_lifecycle` |
 | Authoring | [`src/generator.rs`](../src/generator.rs), `commands/new.rs`, `scaffold.rs`, `generate.rs`, `wizard.rs`, `init.rs` | Deterministic spec and companion scaffolds, project init | `specs/generator`, `specs/cmd_*` |
-| Maintenance | [`src/compact.rs`](../src/compact.rs), [`src/archive.rs`](../src/archive.rs), [`src/merge.rs`](../src/merge.rs), [`src/changelog.rs`](../src/changelog.rs), [`src/view.rs`](../src/view.rs) | Changelog trimming, task archival, spec merge-conflict repair, spec changelogs, role views | matching `specs/*` |
+| Maintenance | [`src/compact.rs`](../src/compact.rs), [`src/archive.rs`](../src/archive.rs), [`src/merge.rs`](../src/merge.rs), [`src/merge_driver.rs`](../src/merge_driver.rs), [`src/changelog.rs`](../src/changelog.rs), [`src/view.rs`](../src/view.rs) | Changelog trimming, task archival, spec merge-conflict repair and the Git merge driver, spec changelogs, role views | matching `specs/*` |
 | Cross-project | [`src/registry.rs`](../src/registry.rs), `commands/resolve.rs`, `commands/init_registry.rs` | `owner/repo@module` references and registry files | `specs/registry`, `specs/cmd_resolve` |
 | GitHub | [`src/github.rs`](../src/github.rs), [`src/comment.rs`](../src/comment.rs), `commands/issues.rs`, `commands/import.rs`, [`src/importer.rs`](../src/importer.rs) | Issue links, drift issues, PR comments, imports | `specs/github`, `specs/comment`, `specs/importer` |
 | Agents | [`src/agents.rs`](../src/agents.rs), [`src/hooks.rs`](../src/hooks.rs), [`src/mcp.rs`](../src/mcp.rs), [`src/mcp_tools_lock.rs`](../src/mcp_tools_lock.rs) | Native skills, instruction snippets, Git pre-commit hook, MCP server and its tool lock | `specs/agents`, `specs/hooks`, `specs/mcp` |
@@ -192,7 +193,7 @@ filters) are defined once in [`src/cli.rs`](../src/cli.rs). The full reference i
 | Author | `init`, `new`, `add-spec`, `scaffold`, `generate`, `wizard` |
 | Lifecycle | `change …` (verified delivery), `lifecycle …` (module maturity) |
 | Integrations | `mcp` (+ `mcp lock`, `mcp diff`), `agents`, `hooks`, `comment`, `issues`, `import` |
-| Maintenance | `compact`, `archive-tasks`, `merge`, `changelog`, `rehash`, `migrate`, `view` |
+| Maintenance | `compact`, `archive-tasks`, `merge`, `merge-file` (run by Git), `history`, `doctor`, `changelog`, `rehash`, `migrate`, `view` |
 | Cross-project | `init-registry`, `resolve` |
 
 **Enforcement.** `EnforcementMode` in [`src/types.rs`](../src/types.rs) is `warn`, `enforce-new` or
@@ -315,7 +316,8 @@ stateDiagram-v2
 
 How to read it, with the guards each command enforces:
 
-- **Draft.** `change new` mints the ID as a slug of the description and refuses a slug already
+- **Draft.** `change new` refuses a `--path` that does not exist in the repository, and
+  `change approve` refuses it in a draft. It mints the ID as a slug of the description and refuses a slug already
   used by an active or archived change (the historical `CHG-NNNN` ordinals are only read, never
   allocated). Interview answers are accepted only in `Draft`. Answering `public_contract yes` adds
   the requirements and docs artifacts; `architecture_risk yes` adds research, design, plan, tasks
@@ -323,7 +325,7 @@ How to read it, with the guards each command enforces:
 - **Approved.** `change approve --actor <name>` validates the definition and delta files, checks
   that declared paths have owners, and appends a `definition` approval carrying the scope digest
   and a per-module digest of each semantic delta body to `approvals.json`
-  (`approve_definition_with_projection`). Approval is the first point a new session can resume
+  (`approve_definition_with_relay`). Approval is the first point a new session can resume
   from.
 - **Implementing.** The first `change check` materializes the approved semantic deltas into the
   canonical specs, records the change in a history fragment per module
@@ -331,7 +333,9 @@ How to read it, with the guards each command enforces:
   touched) and sets
   `canonical_applied` (`materialize_change_deltas`). It refuses if a delta body changed since it
   was approved, if dependencies are not yet accepted, if deltas conflict with another active
-  change, or if tasks are incomplete. In CI it refuses to write and asks for the result to be
+  change, if tasks are incomplete, or if requirement evidence is missing. On `main`, after 6.6.0, it
+  also refuses a write that drops a SHALL sentence, an acceptance criterion or a requirement, unless
+  `--allow-loss` names the definition approval (`ensure_normative_text_kept`). In CI it refuses to write and asks for the result to be
   committed first (`is_ci_project`).
 - **Verifying.** The same `change check` then compares this change's specs to code in process and
   records a `verification.json` bound to `HEAD`, the scope and execution digests and the
@@ -436,7 +440,8 @@ sequenceDiagram
     A->>CMD: change check id --commit
     CMD->>D: check_change (pass 1)
     D->>D: take change.lock, recover any pending transaction
-    D->>D: approval current? delta bodies unchanged? deps accepted? tasks done?
+    D->>D: approval current? delta bodies unchanged? deps accepted? tasks done? evidence present?
+    D->>D: no SHALL sentence or criterion dropped, unless --allow-loss
     alt deltas not yet in canonical specs
         D->>D: apply deltas, write each module's history fragment (one transaction)
     end
@@ -499,7 +504,8 @@ sequenceDiagram
 
 `change ship` first computes the same report as `change ship-status` and finalizes only when it
 is ready: state `Verifying`, current verification, a current review and no blockers
-(`ship_status_report`, `run_ship`). `ship-status` classifies the tip commit as `product`,
+(`ship_status_report`, `run_ship`). A changed meaningful path that no active change covers is one of
+those blockers, in the words `change audit` uses (`meaningful_paths_coverage_blocker`). `ship-status` classifies the tip commit as `product`,
 `review_only`, `archive_only` or `other` and, when `GITHUB_TOKEN` is set, reads GitHub check runs
 for the commit (`build_ship_trust` → `fetch_commit_check_summary` in
 [`src/github.rs`](../src/github.rs)). Only the first page of 100 check runs is read.
@@ -667,14 +673,15 @@ erDiagram
     }
 ```
 
-Types are in [`src/change.rs`](../src/change.rs): `ChangeRecord`, `ApprovalLedger`,
+Types are in [`src/change/sdd_version.rs`](../src/change/sdd_version.rs): `ChangeRecord`, `ApprovalLedger`,
 `ApprovalRecord`, `ReopenRecord`, `VerificationRecord`, `ScopedReviewRecord`,
 `FinalizationRecord`, `CorrectionRecord`. An archived package also carries
-`accepted-state.json`, the authenticated accepted-state bytes staged during archival.
+`accepted-state.json`, the authenticated accepted-state bytes staged during archival, and
+`coverage.json` when another change covered one of its inputs for now.
 
 ### 5.4 Digests
 
-Every lifecycle digest is SHA-256 through `FramedDigest` in [`src/change.rs`](../src/change.rs):
+Every lifecycle digest is SHA-256 through `FramedDigest` in [`src/change/sdd_version.rs`](../src/change/sdd_version.rs):
 the first frame is a domain tag, and each frame is written as length-prefixed tag and value, so two
 different inputs cannot collide by concatenation.
 
@@ -682,7 +689,7 @@ different inputs cannot collide by concatenation.
 |---|---|---|---|
 | Scope (workflow v2 contract) | `specsync.scope-digest.v1` | `ApprovedScopeV1`: id, title, description, kind, sorted specs, paths, criteria, dependencies, supersedes, no-spec rationale, effective answers | definition approval, verification, review, finalization |
 | Execution (workflow v2) / definition (v1) | `specsync.definition-digest.v2` | The canonicalized record plus every selected artifact, every delta file, the principles file and corrections; CRLF folded to LF, `tasks.md` checkboxes blanked | verification, review |
-| Workspace | `specsync.project-input-digest.v4` | Every Git-visible project file except volatile paths such as `.specsync/changes/`, `.specsync/archive/`, `target/` and `node_modules/`. A clean tracked file is path, kind, mode, and Git object id, framed apart from file bytes. A dirty or untracked file is path, kind, mode, and bytes, inside the payload bound. `filter=lfs` is the pointer object only when the driver is Git LFS and the blob is a pointer | verification, review, finalization |
+| Workspace | `specsync.project-input-digest.v4` | Every Git-visible project file except volatile paths such as `.specsync/changes/`, `.specsync/archive/`, `target/` and `node_modules/`, and the policy's `verification_ignored_paths`. A clean tracked file is path, kind, mode, and Git object id, framed apart from file bytes. A dirty or untracked file is path, kind, mode, and bytes, inside the payload bound. `filter=lfs` is the pointer object only when the driver is Git LFS and the blob is a pointer | verification, review, finalization |
 | Delta body | `specsync.approved-delta.v1` | Module name plus the delta body with CRLF folded to LF, nothing else normalized | `approved_delta_digests` on the definition approval |
 | Closing | `specsync.closing-digest.v2` | id, contract, execution, workspace, commit, acceptance manifest, succession evidence | acceptance / finalization approval |
 | Finalization | `specsync.finalization-digest.v2` | id, implementation commit and tree, contract, workspace, closing and review digests | `finalization.json` |
@@ -834,7 +841,7 @@ does and does not enforce is written down in [`docs/ci-confidence.md`](ci-confid
 | Two lifecycle commands at once | The second blocks on the exclusive lock. A `check`, `change` or `lifecycle` that inherits `SPECSYNC_VERIFICATION_CONTEXT` from a caller is refused; SpecSync itself starts no verification child (REQ-change-023) | `acquire_project_lock`, `main.rs` |
 | Delta body edited after approval | Materialization and acceptance refuse and name the modules | invariant 38 |
 | Code or tests change after verification | Verification is stale; `change check` again | `recorded_verification_is_current` |
-| Implementation commit after review | Review is stale; review again. Only lifecycle JSON under the change directory may change between review and finalize | invariant 22 |
+| Implementation commit after review | Review is stale; review again. Only lifecycle records under the change directory and `verification_ignored_paths` files may change between review and finalize | invariant 22, REQ-cmd-change-050 |
 | Squash-merge, rebase or force-push drops the verification commit | CI preflight fails fast; recover with `change status`, then `change check` (or `reopen` for accepted evidence) | `ci.yml` preflight, [`site/src/content/docs/workflow.md`](../site/src/content/docs/workflow.md) |
 | PR merged while a change is still active | The workspace is stranded on `main`; follow `change status` and `change audit` | [`AGENTS.md`](../AGENTS.md) rule 4 |
 | Finalizing two changes in one sitting | Each archive write stales the other change's evidence | [`AGENTS.md`](../AGENTS.md) rule 2 |

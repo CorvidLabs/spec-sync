@@ -24,6 +24,8 @@ The stable GitHub `6.6.0` binary is published. The examples on this page pin
 `@v6.6.0` and `version: '6.6.0'`, because that immutable tag still embeds default
 `6.4.2`. The main wrapper's omitted-input default is published `6.6.0`.
 
+Do not select `6.5.0`: that release has no downloadable archives, so the download step fails.
+
 ## Inputs
 
 | Input | Default | Description |

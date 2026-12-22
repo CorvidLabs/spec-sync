@@ -10,10 +10,11 @@ macOS (`REQUIRED_PLATFORMS` in `validate-release-candidate.py`). A later `workfl
 **promotes** that exact candidate: mints `vX.Y.Z`, builds six binaries, creates the GitHub
 release. crates.io and Homebrew are manual and come after.
 
-As checked on 2026-11-06, GitHub Latest and the Homebrew formula identify **6.2.0**.
-The published `v6.2.0` release has five archives (ten archive/checksum assets); the sixth,
-Linux aarch64 musl, is configured on current main for a future release. Do not infer published
-assets from the current build matrix, or crates.io availability from GitHub or Homebrew.
+As checked on 2026-12-22, GitHub Latest, crates.io and the Homebrew formula identify **6.6.0**.
+The published `v6.6.0` release has six archives (twelve archive/checksum assets). `v6.5.0` has
+none, because it was published outside the release workflow, so an Action step cannot download it.
+Do not infer published assets from the current build matrix, or crates.io availability from GitHub
+or Homebrew.
 
 ## 6.0.0 ship record (2026-09-09)
 
@@ -51,20 +52,20 @@ python3 .github/scripts/validate-workflow-runtime-pins.py
 python3 .github/scripts/test-validate-release-candidate.py
 ```
 
-`validate-release-version.py` checks, against the Cargo version: `Cargo.lock`, the `action.yml`
-`version` default, the `ci.yml` `action-consumer` step (`version:` plus the runner-local mirror
+`validate-release-version.py` checks, against the Cargo version: `Cargo.lock`, the `ci.yml` `action-consumer` step (`version:` plus the runner-local mirror
 URL), the `trust.yml` pin and mirror, exact-head checkouts in `spec-check`/`trust`, every
-`uses: CorvidLabs/spec-sync@vX.Y.Z` and `version:` in `README.md` and `site/src/content`, the
-`| version |` default row in `site/src/content/docs/integrations/github-action.md`, exactly one
+`uses: CorvidLabs/spec-sync@vX.Y.Z` and `version:` in `README.md` and `site/src/content`, exactly one
 `@vX` in `SECURITY.md`, a `## [X.Y.Z]` heading in `CHANGELOG.md`, and the
-`[Unreleased]: .../compare/vX.Y.Z...HEAD` link. `validate-workflow-runtime-pins.py` checks that
+`[Unreleased]: .../compare/vX.Y.Z...HEAD` link. The `action.yml` `version` default and the
+`| version |` row in `site/src/content/docs/integrations/github-action.md` must equal the script's
+`PUBLISHED_ACTION_DEFAULT` instead, the last published release. `validate-workflow-runtime-pins.py` checks that
 `oven-sh/setup-bun@v2` with `bun-version: 1.3.14` appears exactly once in `ci.yml` `site`,
 `ci.yml` `vscode-extension`, and `pages.yml` `build`, and nowhere else.
 
 - Consumer pins (#647). `action.yml` at a consumer's own `uses:` ref decides the binary: with no
   explicit `version:` input the wrapper uses that revision's embedded default: `latest` for
-  `@v4` / `@v4.5.0`, `6.0.0-rc.14` for immutable `@v6.0.0`, and `6.1.2` for immutable
-  `@v6.2.0`. Current main defaults to `6.2.0`. Publishing a non-prerelease moves
+  `@v4` / `@v4.5.0`, `6.0.0-rc.14` for immutable `@v6.0.0`, and `6.4.2` for immutable
+  `@v6.6.0`. Current main defaults to `6.6.0`. Publishing a non-prerelease moves
   `releases/latest`; only wrappers whose selected input is `latest` follow it automatically.
   Before promoting a new version, confirm each known consumer passes an explicit `version:`:
 
@@ -77,9 +78,9 @@ for r in corvid-account podo-web podo-android raven; do
 done
 ```
 
-For current 6.2.0 adoption, select the `@v6.2.0` wrapper and explicitly set
-`version: '6.2.0'`. With Trust `v1.2.1` (the version SpecSync's own `trust.yml` pins), set
-`specsync-version: '6.2.0'` to override its embedded `6.0.0` default. Inspect each consumer; do not infer its selected binary from its
+For current 6.6.0 adoption, select the `@v6.6.0` wrapper and explicitly set
+`version: '6.6.0'`. With Trust `v1.2.1` (the version SpecSync's own `trust.yml` pins), set
+`specsync-version: '6.6.0'` to override its embedded `6.0.0` default. Inspect each consumer; do not infer its selected binary from its
 wrapper tag or let a release gate float on `latest`.
 
 ## 2. Cut the candidate
@@ -218,8 +219,8 @@ cargo publish --dry-run --locked
 cargo publish --locked
 ```
 
-Homebrew tap (`github.com/CorvidLabs/homebrew-tap`, `Formula/spec-sync.rb`) identifies **6.2.0**
-as checked on 2026-11-06. For the next release, bump the formula to the GitHub Release that already
+Homebrew tap (`github.com/CorvidLabs/homebrew-tap`, `Formula/spec-sync.rb`) identifies **6.6.0**
+as checked on 2026-12-22. For the next release, bump the formula to the GitHub Release that already
 exists: `version` -> the new version and the four `sha256`
 values (macOS arm/intel, Linux arm/intel), taken from the `.sha256` sidecars of
 `specsync-macos-aarch64`, `specsync-macos-x86_64`, `specsync-linux-aarch64`,
@@ -236,8 +237,11 @@ Changelog `## [6.0.0] - 2026-09-09` is dated. For the next patch, add `## [6.0.1
 on `main` before tagging.
 
 Floating major tag. `release.yml` creates only `vX.Y.Z`. Inspect `action.yml` at the resolved
-`v6` commit before relying on its omitted-input default. Neither immutable `v6.0.0` nor
-`v6.2.0` embeds its corresponding stable binary version (`6.0.0-rc.14` and `6.1.2`, respectively).
+`v6` commit before relying on its omitted-input default. An immutable tag embeds an
+earlier default than its own version: `6.0.0-rc.14` at `v6.0.0`, `6.4.2` at `v6.6.0`. As checked on
+2026-12-22, `v6` is at `56c6ba91`, whose default is `6.4.2`.
+After a release is published, a separate pull request sets `PUBLISHED_ACTION_DEFAULT`, the
+`action.yml` default and the docs to it.
 Move `v6` only to a commit whose Action default matches the intended stable:
 
 ```bash

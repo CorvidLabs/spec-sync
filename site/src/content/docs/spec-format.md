@@ -123,6 +123,10 @@ This lets specs document the full API surface — HTTP endpoints, component sign
 
 > Tables placed directly under `## Public API` (without a `###` subsection) are always validated.
 
+### GDScript
+
+For a `.gd` file, SpecSync checks the script's own top level: `class_name`, `signal`, `func`, `static func`, named `enum`, `const`, `var` and `static var`, with or without annotations such as `@export`. Names that start with an underscore, such as `_ready`, are private. An inner `class` is checked by name only, and its members and any enum values are not checked. With `export_level = "type"`, only `class_name`, inner classes and named enums count.
+
 ---
 
 ## Consumed By Section

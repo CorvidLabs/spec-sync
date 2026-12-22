@@ -113,7 +113,7 @@ flowchart TB
         validator[validator.rs]
         parser[parser.rs]
         schema[schema.rs]
-        exports[exports/<br/>33 languages]
+        exports[exports/<br/>34 languages]
     end
 
     change[change.rs<br/>lifecycle, digests,<br/>evidence, archive]
@@ -279,7 +279,7 @@ the delivery lifecycle are separate questions (the comment in `cmd_check`,
 [`src/commands/check.rs`](../src/commands/check.rs); `REQ-cmd-check-004` in
 [`specs/cmd_check/requirements.md`](../specs/cmd_check/requirements.md)).
 
-**Export extraction.** All 33 languages have regex extractors. With `parse_mode = "ast"`, ten of
+**Export extraction.** All 34 languages have regex extractors. With `parse_mode = "ast"`, ten of
 them (TypeScript, Python, Rust, C, C++, Scala, Erlang, Elixir, Perl, Lisp) use tree-sitter
 and fall back to regex when the AST pass finds nothing ([`src/exports/mod.rs`](../src/exports/mod.rs)).
 

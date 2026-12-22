@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "change_id": "read-the-public-surface-of-gdscript-files-so-check-catches-undocumented-and-missing-symbols",
+  "reviewer": "0xLeif",
+  "provenance": {
+    "schema_version": 1,
+    "provider": "github_actions_check",
+    "required_check": "SpecSync scoped review"
+  },
+  "verdict": "pass",
+  "implementation_commit": "5e6772ace2d16b72abc50a258998a6512bdac491",
+  "contract_digest": "27d95797961f4be1eee5eaf0c038015e821bf635279277115afb1ed90b0196b9",
+  "execution_digest": "9ae78f17ed86d994678de9238f393bac07fb89640382b0894e58f5b352c04efc",
+  "workspace_digest": "29450f0847588faae461fd322859aefa44f44a53ce5b579064ccf55ad96a7712",
+  "timestamp": 1797958482
+}

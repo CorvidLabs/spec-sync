@@ -10,6 +10,7 @@ mod dart;
 mod elixir;
 mod erlang;
 mod fsharp;
+mod gdscript;
 mod go;
 mod groovy;
 mod haskell;
@@ -524,6 +525,7 @@ fn extract_with_regex(
         Language::Bash => bash::extract_exports(content),
         Language::PowerShell => powershell::extract_exports(content),
         Language::Vala => vala::extract_exports(content),
+        Language::GDScript => gdscript::extract_exports(content),
     }
 }
 
@@ -600,6 +602,8 @@ fn type_level_pattern(lang: Language) -> Option<&'static regex::Regex> {
         map.insert(Language::D, Regex::new(r"(?m)^[^\S\n]*(?:class|struct|interface|enum)\s+(\w+)").ok());
         map.insert(Language::ObjectiveC, Regex::new(r"(?m)^[^\S\n]*@(?:interface|protocol)\s+(\w+)").ok());
         map.insert(Language::Vala, Regex::new(r"(?m)^[^\S\n]*(?:class|interface|struct|enum)\s+(\w+)").ok());
+        map.insert(Language::GDScript, // Matched against stripped source, so annotation arguments are already empty.
+            Regex::new(r"(?m)(?:^|;)[^\S\n]*(?:@\w+\s*(?:\(\s*\)\s*)?)*(?:class_name|class|enum)\s+(\w+)").ok());
             map
         })
         .get(&lang)
@@ -608,6 +612,10 @@ fn type_level_pattern(lang: Language) -> Option<&'static regex::Regex> {
 
 fn filter_type_level_exports(content: &str, symbols: &[String], lang: Language) -> Vec<String> {
     let type_pattern = type_level_pattern(lang);
+    // Prose such as "class player" in a GDScript comment or docstring would
+    // otherwise promote a variable of that name to a type.
+    let stripped = (lang == Language::GDScript).then(|| gdscript::strip_non_code(content));
+    let content = stripped.as_deref().unwrap_or(content);
 
     let type_names: std::collections::HashSet<String> = match type_pattern {
         Some(re) => re
@@ -826,6 +834,25 @@ mod is_test_file_tests {
     }
 
     #[test]
+    fn detects_gdscript_test_files() {
+        // REQ-types-009
+        let root = Path::new("/game");
+        for name in ["test_player.gd", "player_test.gd", "PlayerTest.gd"] {
+            assert!(
+                is_test_file(&root.join("scripts").join(name), root),
+                "{name}"
+            );
+        }
+        assert!(is_test_file(Path::new("/game/tests/helper.gd"), root));
+        for name in ["player.gd", "contest.gd", "latest_test_plan.gd"] {
+            assert!(
+                !is_test_file(&root.join("scripts").join(name), root),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
     fn plain_source_is_not_a_test() {
         let root = Path::new("/home/user/myproject");
         assert!(!is_test_file(
@@ -982,6 +1009,34 @@ mod scan_tests {
                 "fromIndex".to_string(),
             ])
         );
+    }
+
+    #[test]
+    fn gdscript_type_level_keeps_only_types_in_both_modes() {
+        // REQ-exports-012
+        let source = "@tool\n@abstract class_name Card extends Node\n# class player\nconst DOC = \"\"\"\nclass helper\n\"\"\"\nvar player\nfunc helper():\n\tpass\nsignal hit\nenum Kind { A }\nclass Inner:\n\tenum Deep { B }\n";
+        for mode in [ParseMode::Regex, ParseMode::Ast] {
+            let scan = |level| {
+                super::scan_exported_symbols_from_content(
+                    std::path::Path::new("card.gd"),
+                    source,
+                    level,
+                    mode,
+                )
+            };
+            assert_eq!(
+                scan(ExportLevel::Type),
+                ExportScan::Parsed(["Card", "Kind", "Inner"].map(String::from).to_vec())
+            );
+            assert_eq!(
+                scan(ExportLevel::Member),
+                ExportScan::Parsed(
+                    ["Card", "DOC", "player", "helper", "hit", "Kind", "Inner"]
+                        .map(String::from)
+                        .to_vec()
+                )
+            );
+        }
     }
 
     #[test]

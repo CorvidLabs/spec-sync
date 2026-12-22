@@ -6,7 +6,7 @@ axis: layers
 @plane z=0 label="Context"
 The spec stays `specs/exports/exports.spec.md`.
 
-Language-aware export extraction from source files. Auto-detects the programming language from file extension and extracts public/exported symbol names using regex-based parsing or tree-sitter AST analysis. Supports 33 languages: TypeScript/JS, Rust, Go, Python, Swift, Kotlin, Java, C#, Dart, PHP, Ruby, YAML, C, C++, Scala, Crystal, Nim, Erlang, Elixir, Perl, Lisp (Common Lisp/Scheme/Emacs Lisp), Haskell, Lua, R, OCaml, Groovy, F#, Clojure, D, Objective-C, Bash, PowerShell, and Vala.
+Language-aware export extraction from source files. Auto-detects the programming language from file extension and extracts public/exported symbol names using regex-based parsing or tree-sitter AST analysis. Supports 34 languages: TypeScript/JS, Rust, Go, Python, Swift, Kotlin, Java, C#, Dart, PHP, Ruby, YAML, C, C++, Scala, Crystal, Nim, Erlang, Elixir, Perl, Lisp (Common Lisp/Scheme/Emacs Lisp), Haskell, Lua, R, OCaml, Groovy, F#, Clojure, D, Objective-C, Bash, PowerShell, Vala, and GDScript.
 
 This plane is context. Later planes are lessons, in the order they were learned.
 `context.md` stays beside this file.
@@ -43,6 +43,11 @@ verification remains portable when its external fixture paths are absent and war
 current stable Clippy.
 
 @plane z=4 label="Notes"
-- This is the only multi-file module in the project: 34 source files directly under `src/exports/` (33 language backends plus `mod.rs`), plus 12 more in the `ast/` subdirectory.
+- This is the only multi-file module in the project: 35 source files directly under `src/exports/` (34 language backends plus `mod.rs`), plus 12 more in the `ast/` subdirectory.
 - Language detection is purely extension-based — no shebang or content sniffing.
 - The validator uses this module bidirectionally: undocumented exports = warning, documented-but-missing exports = error.
+
+@plane z=5 label="GDScript"
+- **Scan before matching**: `gdscript.rs` blanks comments, strings and bracket contents in one pass, because `#` can sit inside a string and a quote inside a comment. The declaration regex then sees one statement per line.
+- **Inner classes by name only**: symbols are a flat list, so members of two inner classes would collide. Revisit with a tree-sitter backend if members must be checked.
+- **Type level reads stripped source**: otherwise prose such as "class player" in a comment turns a variable named `player` into a type.

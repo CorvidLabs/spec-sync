@@ -78,3 +78,9 @@ Acceptance Criteria
 - `tests/integration/project_writes.rs` `no_project_file_is_written_outside_the_confined_helpers` finds no unmarked direct write in this module's non-test source
 - A `specs` link to an outside directory, and a tree deeper than the budget, stop `deps` with the reason.
 
+### REQ-deps-006
+
+`deps` SHALL disclose that imports in GDScript files were not analysed.
+
+Acceptance Criteria
+- A spec that lists a `.gd` file makes the report name GDScript among the languages not analysed.

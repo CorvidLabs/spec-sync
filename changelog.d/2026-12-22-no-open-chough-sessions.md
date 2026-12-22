@@ -1,0 +1,1 @@
+- CI's `Archive` job refuses a pull request that still tracks a folder under `.chough/sessions/`.

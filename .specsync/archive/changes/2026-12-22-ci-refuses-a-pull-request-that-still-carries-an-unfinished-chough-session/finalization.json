@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "ci-refuses-a-pull-request-that-still-carries-an-unfinished-chough-session",
+  "implementation_commit": "d29d5a7d3b6a669108e56d7b2fb8033b6f95ada4",
+  "implementation_tree": "e8509ec478ff2f54387fd79afcdfda6f3c0b3ddc",
+  "contract_digest": "e82a946d8c50a75bf7494f6eb764c3970c74a9e96fcbf1dc3ad88b38dbb00c0a",
+  "workspace_digest": "ecfff3d2188c0860dfb8108190a3563e79b4caaf7f6c1a41293ff854d98d2613",
+  "closing_digest": "46014349f15c3b4b3a7c6a7116eead941847a354b0300e17b56cd476492479a3",
+  "review_digest": "7b3b7e9447dd0d047cd9270c483d39a49c766e0015ea468baf245bb34818717a",
+  "finalization_digest": "b0ce997b3ec5cbb842d41901f5562a0d536d8d5c1dda3a7abf83c33f12b44ee9",
+  "timestamp": 1797974656
+}

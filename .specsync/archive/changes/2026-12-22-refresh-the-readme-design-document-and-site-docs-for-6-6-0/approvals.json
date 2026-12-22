@@ -40,6 +40,13 @@
         "where": "Claude Code chat, 2026-12-22; answering \"Do you approve the Chough 0.9.1 release PR and the scope and content of the SpecSync docs update, so I can record both approvals, archive both changes and mark the Chough PR ready to merge, and may I push the Aviary, Jackdaw and SpecSync docs branches and open a PR for each?\"",
         "recorded_by": "claude-code-t2ht"
       }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797976965,
+      "digest": "96f0dfce856fb3d22ccd996d2c2c4ad3913adabc0ed813a96abb711d233640e9",
+      "note": "Same-PR finalization closing digest"
     }
   ],
   "reopenings": []

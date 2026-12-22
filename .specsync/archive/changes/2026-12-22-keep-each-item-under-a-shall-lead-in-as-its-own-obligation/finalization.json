@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "keep-each-item-under-a-shall-lead-in-as-its-own-obligation",
+  "implementation_commit": "e6c42843297c0e8399dcee9b5efa5057fd2206e9",
+  "implementation_tree": "a72bc786e7fb3c60b9d71b024d259c1b24910546",
+  "contract_digest": "b6a64a1b4a5c711618936f05d888ececd19088f15efae4d7f6ebd59bd2076ad4",
+  "workspace_digest": "71bfad47c02e98191153c9b6f98cbb2e4bb3ac69703aa43baf88655ded49c442",
+  "closing_digest": "3d655c297ec45b4a98cdf67e44023ac19f7b3671f63c3da74830cec901e43d5f",
+  "review_digest": "b58e40247f08d40c9ca38608e2531477a43233f55b0dd2e264b7d2d1dc865db1",
+  "finalization_digest": "da382ed2899e510f34d231bbbab06321ac2eea92d5b390095f84231dd5c28292",
+  "timestamp": 1797964320
+}

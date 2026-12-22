@@ -446,12 +446,20 @@ impl Project {
         }
         for module in change["affected_specs"].as_array().unwrap() {
             let module = module.as_str().unwrap();
+            let (kept_sentence, kept_bullet) = if delta.operation == "MODIFIED" {
+                (
+                    "The module SHALL accept a non-empty credential. ",
+                    "- A non-empty credential authenticates.\n",
+                )
+            } else {
+                ("", "")
+            };
             self.write(
                 &format!(".specsync/changes/{id}/deltas/{module}.md"),
                 &format!(
                     "## {}\n\n### REQUIREMENT {requirement}\n\n\
-                     The module SHALL do what the documented example change describes.\n\n\
-                     Acceptance Criteria\n- The documented example change is observable.\n",
+                     {kept_sentence}The module SHALL do what the documented example change describes.\n\n\
+                     Acceptance Criteria\n{kept_bullet}- The documented example change is observable.\n",
                     delta.operation
                 ),
             );

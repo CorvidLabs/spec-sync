@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "close-the-five-open-loss-guard-review-notes",
+      "reviewer": "0xLeif",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "4324d272fde835b8b3efbee577be7fd5e4bd3568",
+      "contract_digest": "b59766dc82cc704701a7a6d1e20c57dbbfd6098f4b07300dd21dd87e03164cad",
+      "execution_digest": "59b5c35ef5ae6ec4659f9aee022779a4e747d782ee3b4a15c74d5c863a4280b2",
+      "workspace_digest": "b003bc6e78e6dd596894f63b20e9a6f464486b78486d7b47f19676714446df45",
+      "timestamp": 1796948902,
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "continue and work",
+        "where": "Cursor chat, 2026-12-10",
+        "recorded_by": "grok"
+      }
+    }
+  ]
+}

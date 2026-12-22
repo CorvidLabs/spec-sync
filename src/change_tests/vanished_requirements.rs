@@ -113,7 +113,16 @@ fn a_requirement_an_approved_removed_item_names_is_not_lost() {
     let temp = TempDir::new().unwrap();
     let root = temp.path();
     let record = vanished_repository(root, "## REMOVED\n\n### REQUIREMENT REQ-auth-002\n", &[]);
-    materialize_change_deltas(root, &record.id).unwrap();
+    let digest = load_approvals(root, &record)
+        .unwrap()
+        .approvals
+        .iter()
+        .rev()
+        .find(|approval| approval.gate == "definition")
+        .unwrap()
+        .digest
+        .clone();
+    materialize_change_deltas_allowing_loss(root, &record.id, &digest).unwrap();
     assert!(!fs::read_to_string(requirements_path(root)).unwrap().contains("REQ-auth-002"));
     assert_eq!(ensure_no_lost_requirements(root, &load_change(root, &record.id).unwrap()), Ok(None));
 }

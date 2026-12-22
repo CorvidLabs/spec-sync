@@ -629,17 +629,22 @@ pub fn cmd_change(root: &Path, action: ChangeAction, format: OutputFormat, stric
             Ok(())
         })
         },
-        ChangeAction::Check { id, commit, push } if commit || push => {
+        ChangeAction::Check {
+            id,
+            commit,
+            push,
+            allow_loss,
+        } if commit || push => {
             if push && !commit {
                 Err("--push requires --commit".to_string())
             } else {
                 if let Some(warning_id) = id.clone().or_else(|| change::active_change_id(root)) {
                     warn_prose_affected_paths(root, &warning_id, format);
                 }
-                run_checked_commit(root, id.as_deref(), strict, push, format)
+                run_checked_commit(root, id.as_deref(), strict, push, allow_loss, format)
             }
         }
-        ChangeAction::Check { id, .. } => {
+        ChangeAction::Check { id, allow_loss, .. } => {
             // Scoped verification only — project integrity is `change audit`.
             let display_id = id.clone().unwrap_or_else(|| "open change".into());
             if !matches!(format, OutputFormat::Json) {
@@ -650,10 +655,22 @@ pub fn cmd_change(root: &Path, action: ChangeAction, format: OutputFormat, stric
             if let Some(warning_id) = id.clone().or_else(|| change::active_change_id(root)) {
                 warn_prose_affected_paths(root, &warning_id, format);
             }
-            let verification = if strict {
-                change::check_change_with_strict(root, id.as_deref(), true)
+            let verification = if allow_loss.is_none() {
+                if strict {
+                    change::check_change_with_strict(root, id.as_deref(), true)
+                } else {
+                    change::check_change(root, id.as_deref())
+                }
             } else {
-                change::check_change(root, id.as_deref())
+                change::check_change_as(
+                    root,
+                    id.as_deref(),
+                    change::CheckInvocation {
+                        strict,
+                        allow_loss,
+                        ..change::CheckInvocation::default()
+                    },
+                )
             };
             if !matches!(format, OutputFormat::Json) {
                 print_configured_commands_not_run(root)?;
@@ -5542,7 +5559,7 @@ if the floor call is removed from this function"
         fs::write(root.join("README.md"), "# fixture\n\nthe delivery\n").unwrap();
         write_strays(root);
 
-        run_checked_commit(root, Some(&id), false, false, OutputFormat::Json)
+        run_checked_commit(root, Some(&id), false, false, None, OutputFormat::Json)
             .expect("check --commit");
 
         assert_strays_left_alone(root, &root.join(".git"));
@@ -5664,7 +5681,7 @@ if the floor call is removed from this function"
         assert!(!loaded.canonical_applied);
         let head_before = git_rev_parse(root, "HEAD").expect("head before");
 
-        let error = run_checked_commit(root, Some(&id), false, false, OutputFormat::Json)
+        let error = run_checked_commit(root, Some(&id), false, false, None, OutputFormat::Json)
             .expect_err("missing requirement evidence must refuse check --commit");
         assert!(
             error.contains("no requirement evidence for REQ-auth-009"),
@@ -5691,6 +5708,104 @@ if the floor call is removed from this function"
             workspace.join("verification-attempts.json").exists(),
             "refused check --commit must still record the refused attempt (#847)"
         );
+    }
+
+    /// REQ-cmd-change-052: `--allow-loss` reaches the checks a committing run makes, and a run
+    /// without it is refused before anything is written.
+    #[test]
+    fn check_commit_passes_the_allow_loss_digest_to_both_checks() {
+        let temp = TempDir::new().expect("temp project");
+        let root = temp.path();
+        git_project_fixture(root);
+        change::write_default_policy(root, Vec::new()).expect("write default policy");
+        fs::create_dir_all(root.join("src")).unwrap();
+        fs::create_dir_all(root.join("specs/auth")).unwrap();
+        fs::write(root.join("src/auth.rs"), "pub fn authenticate() {}\n").unwrap();
+        fs::write(
+            root.join("specs/auth/auth.spec.md"),
+            "---\nmodule: auth\nversion: 1.0.0\nstatus: stable\nfiles:\n  - src/auth.rs\n---\n\n# Auth\n\n## Purpose\n\nAuth.\n\n## Public API\n\n| Export | Description |\n|--------|-------------|\n| `authenticate` | Authenticates a user. |\n\n## Invariants\n\nStable.\n\n## Behavioral Examples\n\nWorks.\n\n## Error Cases\n\nNone.\n\n## Dependencies\n\nNone.\n\n## Change Log\n\n| Date | Change |\n|------|--------|\n| 2026-01-01 | Initial |\n",
+        )
+        .unwrap();
+        let requirements_path = root.join("specs/auth/requirements.md");
+        let requirements_before = "# Auth Requirements\n\n### REQ-auth-001\n\nThe system SHALL keep one session. The system SHALL log the actor.\n\nAcceptance Criteria\n- One session is kept.\n";
+        fs::write(&requirements_path, requirements_before).unwrap();
+
+        let record = change::create_change(
+            root,
+            CreateChangeRequest {
+                description: "Drop the actor log".into(),
+                kind: ChangeKind::Documentation,
+                affected_specs: vec!["auth".into()],
+                affected_paths: vec!["src/auth.rs".into()],
+                requested_artifacts: Vec::new(),
+                no_spec_change: false,
+                rationale: None,
+            },
+        )
+        .expect("create draft");
+        let id = record.id.clone();
+        fs::write(
+            approved_delta_path(root, &id),
+            "## MODIFIED\n\n### REQUIREMENT REQ-auth-001\n\nThe system SHALL keep one session.\n\nAcceptance Criteria\n- One session is kept.\n",
+        )
+        .unwrap();
+        let workspace = root.join(".specsync/changes").join(&id);
+        for entry in fs::read_dir(&workspace).expect("workspace") {
+            let path = entry.expect("entry").path();
+            if path.extension().and_then(|e| e.to_str()) == Some("md")
+                && path.file_name().and_then(|n| n.to_str()) != Some("change.md")
+            {
+                let artifact = path.file_stem().unwrap().to_string_lossy().to_string();
+                fs::write(
+                    &path,
+                    format!("---\nchange: {id}\nartifact: {artifact}\n---\n\n# {artifact}\n\nFilled by the fixture.\n"),
+                )
+                .expect("fill artifact");
+            }
+        }
+        fs::write(
+            workspace.join("testing.md"),
+            format!("---\nchange: {id}\nartifact: testing\n---\n\n# Testing\n\n## Requirement evidence\n\n| Requirement | Evidence |\n|---|---|\n| REQ-auth-001 | Covered by the fixture. |\n"),
+        )
+        .unwrap();
+        change::answer_question(root, &id, "acceptance_criteria", "One session is kept.")
+            .expect("answer acceptance_criteria");
+        change::answer_question(root, &id, "public_contract", "no")
+            .expect("answer public_contract");
+        change::answer_question(root, &id, "architecture_risk", "no")
+            .expect("answer architecture_risk");
+        change::approve_definition(root, &id, Some("Reviewer".into()), None).expect("approve");
+
+        let refused = run_checked_commit(root, Some(&id), false, false, None, OutputFormat::Json)
+            .expect_err("a dropped SHALL sentence must refuse check --commit");
+        assert!(refused.contains("SHALL log the actor"), "{refused}");
+        assert_eq!(
+            fs::read_to_string(&requirements_path).unwrap(),
+            requirements_before
+        );
+        let digest = refused
+            .split("--allow-loss ")
+            .nth(1)
+            .and_then(|rest| rest.split(|c: char| !c.is_ascii_hexdigit()).next())
+            .expect("the refusal names the digest")
+            .to_string();
+
+        run_checked_commit(
+            root,
+            Some(&id),
+            false,
+            false,
+            Some(digest),
+            OutputFormat::Json,
+        )
+        .expect("the named digest lets check --commit proceed");
+        assert!(
+            !fs::read_to_string(&requirements_path)
+                .unwrap()
+                .contains("SHALL log the actor")
+        );
+        let after = change::load_change(root, &id).expect("load after check");
+        assert!(after.canonical_applied);
     }
 
     /// Honest label: DISCRIMINATOR for the archive commit `ship --push` makes, which went
@@ -5720,7 +5835,7 @@ if the floor call is removed from this function"
         // Present from before verification, as in the reports: a stray written after review
         // would stale the review and block ship for an unrelated reason.
         write_strays(root);
-        run_checked_commit(root, Some(&id), false, false, OutputFormat::Json)
+        run_checked_commit(root, Some(&id), false, false, None, OutputFormat::Json)
             .expect("check --commit");
         change::record_scoped_review_with_verdict(
             root,
@@ -5781,7 +5896,7 @@ if the floor call is removed from this function"
         let root = temp.path();
         git_project_fixture(root);
         let id = approved_change_fixture(root);
-        run_checked_commit(root, Some(&id), false, false, OutputFormat::Json)
+        run_checked_commit(root, Some(&id), false, false, None, OutputFormat::Json)
             .expect("check --commit");
         change::record_scoped_review_with_verdict(
             root,
@@ -5827,7 +5942,7 @@ if the floor call is removed from this function"
         let root = temp.path();
         git_project_fixture(root);
         let id = approved_change_fixture(root);
-        run_checked_commit(root, Some(&id), false, false, OutputFormat::Json)
+        run_checked_commit(root, Some(&id), false, false, None, OutputFormat::Json)
             .expect("check --commit");
         change::record_scoped_review_with_verdict(
             root,
@@ -7642,6 +7757,7 @@ fn run_checked_commit(
     id: Option<&str>,
     strict: bool,
     push: bool,
+    allow_loss: Option<String>,
     format: OutputFormat,
 ) -> Result<(), String> {
     let quiet = matches!(format, OutputFormat::Json);
@@ -7656,10 +7772,11 @@ fn run_checked_commit(
         strict,
         commit: true,
         push,
+        allow_loss,
     };
     let verify = |label: &str| -> Result<Option<String>, String> {
         say(label);
-        let record = change::check_change_as(root, id, invocation)?;
+        let record = change::check_change_as(root, id, invocation.clone())?;
         Ok(record.map(|record| record.commit.unwrap_or_default()))
     };
 

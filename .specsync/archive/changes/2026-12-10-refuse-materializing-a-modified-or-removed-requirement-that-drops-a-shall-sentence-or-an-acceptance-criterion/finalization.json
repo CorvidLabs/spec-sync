@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion",
+  "implementation_commit": "12e276c835eb7f12355dbb10cc28e0f756f5e061",
+  "implementation_tree": "4fe9925b5deeb353ef043dfc35cd740785ee1067",
+  "contract_digest": "9e90b2e1af2d8bbdd996aa8ea7f758190a663ce3ba1ca11556cc141ada8d1cd4",
+  "workspace_digest": "93dc3ded3af703ed744551b51ed1d8798f73237b09e83fdb31d2ac8cb7726501",
+  "closing_digest": "33e5f5083ce454e0f4bbb468acb4d570929361ff0b4d3296bf7418350feef324",
+  "review_digest": "2b1ad72367e87b8c35ade395146c0f1062986d9a26f9b41f964c57bcf9485548",
+  "finalization_digest": "6f45714aea02150d112758364b6c04311a924e136716b8d3f5ee922a5f348628",
+  "timestamp": 1796873350
+}

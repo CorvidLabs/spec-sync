@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "workflow_version": 3,
+  "workflow_origin_version": 2,
+  "id": "refresh-the-readme-design-document-and-site-docs-for-6-6-0",
+  "slug": "refresh-the-readme-design-document-and-site-docs-for-6-6-0",
+  "title": "Refresh the README, design document and site docs for 6.6.0",
+  "description": "Refresh the README, design document and site docs for 6.6.0",
+  "kind": "documentation",
+  "state": "approved",
+  "base_commit": "41fb2efbd4fd269477efcd5f8a333864d482af8a",
+  "created_at": 1797976898,
+  "updated_at": 1797976926,
+  "affected_specs": [
+    "github"
+  ],
+  "affected_paths": [
+    "site/src/content",
+    "site/src/data"
+  ],
+  "no_spec_change": true,
+  "no_spec_change_rationale": "Documentation only; no contract or behavior changes",
+  "acceptance_criteria": [
+    "The README, design document and site pages match SpecSync 6.6.0 and the code on main, and the site tests and strict spec check pass"
+  ],
+  "selected_artifacts": [
+    "context",
+    "docs"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "AGENTS.md: documentation lives in site/; past reports and changelog entries stay as written",
+    "public_contract": "no"
+  }
+}

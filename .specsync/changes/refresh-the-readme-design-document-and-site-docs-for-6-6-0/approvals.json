@@ -1,0 +1,46 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797976926,
+      "digest": "92b591bb21c237836e14464da6ae6cc082b86152998693d895b0ffff4aa9fa52",
+      "note": null,
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "refresh-the-readme-design-document-and-site-docs-for-6-6-0",
+        "title": "Refresh the README, design document and site docs for 6.6.0",
+        "description": "Refresh the README, design document and site docs for 6.6.0",
+        "kind": "documentation",
+        "affected_specs": [
+          "github"
+        ],
+        "affected_paths": [
+          "site/src/content",
+          "site/src/data"
+        ],
+        "no_spec_change": true,
+        "no_spec_change_rationale": "Documentation only; no contract or behavior changes",
+        "acceptance_criteria": [
+          "The README, design document and site pages match SpecSync 6.6.0 and the code on main, and the site tests and strict spec check pass"
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "AGENTS.md: documentation lives in site/; past reports and changelog entries stay as written",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {},
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "yes I approve all, push the docs branches and open PRs",
+        "where": "Claude Code chat, 2026-12-22; answering \"Do you approve the Chough 0.9.1 release PR and the scope and content of the SpecSync docs update, so I can record both approvals, archive both changes and mark the Chough PR ready to merge, and may I push the Aviary, Jackdaw and SpecSync docs branches and open a PR for each?\"",
+        "recorded_by": "claude-code-t2ht"
+      }
+    }
+  ],
+  "reopenings": []
+}

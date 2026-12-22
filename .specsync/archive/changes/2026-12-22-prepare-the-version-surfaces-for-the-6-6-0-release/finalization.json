@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "prepare-the-version-surfaces-for-the-6-6-0-release",
+  "implementation_commit": "b24cd40017439f88c034521654bf728a39879ed9",
+  "implementation_tree": "de47f040b34943576fda5275981ccfdd15674736",
+  "contract_digest": "938edfce5728ce1edf77e7b53448c491c61027e22c82df17073b81b077c69126",
+  "workspace_digest": "109843068212eddea8bc17c7e90a0d7c6a75650f3c481680b599e004a6495baa",
+  "closing_digest": "3d1405be022ee726f4e49aa31279ca0b6377b56d6f7892eea17c909f17720d5a",
+  "review_digest": "470c39fc49b90a75fa337903a8a1d78271777df51d582e801db4147c47f11347",
+  "finalization_digest": "3eb334bd15a37dda67f0bd233d80a5dce1ec80a3c5c3ca693aa1ed093809ba85",
+  "timestamp": 1797961863
+}

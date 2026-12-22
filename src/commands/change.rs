@@ -5710,6 +5710,104 @@ if the floor call is removed from this function"
         );
     }
 
+    /// REQ-cmd-change-052: `--allow-loss` reaches the checks a committing run makes, and a run
+    /// without it is refused before anything is written.
+    #[test]
+    fn check_commit_passes_the_allow_loss_digest_to_both_checks() {
+        let temp = TempDir::new().expect("temp project");
+        let root = temp.path();
+        git_project_fixture(root);
+        change::write_default_policy(root, Vec::new()).expect("write default policy");
+        fs::create_dir_all(root.join("src")).unwrap();
+        fs::create_dir_all(root.join("specs/auth")).unwrap();
+        fs::write(root.join("src/auth.rs"), "pub fn authenticate() {}\n").unwrap();
+        fs::write(
+            root.join("specs/auth/auth.spec.md"),
+            "---\nmodule: auth\nversion: 1.0.0\nstatus: stable\nfiles:\n  - src/auth.rs\n---\n\n# Auth\n\n## Purpose\n\nAuth.\n\n## Public API\n\n| Export | Description |\n|--------|-------------|\n| `authenticate` | Authenticates a user. |\n\n## Invariants\n\nStable.\n\n## Behavioral Examples\n\nWorks.\n\n## Error Cases\n\nNone.\n\n## Dependencies\n\nNone.\n\n## Change Log\n\n| Date | Change |\n|------|--------|\n| 2026-01-01 | Initial |\n",
+        )
+        .unwrap();
+        let requirements_path = root.join("specs/auth/requirements.md");
+        let requirements_before = "# Auth Requirements\n\n### REQ-auth-001\n\nThe system SHALL keep one session. The system SHALL log the actor.\n\nAcceptance Criteria\n- One session is kept.\n";
+        fs::write(&requirements_path, requirements_before).unwrap();
+
+        let record = change::create_change(
+            root,
+            CreateChangeRequest {
+                description: "Drop the actor log".into(),
+                kind: ChangeKind::Documentation,
+                affected_specs: vec!["auth".into()],
+                affected_paths: vec!["src/auth.rs".into()],
+                requested_artifacts: Vec::new(),
+                no_spec_change: false,
+                rationale: None,
+            },
+        )
+        .expect("create draft");
+        let id = record.id.clone();
+        fs::write(
+            approved_delta_path(root, &id),
+            "## MODIFIED\n\n### REQUIREMENT REQ-auth-001\n\nThe system SHALL keep one session.\n\nAcceptance Criteria\n- One session is kept.\n",
+        )
+        .unwrap();
+        let workspace = root.join(".specsync/changes").join(&id);
+        for entry in fs::read_dir(&workspace).expect("workspace") {
+            let path = entry.expect("entry").path();
+            if path.extension().and_then(|e| e.to_str()) == Some("md")
+                && path.file_name().and_then(|n| n.to_str()) != Some("change.md")
+            {
+                let artifact = path.file_stem().unwrap().to_string_lossy().to_string();
+                fs::write(
+                    &path,
+                    format!("---\nchange: {id}\nartifact: {artifact}\n---\n\n# {artifact}\n\nFilled by the fixture.\n"),
+                )
+                .expect("fill artifact");
+            }
+        }
+        fs::write(
+            workspace.join("testing.md"),
+            format!("---\nchange: {id}\nartifact: testing\n---\n\n# Testing\n\n## Requirement evidence\n\n| Requirement | Evidence |\n|---|---|\n| REQ-auth-001 | Covered by the fixture. |\n"),
+        )
+        .unwrap();
+        change::answer_question(root, &id, "acceptance_criteria", "One session is kept.")
+            .expect("answer acceptance_criteria");
+        change::answer_question(root, &id, "public_contract", "no")
+            .expect("answer public_contract");
+        change::answer_question(root, &id, "architecture_risk", "no")
+            .expect("answer architecture_risk");
+        change::approve_definition(root, &id, Some("Reviewer".into()), None).expect("approve");
+
+        let refused = run_checked_commit(root, Some(&id), false, false, None, OutputFormat::Json)
+            .expect_err("a dropped SHALL sentence must refuse check --commit");
+        assert!(refused.contains("SHALL log the actor"), "{refused}");
+        assert_eq!(
+            fs::read_to_string(&requirements_path).unwrap(),
+            requirements_before
+        );
+        let digest = refused
+            .split("--allow-loss ")
+            .nth(1)
+            .and_then(|rest| rest.split(|c: char| !c.is_ascii_hexdigit()).next())
+            .expect("the refusal names the digest")
+            .to_string();
+
+        run_checked_commit(
+            root,
+            Some(&id),
+            false,
+            false,
+            Some(digest),
+            OutputFormat::Json,
+        )
+        .expect("the named digest lets check --commit proceed");
+        assert!(
+            !fs::read_to_string(&requirements_path)
+                .unwrap()
+                .contains("SHALL log the actor")
+        );
+        let after = change::load_change(root, &id).expect("load after check");
+        assert!(after.canonical_applied);
+    }
+
     /// Honest label: DISCRIMINATOR for the archive commit `ship --push` makes, which went
     /// through the same `git add -A`. It asserts on what reached the remote, because a pushed
     /// commit is the one that cannot be taken back.

@@ -4,7 +4,7 @@ section: "Getting started"
 order: 0
 ---
 
-Verified spec-driven development and bidirectional spec-to-code validation. Written in Rust. Single binary. 33 languages.
+Verified spec-driven development and bidirectional spec-to-code validation. Written in Rust. Single binary. 34 languages.
 
 [Get Started](quickstart.md)
 [Why SpecSync?](why-specsync.md)
@@ -70,9 +70,9 @@ through each step.
 
 ## Supported Languages
 
-All 33 extractors are auto-detected from file extensions with no per-language configuration:
+All 34 extractors are auto-detected from file extensions with no per-language configuration:
 
-TypeScript/JavaScript, Rust, Go, Python, Swift, Kotlin, Java, C#, Dart, PHP, Ruby, YAML, C, C++, Scala, Crystal, Nim, Erlang, Elixir, Perl, Lisp, Haskell, Lua, R, OCaml, Groovy, F#, Clojure, D, Objective-C, Bash, PowerShell, and Vala.
+TypeScript/JavaScript, Rust, Go, Python, Swift, Kotlin, Java, C#, Dart, PHP, Ruby, YAML, C, C++, Scala, Crystal, Nim, Erlang, Elixir, Perl, Lisp, Haskell, Lua, R, OCaml, Groovy, F#, Clojure, D, Objective-C, Bash, PowerShell, Vala, and GDScript.
 
 ## Learn More
 

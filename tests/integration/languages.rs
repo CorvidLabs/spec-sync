@@ -260,6 +260,82 @@ end
         .stdout(predicate::str::contains("specs checked"));
 }
 
+/// A one-script GDScript project whose spec documents exactly `documented`.
+fn gdscript_project(source: &str, documented: &[&str]) -> TempDir {
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    write_config(root, "specs", &["src"]);
+    fs::create_dir_all(root.join("src")).unwrap();
+    fs::write(root.join("src/player.gd"), source).unwrap();
+    let rows: String = documented
+        .iter()
+        .map(|name| format!("\n| `{name}` | none | none | Caller-visible behavior |"))
+        .collect();
+    let spec = valid_spec("player", &["src/player.gd"])
+        .replace(
+            "|----------|-----------|---------|-------------|",
+            &format!("|----------|-----------|---------|-------------|{rows}"),
+        )
+        .replace(
+            "|-----------|----------|",
+            "|-----------|----------|\n| Invalid input | Returns an error |",
+        )
+        .replace(
+            "|------|--------|--------|",
+            "|------|--------|--------|\n| 2026-12-22 | Test | Document the script |",
+        );
+    fs::create_dir_all(root.join("specs/player")).unwrap();
+    fs::write(root.join("specs/player/player.spec.md"), spec).unwrap();
+    tmp
+}
+
+const GDSCRIPT_PLAYER: &str = "extends Node\n\nsignal died\n@export var hp := 3\n\nfunc _ready():\n\tpass\n\nfunc jump(\n\theight: float,\n) -> void:\n\tpass\n";
+
+// REQ-exports-012
+#[test]
+fn gdscript_documented_symbols_pass_strict() {
+    let tmp = gdscript_project(GDSCRIPT_PLAYER, &["died", "hp", "jump"]);
+    specsync()
+        .args(["check", "--force", "--strict", "--require-coverage", "100"])
+        .arg("--root")
+        .arg(tmp.path())
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("3/3 exports documented"))
+        .stdout(predicate::str::contains("File coverage: 1/1"));
+}
+
+// REQ-exports-012
+#[test]
+fn gdscript_undocumented_function_fails_strict() {
+    let tmp = gdscript_project(GDSCRIPT_PLAYER, &["died", "hp"]);
+    specsync()
+        .args(["check", "--force", "--strict"])
+        .arg("--root")
+        .arg(tmp.path())
+        .assert()
+        .failure()
+        .stdout(predicate::str::contains(
+            "Undocumented export 'jump' from src/player.gd",
+        ))
+        .stdout(predicate::str::contains("_ready").not());
+}
+
+// REQ-exports-012
+#[test]
+fn gdscript_documented_function_that_no_longer_exists_fails() {
+    let tmp = gdscript_project(GDSCRIPT_PLAYER, &["died", "hp", "jump", "crouch"]);
+    specsync()
+        .args(["check", "--force"])
+        .arg("--root")
+        .arg(tmp.path())
+        .assert()
+        .failure()
+        .stdout(predicate::str::contains(
+            "Spec documents 'crouch' but no matching export found in source",
+        ));
+}
+
 // ─── Batch Operations ────────────────────────────────────────────────────
 
 #[test]

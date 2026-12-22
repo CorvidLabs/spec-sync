@@ -1,0 +1,56 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797970282,
+      "digest": "b9543ac9a024bb6989bd12f70a513fd2db6d94609d81ba39b4c57d58efa9e67f",
+      "note": null,
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "advance-the-action-default-and-current-guidance-to-published-specsync-6-6-0",
+        "title": "Advance the Action default and current guidance to published SpecSync 6.6.0",
+        "description": "Advance the Action default and current guidance to published SpecSync 6.6.0",
+        "kind": "documentation",
+        "affected_specs": [
+          "github"
+        ],
+        "affected_paths": [
+          ".github/scripts/validate-release-version.py",
+          "MIGRATION.md",
+          "README.md",
+          "SECURITY.md",
+          "action.yml",
+          "changelog.d/2026-12-22-action-default-6-6-0.md",
+          "docs/ADOPTING.md",
+          "docs/releases/6.6.0.md",
+          "site/src/content/docs/index.md",
+          "site/src/content/docs/integrations/github-action.md",
+          "site/src/content/examples/ci-gate.mdx",
+          "specs/github/"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "The Action downloads 6.6.0 when no version is given.",
+          "The install, pin, migration, adoption and security guidance names 6.6.0, and says the immutable @v6.6.0 tag still defaults to 6.4.2.",
+          "The release validators pass."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "yes"
+        }
+      },
+      "approved_delta_digests": {
+        "github": "d17479ce0f6c72a06ef63c0f1f878e186cf967db3b6f2f3486d29e00ae93f284"
+      },
+      "approved_delta_bases": {
+        "github: SPEC SECTION Purpose": "267012dc02f63e2b605e7a4783932737a2f4dfb88be3f6dcf740c67125afbf7c"
+      }
+    }
+  ],
+  "reopenings": []
+}

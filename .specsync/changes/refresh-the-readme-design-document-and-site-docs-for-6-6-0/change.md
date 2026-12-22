@@ -1,6 +1,6 @@
 ---
 id: refresh-the-readme-design-document-and-site-docs-for-6-6-0
-state: approved
+state: verifying
 type: documentation
 base_commit: 41fb2efbd4fd269477efcd5f8a333864d482af8a
 ---

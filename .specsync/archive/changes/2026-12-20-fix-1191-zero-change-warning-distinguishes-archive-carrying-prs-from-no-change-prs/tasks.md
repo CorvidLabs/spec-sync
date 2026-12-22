@@ -1,0 +1,13 @@
+---
+change: fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs
+artifact: tasks
+---
+
+# Tasks
+
+- [x] Read .github/scripts/archive-readiness.sh (zero-workspace branch) and pull_request_archive_sentence in src/commands/change.rs.
+- [x] Add archive-addition detection (PR diff under .specsync/archive/) and the carried-archive sentence in BOTH places, word-for-word: `pull_request_adds_archive_files` (the three-dot diff against the remote default branch; `false` when Git cannot answer, so an unprovable claim gets no new sentence) feeds `pull_request_archive_sentence`'s new `carried_archive` branch in src/commands/change.rs; `pull_request_adds_archives` in .github/scripts/archive-readiness.sh makes the same test. The new sentence — `A SpecSync change was carried and archived by this pull request (.specsync/archive/) — nothing to add.` — is byte-identical in both (U+2014 em dash); the zero-workspace sentence stays verbatim for the genuine no-change case, and both branches exit 0.
+- [x] Red-first tests: tests/cmd_change.rs::a_pull_request_that_carried_and_archived_a_change_gets_the_carried_archive_sentence and ::a_genuine_zero_change_product_pull_request_keeps_the_existing_advice drive the real binary on both branches and read the shell script literal (the carried test failed exit 101 against the old code, passes after); .github/scripts/test-archive-readiness.sh covers both branches, the open-workspace case, and greps src/commands/change.rs for both sentences word for word (failed exit 1 against the old script). tests/integration/documented_workflows.rs was read: it asserts only the gate's exit code, never the sentence, so no pin needed updating.
+- [x] Green lane: cargo test --locked (3384 unit + 2 cmd_change + 830 integration passed, 0 failed, 2 ignored; run on this Mac with a per-process `tag.gpgsign=false` override because the global gitconfig makes the changelog tests' `git tag v0.1` open an editor that hangs non-interactively — CI has no global config), bash .github/scripts/test-archive-readiness.sh, cargo fmt --check, cargo clippy --locked --all-targets -- -D warnings, specsync check --strict and chough cases check all exit 0.
+
+The remaining lifecycle steps — `change check --commit`, scoped review and ship — are gates the workflow drives, not tasks of this change, so no task is left open for the incomplete-task gate to hold on (#1184 precedent).

@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "example-repair-declaring-real-affected-paths-in-the-concurrent-changes-example",
+  "implementation_commit": "6643cd8fb39b3c959ba72c0a65aa6893f0bad0db",
+  "implementation_tree": "e65302b166f7720c832633ccd66e191e5949e209",
+  "contract_digest": "145b4fad325291c83ff2e50ed6f33fc469cc6c1b7f184af49c535a6bba6f6b69",
+  "workspace_digest": "b6cf4760ac3c7a160a2e823f6ed93c06d97315fcfe24a72cb91e95609d361e32",
+  "closing_digest": "29bb6192aee00fd5fbe5c5cc088b9e25278e5b9eddd070466036941e4d2cde20",
+  "review_digest": "568b80bdbcf642852c0e6fd77f08e45bb074c09e8fb3796c475cc1ea516f59ed",
+  "finalization_digest": "8c8fc87ebee7b1a7b6e9010c59dfbc26961c15b9923adcd677323dda4ad57d2b",
+  "timestamp": 1797785698
+}

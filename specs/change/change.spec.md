@@ -64,6 +64,7 @@ files:
   - src/change_tests/normative_loss.rs
   - src/change_tests/upstream_archive.rs
   - src/change_tests/verification_ignored_paths.rs
+  - src/change_tests/materialize_trailing_newline.rs
   - src/lifecycle-validation-limits.json
 db_tables: []
 tracks: []
@@ -281,6 +282,7 @@ Provides the SpecSync verified spec-driven development lifecycle: one scope appr
 | `artifacts_complete_for_guidance` | `root, record` | `bool` | Lightweight selected-artifact completeness for human next-action guidance without digest loaders |
 | `audit_project` | `root: &Path` | `SddCheckReport` | Active workspaces + living policy/spec coherence only — does not rewalk archived terminal evidence. A duplicated requirement ID in a living `requirements.md` is an error and is named |
 | `audit_project_with_archives` | `root: &Path, archives: bool` | `SddCheckReport` | `audit_project`, and with `archives` also every archived change's own workflow-version history, each failure named by change ID; the walk finalize no longer repeats (REQ-change-124). Duplicate requirement IDs are reported whether or not `--archives` is set |
+| `meaningful_paths_coverage_blocker` | `root: &Path` | `Result<Option<String>, String>` | The meaningful-paths coverage comparison `change audit --strict` runs, as one shared implementation (REQ-cmd-change-049): `Some(sentence)` — audit's own words — when meaningful changed paths are not covered by the active changes' `affected_paths`, `None` when coverage passes or the policy does not require it; `change ship-status` calls it, so readiness and audit can never disagree |
 | `backfill_reopen_digests` | `root: &Path, dry_run: bool` | `Result<ReopenBackfillReport, String>` | Backfill 5.1 reopening digest fields on 5.0.1-era ledgers with verified, idempotent, dry-run-aware writes |
 | `begin_change_read_scope` | `root: &Path` | `ChangeReadScope` | Install one invocation-scoped read snapshot for list/show/status and project reports |
 | `check_change` | `root, optional id` | `Result<Option<VerificationRecord>, String>` | Select one approved/implementing change, materialize its canonical deltas, and compare this change's specs to code |
@@ -292,6 +294,11 @@ Provides the SpecSync verified spec-driven development lifecycle: one scope appr
 | `correct_interview_metadata` | `root, id, field, value, actor, reason` | `Result<CorrectionResult, String>` | Append a supported accepted-metadata correction and return the effective audited view |
 | `correction_history` | `root, record` | `Result<Vec<CorrectionRecord>, String>` | Load validated append-only correction records for inspection clients |
 | `create_change` | `root: &Path, request: CreateChangeRequest` | `Result<ChangeRecord, String>` | Create a sequential draft workspace and adaptive artifacts |
+| `affected_path_entry_is_real_path` | `root: &Path, entry: &str` | `bool` | Whether an `affected_paths` entry names a real repo-relative path: an existing file, or an existing directory — a trailing slash explicitly allows a directory prefix, and an existing directory passes with or without it (REQ-change-178 AC1: an entry that is "not an existing repo-relative path or allowed existing directory prefix" is the one refused). A prose description or a nonexistent path names nothing and is not a path (REQ-change-178, REQ-cmd-change-048) |
+| `refuse_affected_paths_that_are_not_paths` | `root: &Path, entries: &[String]` | `Result<(), String>` | The `change new` refusal: normalize each entry, and refuse the first that is not an existing path with the entry quoted; a malformed entry is refused in `create_change`'s own words. Writes nothing (REQ-change-178, REQ-cmd-change-048 AC1) |
+| `affected_paths_not_a_path_refusal` | `entry: &str` | `String` | The one sentence `change new` refuses with and the approval's affected-paths check repeats: `affected_paths entry is not a path: '<entry>'` |
+| `affected_paths_entry_looks_like_prose` | `entry: &str` | `bool` | Whether an entry's text is a prose pattern rather than a path: a space followed by a lowercase word, a semicolon, or a parenthesis. A warning heuristic only — it never refuses anything (REQ-cmd-change-048 AC4) |
+| `affected_paths_prose_warning` | `entry: &str` | `String` | The warning `change approve` and `change check` print for a prose-looking entry, naming it: `affected_paths entry looks like prose, not a path: '<entry>'` (REQ-cmd-change-048 AC4) |
 | `detect_verification_commands` | `root: &Path` | `Vec<String>` | Detect explicit fledge, Cargo, Bun, or Swift test commands |
 | `effective_change_definition` | `root, record` | `Result<EffectiveChangeDefinition, String>` | Validate and project original metadata through its ordered correction history |
 | `finalize_change` | `root, id` | `Result<PathBuf, String>` | Validate current verification/review evidence and transactionally produce the dated same-PR archive |
@@ -353,6 +360,10 @@ Provides the SpecSync verified spec-driven development lifecycle: one scope appr
 | `file_name` | Resolve an adaptive artifact to its safe Markdown filename |
 | `is_clean` | Return true when a ledger backfill recorded no per-change failures |
 | `is_degraded` | Return true when at least one workspace could not be read, so no caller may draw a conclusion from a missing record |
+| `LostRequirementsWarm` | Guard + default-branch facts pre-spawned at command start and joined at the lost-req consumption point; a failed spawn or panicked fetch re-fetches inline, so the decision is exactly the sequential version's |
+| `spawn` | Start the lost-req guard + facts fetch on a named background thread; `None` when the thread cannot start |
+| `project_lost_requirements_warm` | `project_lost_requirements` consuming a warm fetch: joined guard decides `Ok(None)`, joined facts feed the comparison |
+| `warm_history_fragment_reads` | Prefetch each spec's `history/` fragment contents and listings into the run's in-flight memos so the validation scan's reads are memo hits; refusals and absences are never memoised, so scan answers cannot differ |
 
 Acceptance Criteria
 

@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "change_id": "prepare-specsync-6-4-4-package-metadata-and-release-handoff",
+  "reviewer": "0xLeif",
+  "provenance": {
+    "schema_version": 1,
+    "provider": "github_actions_check",
+    "required_check": "SpecSync scoped review"
+  },
+  "verdict": "pass",
+  "implementation_commit": "370b5b925c0449ce571a9d6ded6d25d6162089b0",
+  "contract_digest": "488d8ffa5fb310d67535ea646c1309010fc02c4cdb33f808817cec007e6fbd37",
+  "execution_digest": "b3ff7538f5cf7b7484ca55c4950ba1c2fc0a8ac259913976f4de279b872b02fd",
+  "workspace_digest": "4646da66c68f94060ff61ed25dec84cfd64db05b98052df676e3e2f2d0e4c432",
+  "timestamp": 1797645933,
+  "relayed_by": {
+    "decided_by": "0xLeif",
+    "words": "I approve whatever you are aligned with on chough and all",
+    "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message at 2026-12-18 18:52 America/Denver; scoped review recorded by coordinator GLM-5.3-Flash-oQ4e-mtp after worker t25y's implementation review (pass at 15347172: validators green 'Validated release version 6.4.4', 67/67 candidate tests, pre-push gate green, packaged-action consumer 6.4.4 in CI) and path correction re-verification",
+    "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)"
+  }
+}

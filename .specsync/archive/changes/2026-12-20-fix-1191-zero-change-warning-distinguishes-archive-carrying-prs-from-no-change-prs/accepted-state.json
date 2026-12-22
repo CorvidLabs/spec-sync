@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "workflow_version": 3,
+  "workflow_origin_version": 2,
+  "id": "fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs",
+  "slug": "fix-1191-zero-change-warning-distinguishes-archive-carrying-prs-from-no-change-prs",
+  "title": "Fix-1191: zero-change warning distinguishes archive-carrying PRs from no-change PRs",
+  "description": "fix-1191: zero-change warning distinguishes archive-carrying PRs from no-change PRs",
+  "kind": "feature",
+  "state": "accepted",
+  "canonical_applied": true,
+  "base_commit": "e646d7a1399d88e7b00c238341ce7b69c1daa3de",
+  "created_at": 1797744413,
+  "updated_at": 1797781656,
+  "affected_specs": [
+    "cmd_change"
+  ],
+  "affected_paths": [
+    ".github/scripts/archive-readiness.sh",
+    ".github/scripts/test-archive-readiness.sh",
+    "src/commands/change.rs",
+    "tests/cmd_change.rs",
+    "tests/integration/documented_workflows.rs"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "On a PR whose diff adds files under .specsync/archive/ (a shipped change's archive tip), the archive-readiness warning does NOT advise adding a change; it names the carried archive instead (or stays silent). On a PR with product-code changes and no change package ever present (no archive additions, no active workspace), the existing add-a-change advice still fires. --json carries the same distinction. Existing no-change-PR behavior is otherwise unchanged"
+  ],
+  "selected_artifacts": [
+    "context",
+    "requirements",
+    "plan",
+    "tasks",
+    "testing",
+    "docs"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "The shell sentence in .github/scripts/archive-readiness.sh and pull_request_archive_sentence in src/commands/change.rs must stay word-for-word in step (#1184 constraint) — the new archive-carrying sentence changes in both places together. REQ-cmd-change-029's upstream-archive sentence and classification untouched. The zero-workspace sentence stays for genuine no-change PRs and still exits 0.",
+    "public_contract": "yes"
+  }
+}

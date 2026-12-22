@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "ship-status-coverage-selects-the-audit-base-policy-so-the-two-gates-agree",
+  "implementation_commit": "28bb295b82f38245ba935315e1e842a49ad6d837",
+  "implementation_tree": "57172c1bb60da7af0f8c6bd462db12289c669cdc",
+  "contract_digest": "444845c7aef2ec7fbe09c49e260e8df804e1934929f49999aa28ff84cdc73a67",
+  "workspace_digest": "b64d8f1d13ae657c22f845e1f5f48d9495f05ebaf0d97a9b9875e8e1b4e2132b",
+  "closing_digest": "30874869364a329bccc2d07d99834e6152df375d379ba725ca1d370feb704dd1",
+  "review_digest": "47af2719154bae4e63fd81c168588928a069d1d78ed4d87eb85d39dd8cdc1971",
+  "finalization_digest": "efd9aede982fb077fee1b2227d76059699f4de836b83739cdf28c697f5e2e88f",
+  "timestamp": 1797803433
+}

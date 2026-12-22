@@ -647,6 +647,10 @@ fn assert_late_close_rejects_destination_symlink(component: &str, dangling: bool
     let temp = TempDir::new().unwrap();
     let root = project(&temp);
     let ids = ["add-a-guide", "write-a-faq"];
+    // fix-1190: both drafts declare their delivery path, so the paths exist by
+    // the time `change new` validates them.
+    fs::write(root.join("GUIDE.md"), "Guide.\n").unwrap();
+    fs::write(root.join("FAQ.md"), "Faq.\n").unwrap();
     draft(&root, "Add a guide", ids[0], "GUIDE.md");
     draft(&root, "Write a faq", ids[1], "FAQ.md");
     commit_all(&root, "Merge both draft packages");

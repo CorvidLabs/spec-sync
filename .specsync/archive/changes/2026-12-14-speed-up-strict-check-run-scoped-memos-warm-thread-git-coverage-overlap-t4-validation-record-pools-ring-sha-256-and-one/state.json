@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "workflow_version": 3,
+  "workflow_origin_version": 2,
+  "id": "speed-up-strict-check-run-scoped-memos-warm-thread-git-coverage-overlap-t4-validation-record-pools-ring-sha-256-and-one",
+  "slug": "speed-up-strict-check-run-scoped-memos-warm-thread-git-coverage-overlap-t4-validation-record-pools-ring-sha-256-and-one",
+  "title": "Speed up strict check: run-scoped memos, warm-thread git/coverage overlap, T4 validation+record pools, ring SHA-256, and one-read-per-file scaffold markers cut check --strict --force from 744ms to 102ms median with byte-identical output",
+  "description": "Speed up strict check: run-scoped memos, warm-thread git/coverage overlap, T4 validation+record pools, ring SHA-256, and one-read-per-file scaffold markers cut check --strict --force from 744ms to 102ms median with byte-identical output",
+  "kind": "refactor",
+  "state": "archived",
+  "canonical_applied": true,
+  "base_commit": "35f705f657c28edb023f69f22e801ed0c9d8d7b4",
+  "created_at": 1797208900,
+  "updated_at": 1797209304,
+  "affected_specs": [
+    "hash_cache",
+    "util",
+    "change",
+    "cmd_check",
+    "commands",
+    "exports",
+    "merge",
+    "parser",
+    "validator"
+  ],
+  "affected_paths": [
+    "Cargo.lock",
+    "Cargo.toml",
+    "specs/change/change.spec.md",
+    "specs/hash_cache/hash_cache.spec.md",
+    "specs/util/util.spec.md",
+    "src/change/spec_history.rs",
+    "src/change/vanished_requirements.rs",
+    "src/commands/check.rs",
+    "src/commands/mod.rs",
+    "src/exports/mod.rs",
+    "src/hash_cache.rs",
+    "src/merge.rs",
+    "src/parser.rs",
+    "src/util.rs",
+    "src/validator/consumed_by_re.rs"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "specsync check --strict --force exits 0 with byte-identical text and JSON output versus the pre-change binary on this repository; cached runs still replay unchanged specs; the full test suite passes (3358 passed, 0 failed); median runtime on the reference host is at or below 110ms, down from 744ms"
+  ],
+  "selected_artifacts": [
+    "context",
+    "plan",
+    "testing",
+    "design",
+    "tasks",
+    "requirements",
+    "docs",
+    "research"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "yes",
+    "constraints": "Digest semantics are frozen: stored hashes stay sha256:<hex> and the cache format is unchanged, so existing caches keep replaying. Confined reads stay enforced by cap-std handles; memos only serve repeat reads inside one run's span. The TOCTOU record phase must keep binding snapshots to validation-time bytes (stale direction always re-checks). --fix never enables the run memo because it rewrites specs mid-run. Output text, JSON, and exit codes are part of the contract.",
+    "public_contract": "yes"
+  }
+}

@@ -21,11 +21,10 @@ Rust · single binary · 33 language families · no SpecSync API key required
 
 ## Install
 
-The GitHub **6.4.2** release uses the immutable candidate qualified on Ubuntu and
-macOS, and crates.io serves 6.4.2. This separate Action wrapper update selects its
-published binary by default. Confirm availability at your chosen distribution before
-using the 6.4.2 installation pins below; GitHub asset publication does not itself
-establish Homebrew publication. See [the release handoff](docs/releases/6.4.2.md).
+The GitHub **6.4.2** release is the published binary, and crates.io serves 6.4.2.
+The Action examples below pin `@v6.5.0` and `version: '6.5.0'` for the candidate
+being prepared. The main wrapper still defaults to published 6.4.2. GitHub asset
+publication does not itself establish Homebrew publication. See [the 6.4.2 release handoff](docs/releases/6.4.2.md).
 Confirm what you received with `specsync --version`, and pin all lifecycle writers and CI to
 the same 6.x version.
 
@@ -44,14 +43,14 @@ brew install CorvidLabs/tap/spec-sync
 ### GitHub Action
 
 ```yaml
-- uses: CorvidLabs/spec-sync@v6.4.2
+- uses: CorvidLabs/spec-sync@v6.5.0
   with:
-    version: '6.4.2'
+    version: '6.5.0'
     strict: 'true'
     require-coverage: '100'
 ```
 
-Use the explicit `@v6.4.2` Action and binary pins shown above for release gates.
+Use the explicit `@v6.5.0` Action and binary pins shown above for this candidate.
 `@v6.0.0` still defaults the download to `6.0.0-rc.14`, so pass `version: '6.0.0'` only
 when using that older tag. This main wrapper's omitted-input default is published
 `6.4.2`, following supported-platform asset and Action checks. The immutable
@@ -62,9 +61,9 @@ its actual consumer checks pass; the immutable `@v6.4.2` ref is never moved here
 Minimal immutable configuration:
 
 ```yaml
-- uses: CorvidLabs/spec-sync@v6.4.2
+- uses: CorvidLabs/spec-sync@v6.5.0
   with:
-    version: '6.4.2'
+    version: '6.5.0'
 ```
 
 ### Pre-built binaries

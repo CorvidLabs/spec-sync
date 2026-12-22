@@ -1,9 +1,8 @@
 use crate::util::local_state::LocalState;
+use ring::digest;
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
-use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
@@ -69,6 +68,14 @@ pub struct HashCache {
     /// Complete per-spec validation snapshots.
     #[serde(default)]
     pub snapshots: BTreeMap<String, CachedValidationSnapshot>,
+    /// Per-file hashes the most recent input digests observed, keyed by relative path; `None`
+    /// where the file was missing or unreadable. Run-scoped and never serialized: it lets
+    /// `update_cache`, which runs moments after the last digest, reuse hashes it would otherwise
+    /// re-read from disk. A reused hash is at worst the hash as of the digest a few microseconds
+    /// ago, and a stale hash only ever causes one more validation later — the safe direction for
+    /// a cache.
+    #[serde(skip)]
+    recent: BTreeMap<String, Option<String>>,
 }
 
 impl CachedValidationSnapshot {
@@ -84,6 +91,7 @@ impl Default for HashCache {
             format_version: CACHE_FORMAT_VERSION,
             hashes: BTreeMap::new(),
             snapshots: BTreeMap::new(),
+            recent: BTreeMap::new(),
         }
     }
 }
@@ -187,9 +195,12 @@ impl HashCache {
     /// regular file, or larger than 8 MiB (REQ-hash-cache-008). The cache treats that as
     /// changed, which only ever causes more validation.
     pub fn hash_file(root: &Path, path: &Path) -> Option<String> {
-        let content =
-            crate::util::read_project_bytes(root, path, crate::util::MAX_SOURCE_FILE_BYTES).ok()?;
-        Some(format!("{:x}", Sha256::digest(&content)))
+        crate::util::memoized_file_hash(path.to_path_buf(), || {
+            let content =
+                crate::util::read_project_bytes(root, path, crate::util::MAX_SOURCE_FILE_BYTES)
+                    .ok()?;
+            Some(sha256_hex(&content))
+        })
     }
 
     /// Check whether a file has changed since the last cached hash.
@@ -212,7 +223,17 @@ impl HashCache {
     }
 
     /// Update the stored hash for a file (computes fresh hash from disk).
+    ///
+    /// A hash a just-finished input digest already observed is reused instead of re-reading the
+    /// file: the digest ran moments ago in the same process, and re-reading tens of thousands of
+    /// lines per run only to confirm nothing changed in between is the work this saves.
     pub fn update(&mut self, root: &Path, rel_path: &str) {
+        if let Some(observed) = self.recent.get(rel_path) {
+            if let Some(hash) = observed {
+                self.hashes.insert(rel_path.to_string(), hash.clone());
+            }
+            return;
+        }
         if let Some(hash) = Self::hash_file(root, &root.join(rel_path)) {
             self.hashes.insert(rel_path.to_string(), hash);
         }
@@ -224,6 +245,14 @@ impl HashCache {
     /// path ever being looked at (REQ-hash-cache-010).
     pub fn prune(&mut self, root: &Path) {
         let present = |rel_path: &str| {
+            // A file this run's input digests observed already carries its presence through
+            // the project rule (`recent`: None is missing-or-unreadable), so the filesystem
+            // is only asked about entries this run never touched. Same freshness class as
+            // the reused digests: a file removed moments ago stays one entry longer, and a
+            // stale entry only ever causes one more validation later.
+            if let Some(observed) = self.recent.get(rel_path) {
+                return observed.is_some();
+            }
             crate::util::confine_path_to_root(root, rel_path)
                 .is_some_and(|path| crate::util::is_project_file(root, &path))
         };
@@ -232,6 +261,7 @@ impl HashCache {
     }
 
     /// Record one complete validation snapshot against the current inputs.
+    #[cfg(test)]
     pub(crate) fn record_validation_snapshot(
         &mut self,
         root: &Path,
@@ -242,7 +272,13 @@ impl HashCache {
         diagnostics: ValidationDiagnostics,
     ) -> bool {
         let rel = normalize_rel(spec_path.strip_prefix(root).unwrap_or(spec_path));
-        let input_digest = validation_input_digest(root, spec_path, global_inputs, spec_inventory);
+        let input_digest = validation_input_digest_into(
+            root,
+            spec_path,
+            global_inputs,
+            spec_inventory,
+            Some(&mut self.recent),
+        );
         if input_digest != expected_input_digest {
             self.snapshots.remove(&rel);
             return false;
@@ -266,6 +302,7 @@ impl HashCache {
     }
 
     /// Compute the exact current input digest used to guard a validation run.
+    #[cfg(test)]
     pub(crate) fn current_validation_input_digest(
         root: &Path,
         spec_path: &Path,
@@ -275,25 +312,25 @@ impl HashCache {
         validation_input_digest(root, spec_path, global_inputs, spec_inventory)
     }
 
-    /// Bind the just-computed diagnostics to the current inputs and store them.
-    pub(crate) fn record_current_validation_snapshot(
+    /// Merge one spec's recorded snapshot — or its removal when the inputs shifted mid-record —
+    /// together with the per-file hashes the record digest observed. The batch half of
+    /// [`build_recorded_snapshot`], kept separate so many specs can be recorded in parallel and
+    /// merged here in order.
+    pub(crate) fn merge_recorded(
         &mut self,
-        root: &Path,
-        spec_path: &Path,
-        global_inputs: &[String],
-        spec_inventory: &[String],
-        diagnostics: ValidationDiagnostics,
-    ) -> bool {
-        let digest =
-            Self::current_validation_input_digest(root, spec_path, global_inputs, spec_inventory);
-        self.record_validation_snapshot(
-            root,
-            spec_path,
-            global_inputs,
-            spec_inventory,
-            &digest,
-            diagnostics,
-        )
+        rel: String,
+        snapshot: Option<CachedValidationSnapshot>,
+        recent: BTreeMap<String, Option<String>>,
+    ) {
+        self.recent.extend(recent);
+        match snapshot {
+            Some(snapshot) => {
+                self.snapshots.insert(rel, snapshot);
+            }
+            None => {
+                self.snapshots.remove(&rel);
+            }
+        }
     }
 
     /// Return a snapshot only when its schema, integrity digest, and every
@@ -321,15 +358,67 @@ impl HashCache {
     }
 }
 
-fn update_digest(hasher: &mut Sha256, field: &str, value: &str) {
-    hasher.update((field.len() as u64).to_le_bytes());
+/// One spec's recorded snapshot, built without touching a [`HashCache`] so many specs can be
+/// built in parallel and merged afterwards with [`HashCache::merge_recorded`]. `None` means the
+/// inputs shifted between the two digests and no snapshot may be stored. `recent` receives the
+/// per-file hashes the record digest observed, for [`HashCache::update`] to reuse.
+pub(crate) fn build_recorded_snapshot(
+    root: &Path,
+    spec_path: &Path,
+    global_inputs: &[String],
+    spec_inventory: &[String],
+    diagnostics: ValidationDiagnostics,
+    recent: &mut BTreeMap<String, Option<String>>,
+) -> (String, Option<CachedValidationSnapshot>) {
+    let expected = validation_input_digest(root, spec_path, global_inputs, spec_inventory);
+    let rel = normalize_rel(spec_path.strip_prefix(root).unwrap_or(spec_path));
+    let input_digest =
+        validation_input_digest_into(root, spec_path, global_inputs, spec_inventory, Some(recent));
+    if input_digest != expected {
+        return (rel, None);
+    }
+    let mut snapshot = CachedValidationSnapshot {
+        snapshot_version: SNAPSHOT_VERSION,
+        spec_path: spec_path
+            .strip_prefix(root)
+            .unwrap_or(spec_path)
+            .to_string_lossy()
+            .to_string(),
+        errors: diagnostics.errors,
+        warnings: diagnostics.warnings,
+        notices: diagnostics.notices,
+        input_digest,
+        snapshot_digest: String::new(),
+    };
+    snapshot.snapshot_digest = validation_snapshot_digest(&snapshot);
+    (rel, Some(snapshot))
+}
+
+fn update_digest(hasher: &mut digest::Context, field: &str, value: &str) {
+    hasher.update(&(field.len() as u64).to_le_bytes());
     hasher.update(field.as_bytes());
-    hasher.update((value.len() as u64).to_le_bytes());
+    hasher.update(&(value.len() as u64).to_le_bytes());
     hasher.update(value.as_bytes());
 }
 
+/// Hex encoding of a SHA-256 digest, matching the `{:x}` formatting of the sha2 backend the
+/// stored `sha256:<hex>` hashes were written with (the digests are byte-identical either way).
+fn sha256_hex(bytes: &[u8]) -> String {
+    let tag = digest::digest(&digest::SHA256, bytes);
+    sha256_hex_of(tag.as_ref())
+}
+
+fn sha256_hex_of(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        out.push(char::from_digit((byte >> 4) as u32, 16).unwrap());
+        out.push(char::from_digit((byte & 0xf) as u32, 16).unwrap());
+    }
+    out
+}
+
 fn validation_snapshot_digest(snapshot: &CachedValidationSnapshot) -> String {
-    let mut hasher = Sha256::new();
+    let mut hasher = digest::Context::new(&digest::SHA256);
     update_digest(
         &mut hasher,
         "snapshot_version",
@@ -346,7 +435,7 @@ fn validation_snapshot_digest(snapshot: &CachedValidationSnapshot) -> String {
     for notice in &snapshot.notices {
         update_digest(&mut hasher, "notice", notice);
     }
-    format!("{:x}", hasher.finalize())
+    sha256_hex_of(hasher.finish().as_ref())
 }
 
 fn validation_input_digest(
@@ -355,12 +444,26 @@ fn validation_input_digest(
     global_inputs: &[String],
     spec_inventory: &[String],
 ) -> String {
+    validation_input_digest_into(root, spec_path, global_inputs, spec_inventory, None)
+}
+
+/// [`validation_input_digest`], optionally recording the per-file hash it observed into
+/// `collected` (relative path → hex digest, `None` when the file was missing or unreadable) so a
+/// later pass in the same run can reuse it instead of re-reading the file.
+fn validation_input_digest_into(
+    root: &Path,
+    spec_path: &Path,
+    global_inputs: &[String],
+    spec_inventory: &[String],
+    collected: Option<&mut BTreeMap<String, Option<String>>>,
+) -> String {
     validation_input_digest_for_build(
         BUILD_FINGERPRINT,
         root,
         spec_path,
         global_inputs,
         spec_inventory,
+        collected,
     )
 }
 
@@ -371,8 +474,9 @@ fn validation_input_digest_for_build(
     spec_path: &Path,
     global_inputs: &[String],
     spec_inventory: &[String],
+    mut collected: Option<&mut BTreeMap<String, Option<String>>>,
 ) -> String {
-    let mut hasher = Sha256::new();
+    let mut hasher = digest::Context::new(&digest::SHA256);
     update_digest(
         &mut hasher,
         "cache_format_version",
@@ -439,23 +543,27 @@ fn validation_input_digest_for_build(
 
     for input in input_paths {
         update_digest(&mut hasher, "input_path", &input);
-        let state = HashCache::hash_file(root, &root.join(&input))
+        let hash = HashCache::hash_file(root, &root.join(&input));
+        if let Some(collected) = collected.as_deref_mut() {
+            collected.insert(input.clone(), hash.clone());
+        }
+        let state = hash
             .map(|hash| format!("sha256:{hash}"))
             .unwrap_or_else(|| "missing-or-unreadable".to_string());
         update_digest(&mut hasher, "input_state", &state);
     }
-    format!("{:x}", hasher.finalize())
+    sha256_hex_of(hasher.finish().as_ref())
 }
 
 /// What a path is, without following a symlink: `file`, `directory`, `symlink`, `other` or
 /// `missing`.
 fn entry_kind(path: &Path) -> &'static str {
-    match fs::symlink_metadata(path) {
-        Ok(metadata) if metadata.file_type().is_symlink() => "symlink",
-        Ok(metadata) if metadata.is_file() => "file",
-        Ok(metadata) if metadata.is_dir() => "directory",
-        Ok(_) => "other",
-        Err(_) => "missing",
+    match crate::util::memoized_stat_kind(path) {
+        crate::util::StatKind::Symlink => "symlink",
+        crate::util::StatKind::File => "file",
+        crate::util::StatKind::Directory => "directory",
+        crate::util::StatKind::Other => "other",
+        crate::util::StatKind::Missing => "missing",
     }
 }
 
@@ -540,25 +648,25 @@ fn find_companion_files(spec_path: &Path) -> (Vec<PathBuf>, Vec<PathBuf>) {
     // Check plain companion names (current convention)
     for name in COMPANION_REQ_NAMES {
         let path = parent.join(name);
-        if path.exists() {
+        if crate::util::memoized_path_exists(&path) {
             req_files.push(path);
         }
     }
     for name in COMPANION_OTHER_NAMES {
         let path = parent.join(name);
-        if path.exists() {
+        if crate::util::memoized_path_exists(&path) {
             other_files.push(path);
         }
     }
 
     // Check legacy prefixed names ({module}.req.md, etc.)
     let legacy_req = parent.join(format!("{module}.{COMPANION_REQ_LEGACY_SUFFIX}"));
-    if legacy_req.exists() && !req_files.contains(&legacy_req) {
+    if crate::util::memoized_path_exists(&legacy_req) && !req_files.contains(&legacy_req) {
         req_files.push(legacy_req);
     }
     for suffix in COMPANION_OTHER_LEGACY_SUFFIXES {
         let legacy = parent.join(format!("{module}.{suffix}"));
-        if legacy.exists() && !other_files.contains(&legacy) {
+        if crate::util::memoized_path_exists(&legacy) && !other_files.contains(&legacy) {
             other_files.push(legacy);
         }
     }
@@ -1280,7 +1388,7 @@ mod tests {
         global_inputs: &[String],
         spec_inventory: &[String],
     ) -> String {
-        let mut hasher = Sha256::new();
+        let mut hasher = digest::Context::new(&digest::SHA256);
         update_digest(&mut hasher, "cache_format_version", "1");
         update_digest(&mut hasher, "specsync_version", env!("CARGO_PKG_VERSION"));
         let mut inventory = spec_inventory.to_vec();
@@ -1309,7 +1417,7 @@ mod tests {
                 .unwrap_or_else(|| "missing-or-unreadable".to_string());
             update_digest(&mut hasher, "input_state", &state);
         }
-        format!("{:x}", hasher.finalize())
+        sha256_hex_of(hasher.finish().as_ref())
     }
 
     /// A spec whose `requirements.md` repeats one ID, which this build refuses (#865).
@@ -1346,6 +1454,7 @@ mod tests {
                 spec_path,
                 &[],
                 inventory,
+                None,
             ),
             snapshot_digest: String::new(),
         };

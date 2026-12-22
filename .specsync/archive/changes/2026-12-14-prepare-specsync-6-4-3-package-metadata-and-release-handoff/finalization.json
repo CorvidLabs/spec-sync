@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "prepare-specsync-6-4-3-package-metadata-and-release-handoff",
+  "implementation_commit": "4aeac6c7f12105f19486db8772cac3d59eef2f17",
+  "implementation_tree": "3656f85b557b97e5621530c1f6de5a592074debc",
+  "contract_digest": "fe4fadc92a0da31fec853cedc2ca009780dba2a1700007cf1b354f9c27616123",
+  "workspace_digest": "e28d23c680d6756719a2540364ae795185d73334cea7e33eda0243e0d11d48e8",
+  "closing_digest": "794bbb7df061c8a39bb8f548e27078037e1fe03fc1f0e177f03138ce7033ead5",
+  "review_digest": "b53d8c745cd96e622c467c9b86bdcd4fa8be7052653906743c4958795e83a2ab",
+  "finalization_digest": "2aba1a02dff47a17a8f36a50940093e90bc1985f7706f2c0fb49eeb0c4e8a544",
+  "timestamp": 1797289668
+}

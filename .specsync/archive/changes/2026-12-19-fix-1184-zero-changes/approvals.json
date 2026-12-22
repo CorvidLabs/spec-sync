@@ -1,0 +1,56 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797643542,
+      "digest": "d9cbbd22f840dbd85fb8a4079e1adafcf589fb8bb24345775230072fc5bbd127",
+      "note": "Approved by 0xLeif at the Chough gate \"Approve the scope of fix-1184-zero-changes\": \"ok i approve all\" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'ok i approve all', 2026-12-18 18:23 America/Denver). Relayed and recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi) at 2026-12-19T01:25:40Z through chough checkpoint --close-gate; a relayed claim, not authenticated.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "fix-1184-zero-changes",
+        "title": "Fix-1184-zero-changes",
+        "description": "fix-1184-zero-changes",
+        "kind": "bug_fix",
+        "affected_specs": [
+          "cmd_change"
+        ],
+        "affected_paths": [
+          ".github/scripts/archive-readiness.sh",
+          ".github/scripts/test-archive-readiness.sh",
+          "src/commands/change.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "A pull request with zero change workspaces is reported distinctly by the archive gate: .github/scripts/archive-readiness.sh prints 'No SpecSync change workspace on this pull request. If it changes product code, consider whether it needs a change; docs and CI-only pull requests are fine.' and still exits 0, never the all-archived sentence; pull_request_archive_sentence in src/commands/change.rs returns the same sentence for the zero case, word for word; a Rust test and the shell test both pin it, and change pr / change ship still read the zero-workspace sentence as ready."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "The archive-readiness.sh header requires the shell sentence and pull_request_archive_sentence in src/commands/change.rs to stay word for word in step, so both change together. REQ-cmd-change-029's upstream-archive sentence and its classification are untouched: only the zero-workspace branch changes.",
+          "public_contract": "yes"
+        }
+      },
+      "approved_delta_digests": {
+        "cmd_change": "c362e67c2bffaa30a3303655110341513470a0b5557d0befdb07a40eb01f6fce"
+      },
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "ok i approve all",
+        "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, message 'ok i approve all', 2026-12-18 18:23 America/Denver",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)"
+      }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797646960,
+      "digest": "7c5f69f126ea5ed0c35f2aab8aa0669c8c84348c9bfa96bfdc03c5b4536467d7",
+      "note": "Same-PR finalization closing digest"
+    }
+  ],
+  "reopenings": []
+}

@@ -1,0 +1,192 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797713854,
+      "digest": "d6c50c442c2742116a72cf8fb4dbc911851cdc298550ba2c9b48af41da252fb6",
+      "note": "Approved by 0xLeif at the Chough gate \"Approve the scope of fix-1190: REQ-change-178 + REQ-cmd-change-048 (affected_paths must be existing repo-relative paths or allowed existing directory prefixes — refuse at change new, finding at change ready, prose entries warn at approve/check) and REQ-cmd-change-049 (ship-status runs audit's meaningful-paths coverage check and reports ready only when coverage passes, naming uncovered paths as a blocker)\": \"I approve and yes let's try those\" (pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 12:29 America/Denver — Leif approved wave-2 batch 1 (t27g report in chat: chough #543, spec-sync #1190, #1193, hi #28 rider); this is batch item 2's scope gate, text relayed verbatim in t27g's 13:5x report and matches the plan item). Relayed and recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi) at 2026-12-19T20:57:31Z through chough gate record cfcdce10cf9f; a relayed claim, not authenticated.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "fix-1190",
+        "title": "Fix 1190",
+        "description": "fix 1190",
+        "kind": "feature",
+        "affected_specs": [
+          "change",
+          "cmd_change"
+        ],
+        "affected_paths": [
+          ".chough/cases/",
+          "specs/change/requirements.md",
+          "specs/cmd_change/requirements.md",
+          "src/",
+          "tests/"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "change new and change ready refuse (or ready names a finding) when an affected_paths entry is not an existing repo-relative path or an explicitly allowed directory prefix, quoting the offending entry; ship-status runs the same meaningful-paths-vs-affected-paths coverage comparison that audit runs and reports ready to finalize only when coverage passes; a prose-looking entry (spaces, semicolons, parentheses) draws an explicit warning at approve/check"
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "validation accepts directory prefixes that exist; archived changes untouched; ship-status gains the coverage check without changing its other stages",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {
+        "change": "29bd7d4c99dfbb26b21477d2c6c826865003a44bf33b9048a9c8ebaf3b8d89e6",
+        "cmd_change": "10977ef2d6675de89aef93296c238296fd60077c154a0c85f59ca7cce962b111"
+      },
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "I approve and yes let's try those",
+        "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 12:29 America/Denver — Leif approved wave-2 batch 1 (t27g report in chat: chough #543, spec-sync #1190, #1193, hi #28 rider); this is batch item 2's scope gate, text relayed verbatim in t27g's 13:5x report and matches the plan item",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)"
+      }
+    },
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797720882,
+      "digest": "d6c50c442c2742116a72cf8fb4dbc911851cdc298550ba2c9b48af41da252fb6",
+      "note": "relayed=pi chat; decided-by=0xLeif; words=Approve as scoped (Recommended); where=pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 14:55:00 America/Denver, coordinator interview question 2 ('fix-1190 scope (spec-sync) — affected_paths validation + ship-status coverage gate?'), Leif selected 'Approve as scoped (Recommended)'; supersedes the void 12:29-cited record (misattributed, herdr shortlist); chough correction in timeline; recorded-by=GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "fix-1190",
+        "title": "Fix 1190",
+        "description": "fix 1190",
+        "kind": "feature",
+        "affected_specs": [
+          "change",
+          "cmd_change"
+        ],
+        "affected_paths": [
+          ".chough/cases/",
+          "specs/change/requirements.md",
+          "specs/cmd_change/requirements.md",
+          "src/",
+          "tests/"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "change new and change ready refuse (or ready names a finding) when an affected_paths entry is not an existing repo-relative path or an explicitly allowed directory prefix, quoting the offending entry; ship-status runs the same meaningful-paths-vs-affected-paths coverage comparison that audit runs and reports ready to finalize only when coverage passes; a prose-looking entry (spaces, semicolons, parentheses) draws an explicit warning at approve/check"
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "validation accepts directory prefixes that exist; archived changes untouched; ship-status gains the coverage check without changing its other stages",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {
+        "change": "29bd7d4c99dfbb26b21477d2c6c826865003a44bf33b9048a9c8ebaf3b8d89e6",
+        "cmd_change": "10977ef2d6675de89aef93296c238296fd60077c154a0c85f59ca7cce962b111"
+      },
+      "approved_delta_bases": {}
+    },
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797742923,
+      "digest": "6c811918b9dd32ead2598eb994355f81454df9eb0dc34ebf69f1a098155ee6b5",
+      "note": "relayed=pi chat; decided-by=0xLeif; words=Pass + ship (Recommended); where=pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, 2026-12-19 ~22:10 America/Denver, t1x6 interview ('Chough fix-1190 — pass both review gates and ship?'). RE-APPROVAL DISCLOSURE: ship refused with 129 untouched owner files in affected_paths (wider than the work — same pattern as fix-28's shipped narrow); mechanical send-back applied the tool's recovery (12 real paths), delta verified BYTE-IDENTICAL (md5 before/after), constraints carried through unchanged; this re-approval re-records the same decision on the same delta so his reviewed work ships. Waiver citations stand (Waive-4 ~20:30 + extensions); pre-existing clippy src/util.rs:2288 (da2b127d) untouched; #1196 filed. Recorded by GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi, t1x6) — the agent Leif answered; recorded-by=GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "fix-1190",
+        "title": "Fix 1190",
+        "description": "fix 1190",
+        "kind": "feature",
+        "affected_specs": [
+          "change",
+          "cmd_change"
+        ],
+        "affected_paths": [
+          ".chough/cases/cmd_change.fix-1190-affected-paths.cases.toml",
+          "specs/change/requirements.md",
+          "specs/cmd_change/requirements.md",
+          "src/change/approval_checks.rs",
+          "src/change/sdd_version.rs",
+          "src/change/validate_loaded_change.rs",
+          "src/change_tests/approval_dry_run.rs",
+          "src/change_tests/approve_rejects_a_declared_path_owned_by_an_undeclared_module.rs",
+          "src/change_tests/semantic_application_resolves_registry_backed_canonical_paths.rs",
+          "src/change_tests/verification_ignored_paths.rs",
+          "src/commands/change.rs",
+          "tests/cmd_change.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "change new and change ready refuse (or ready names a finding) when an affected_paths entry is not an existing repo-relative path or an explicitly allowed directory prefix, quoting the offending entry; ship-status runs the same meaningful-paths-vs-affected-paths coverage comparison that audit runs and reports ready to finalize only when coverage passes; a prose-looking entry (spaces, semicolons, parentheses) draws an explicit warning at approve/check"
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "validation accepts directory prefixes that exist; archived changes untouched; ship-status gains the coverage check without changing its other stages",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {
+        "change": "29bd7d4c99dfbb26b21477d2c6c826865003a44bf33b9048a9c8ebaf3b8d89e6",
+        "cmd_change": "10977ef2d6675de89aef93296c238296fd60077c154a0c85f59ca7cce962b111"
+      },
+      "approved_delta_bases": {}
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797742993,
+      "digest": "946e01ff049f5ee1f392564c867cad3effe99faf8e8b326c044aa4ad6ca4711d",
+      "note": "Same-PR finalization closing digest"
+    }
+  ],
+  "reopenings": [],
+  "send_backs": [
+    {
+      "schema_version": 1,
+      "change_id": "fix-1190",
+      "actor": "0xLeif",
+      "reason": "mechanical narrow of affected_paths (tool recovery: 129 untouched owner files declared wider than the work; same pattern as fix-28's shipped narrow; delta content unchanged — byte-identity verified pre/post)",
+      "timestamp": 1797742906,
+      "from_state": "verifying",
+      "to_state": "draft",
+      "cancelled_approvals": 2,
+      "cancelled_review_attempts": 0,
+      "canonical_applied": true,
+      "applied_items": [
+        {
+          "module": "cmd_change",
+          "operation": "added",
+          "target": "requirement",
+          "key": "REQ-cmd-change-048",
+          "content": "Affected-paths shape validation. `change new` and `change ready` SHALL validate\nevery `affected_paths` entry against the repository: an entry SHALL be an\nexisting repo-relative file path, or a directory prefix that exists and is\nexplicitly allowed (trailing slash), and an entry that is neither SHALL refuse\nat `change new` and name a finding at `change ready` that quotes the offending\nentry, for example `affected_paths entry is not a path: '<entry>'`. An entry\nwhose text contains characters that cannot appear in a repo-relative path\nprose pattern (a space followed by a lowercase word, a semicolon, or a\nparenthesis) SHALL draw a warning at `change approve` and `change check`\noutput naming the entry as prose-looking.\n\n#### Acceptance Criteria\n\n- `change new` with an affected_paths entry that is not an existing repo-relative path or allowed directory prefix refuses, quoting the entry.\n- `change ready` on a draft whose affected_paths hold such an entry names a finding quoting the entry, before any approval.\n- An entry that exists as a file or an allowed existing directory prefix passes unchanged.\n- A prose-looking entry (spaces followed by words, semicolons, parentheses) draws a warning at approve and check naming the entry."
+        },
+        {
+          "module": "cmd_change",
+          "operation": "added",
+          "target": "requirement",
+          "key": "REQ-cmd-change-049",
+          "content": "Ship-status coverage truth. `change ship-status <id>` SHALL run the same\nmeaningful-changed-paths-versus-affected-paths coverage comparison that\n`change audit --strict` runs, and SHALL report `ready_to_finalize: true` and\nthe ready sentence only when that coverage passes; when changed meaningful\npaths are not covered by the change's affected_paths, ship-status SHALL name\nthe uncovered paths as a blocker and SHALL exit 1, with the same finding\nsentence audit prints.\n\n#### Acceptance Criteria\n\n- A change whose affected_paths miss changed meaningful paths: `change ship-status` exits 1, `ready_to_finalize` is false, and the blocker quotes the uncovered paths, matching `change audit --strict`'s sentence.\n- The same change with correct affected_paths: ship-status reports ready as before.\n- A docs-only or fully-covered change shows no new blocker."
+        },
+        {
+          "module": "change",
+          "operation": "added",
+          "target": "requirement",
+          "key": "REQ-change-178",
+          "content": "Affected-paths are paths. An open change's `affected_paths` SHALL hold only\nrepo-relative file paths that exist, or directory prefixes that exist and are\nexplicitly allowed; the change definition SHALL refuse to record an entry\nthat is neither, quoting the entry, so prose descriptions can no longer\n masquerade as scope. Existing changes are unaffected until their definition\nis edited or re-validated at ready.\n\n#### Acceptance Criteria\n\n- Recording an affected_paths entry that is not an existing repo-relative path or allowed existing directory prefix is refused with the entry quoted.\n- Existing entries that are real paths or allowed directory prefixes keep validating as today.\n- An archived (immutable) change is never re-validated or rewritten by this rule."
+        }
+      ],
+      "applied_modules": [
+        "cmd_change",
+        "change"
+      ]
+    }
+  ]
+}

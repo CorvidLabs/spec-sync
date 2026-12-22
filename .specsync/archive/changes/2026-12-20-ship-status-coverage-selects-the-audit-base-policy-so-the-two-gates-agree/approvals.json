@@ -1,0 +1,55 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "leif",
+      "timestamp": 1797803339,
+      "digest": "444845c7aef2ec7fbe09c49e260e8df804e1934929f49999aa28ff84cdc73a67",
+      "note": null,
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "ship-status-coverage-selects-the-audit-base-policy-so-the-two-gates-agree",
+        "title": "Ship-status coverage selects the audit base policy so the two gates agree",
+        "description": "ship-status coverage selects the audit base policy so the two gates agree",
+        "kind": "bug_fix",
+        "affected_specs": [
+          "change",
+          "cmd_change"
+        ],
+        "affected_paths": [
+          "src/change/historical_definition_digest_matches.rs",
+          "src/change/validate_loaded_change.rs",
+          "tests/cmd_change.rs"
+        ],
+        "no_spec_change": true,
+        "no_spec_change_rationale": "Internal policy selection inside the ship-status meaningful-paths coverage comparison: it must read the policy the same way change audit --strict does (base policy when the delivery disables SDD or turns off require_change_for_meaningful_files after the base required it). Only private helpers change; no public API export and no spec text changes.",
+        "acceptance_criteria": [
+          "When a delivery disables SDD or turns off require_change_for_meaningful_files after the comparison-base policy required coverage, change ship-status reports the same meaningful-paths coverage blocker as change audit --strict instead of ready_to_finalize; when base and delivery policies match, readiness behavior is unchanged."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "no"
+        }
+      },
+      "approved_delta_digests": {},
+      "approved_delta_bases": {},
+      "relayed_by": {
+        "decided_by": "leif",
+        "words": "Approve all 3 (Recommended)",
+        "where": "pi chat 01a289c2, ~13:40 MT, answered to t1x6 (hc), relayed via t1x6 hc message",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated)"
+      }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797803432,
+      "digest": "30874869364a329bccc2d07d99834e6152df375d379ba725ca1d370feb704dd1",
+      "note": "Same-PR finalization closing digest"
+    }
+  ],
+  "reopenings": []
+}

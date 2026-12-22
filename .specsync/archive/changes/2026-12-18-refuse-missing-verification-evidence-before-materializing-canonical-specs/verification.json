@@ -1,0 +1,582 @@
+{
+  "timestamp": 1797605201,
+  "commit": "773763a09a63bac3409f50671e58c67551aab85a",
+  "contract_digest": "c474129235790844a1f084bdcb2b89b2735964529ea7ba32eb42b4ca0e6650a5",
+  "execution_digest": "40d6c9c571da3f9afb89369d234386de07f0284cdaf8685091401af8eb720411",
+  "workspace_digest": "bdef18757fc10d736b604261c06879a28c6d69bc3cce319630d1c1a537dbfb44",
+  "acceptance_input_digest": "ba5c63835dc9eb6ebceef89e4c7300fd830abd2a2b4902af804de46043abb947",
+  "acceptance_manifest": {
+    "schema_version": 1,
+    "entries": [
+      {
+        "path": "specs/change/change.3md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "86e42b0efbb11079dab717216a13b651fcd272e907d3be5c167e223ecb8e0cf4",
+        "entry_digest": "7120b7f0317cd45183fb02aeeb33bce9af336b67b347e1e25223d7ebbd280074",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/change.spec.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "fb8ee808155bb2aa45dae07a66671134d06087f3aeaa638f13b129327f8198f2",
+        "entry_digest": "b026f01574fa39a9e3bc265f8a5139aba59e4322140dc72bac584e812132b3c0",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/context.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "fae4260a21c579f63ec3d7252c78c719b100d58c0e3beb8c405792c55dd0a787",
+        "entry_digest": "32b0269934d39dca2ae3e3a38e875ca062da59686f050cc9979aa5e5128714ac",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/a-path-under-an-exclude-dirs-entry-is-not-source-for-the-verification-ignored-paths-overlap-rule.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "82b44a04d140ea867e390578d478614dfc0c34ab949f3484e1caa364bb7b9f79",
+        "entry_digest": "0b3cf71488781ddce6ca9e92f0bceafe27e2ae9b75b7dcabcdde4046e570b5a8",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/an-in-flight-change-that-declares-a-shared-input-covers-an-accepted-change-for-now-and-its-archive-records-which-one.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "98131f8563ff8fb70f703ed7d9cf3a8f56006add3b4be2a16ea16ba12b40ca6d",
+        "entry_digest": "acbb6ed52811de15fecb91e6355a490b2b0a1774a9623dd01e8ce7865f316db6",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/audit-canonical-requirements-lost-after-the-last-change-is-archived.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "f25b62309cf9bdd72605683be820ed913f6039a5938a923b6ddf279bcab68e93",
+        "entry_digest": "9c3225aee48185cc6b6bf525bc9c04bdb84b3f951f557fe7d9d9ca71e4621d47",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/change-approve-has-a-dry-run-that-reports-every-check-s-first-refusal-and-writes-nothing.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "1246391a182503a23cc52eb4b14ac9e3be9b54d3a7bdce7d62f155541b793e75",
+        "entry_digest": "b4b8b2f07bc84f8657bed122c621c6e450f7d7fbd2c39ccb1a7104a0b7ee09ba",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/change-audit-reports-a-delta-item-that-targets-the-frozen-change-log.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "2e9e82a8c06f31d58be4436b51df400282b5156ae6cfa6a49919cf5dbe2e46a6",
+        "entry_digest": "0a4882e19fd7ad2567f40a82a0b6ca85980a325cff3da35cfcc1645e1f86d9a2",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/check-verification-and-ship-refuse-a-branch-that-lost-canonical-requirements-no-approved-removed-delta-names.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "49cc97c6621b87e36be2ea88afa0bd398aaf822e4b51cb9d11dbeb4aadaca1c6",
+        "entry_digest": "ad4c2571aca59458729997a922f298d2c7fb68aa35254dd254c342c69dd9d6b3",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/close-the-low-items-left-after-the-hash-cache-advisory-red-tests-first.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "e06cd4ac887672a71bcd66b94c00d4fcfaf110546c9b04cd6f7716a4cd675bcb",
+        "entry_digest": "3bf1e09779217ca651c0d26c9048404122ecfca5e3540f7bb96fd647cc0e9bd8",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/download-the-history-objects-a-partial-clone-lacks-in-one-fetch-with-the-user-s-own-git-before-specsync-reads-them.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "c04bb4086bbef3db1fb7eb424058349cb2c38920323ced4d4995f4be9d398211",
+        "entry_digest": "29c71c3901d0e6ff819bac0141008a01679c0c8cf17bbf55ffad4c620d87093e",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/finalize-ship-and-archive-refuse-an-approvals-ledger-that-git-history-does-not-hold.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "acfc6e1497662fddfe7194971d7685a3981c586f93a150a7c15f6d2e932e316b",
+        "entry_digest": "871146a7f8c5c680fd99c41c04388027aacdf394c377ca1b805e2c809cd58575",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/fix-the-four-pr-1086-review-findings-on-history-fragments.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "3e309609e8e9003847d1a4c56ab1da06c26acb9e64bb9838c69b406dbf02522c",
+        "entry_digest": "51830e7457bb1b23519164c48c9420c61ec3d2a40b557bf6cf1fc55cc00e7bf8",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/in-a-shallow-clone-name-git-fetch-unshallow-origin-in-every-lifecycle-history-refusal-and-refuse-change-new-before.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "8766782f8eb08ae9e0ae845f8b2df0a893cc6f11146e6c82cf31c2cc1f3bbb15",
+        "entry_digest": "3cae35a6aef1be321ad4f1c574294804806a8f974147340bc4730e6658916c02",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/keep-accepted-interview-correction-fail-closed-on-broken-change-records.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "d4d60983159815031ec5692ddf765192ac19930f75cef558795cc02cdcebbbf4",
+        "entry_digest": "622f4266aec8a7c62473d244e01655e408cff0bd719eef0225a0642153c4f742",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/keep-archived-coverage-recoverable-and-visible.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "f7c886f2cecda4c7c190c88b33cbe7ace4e1693989bb003642fb1eb0bc8cafce",
+        "entry_digest": "cd39b3160f37c5a2d32ed1cfd9139f5d7b4df14b3448be6453d90469618634eb",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/keep-archived-foreign-change-directories-outside-adoption-validation-and-import.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "904b40b8df8a36c4cfa9d4719e6d8b2b679eb55947fc71a5abef404ded646775",
+        "entry_digest": "0d60df73f307d17335fc4dd3dcfad115e902af93b240e9d54a3ee576a2391e69",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/keep-specsync-s-own-caches-and-journal-outside-the-work-tree.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "b50678c70f0a8f52cface0729916ea50bce852a85d2e20390806ab6dbf02d323",
+        "entry_digest": "a1130c3e8d462bf1b03e61b503b075163d5711075f86806eed290cad74610e2a",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/keep-specsync-s-own-state-only-in-the-user-cache-folder.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "8005c7dbd3c2275c20f019667d99b168eb403dc0cdb204ca27ec917c81b81ae0",
+        "entry_digest": "e05579ebfd829e22b491152c72f054a7b209633328ff57a413b3ae33d59c6aa1",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/keep-strict-check-s-lost-requirements-comparison-when-a-branch-turns-sdd-off.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "0dfc9731693e89bb3ba2be45ff8f806f4e19ec9da69ef655e1a8eb00de13ad60",
+        "entry_digest": "a1a5bbb78b6085a23ed7c7652334f42706a52565b1e14ccf21a5a9c8cbaa9a9a",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/keep-writes-reads-and-caches-a-repository-can-steer-inside-its-git-work-tree.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "e5706aefd9e7b39313cd5314c4ea2d4362fdc8715a6906cee91177455ceb0425",
+        "entry_digest": "9a10ff13c20077b389cd7e97db35137f1ce562dcabf497504924f61523113fa8",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/make-the-lost-requirements-check-read-only-the-reference-s-canonical-files-spare-archived-changes-report-beside-a.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "290377094060a087dacbe557cd53cec55b612d5174c65db40597815bcb361b87",
+        "entry_digest": "b19ad6df86ae2fd0b918e2837bdd790da72d4bf3deffee90b132d9ce110921ac",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/never-read-a-project-file-through-a-link-that-leaves-the-project-a-non-regular-file-or-past-a-size-bound.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "505f4ea4c379eb9523f17845ec3793c57aa1d3a2b8dc3e4ebf1fc8e0d182a067",
+        "entry_digest": "5f4acbea9e69ccf5dd04be764330e64b83f107218b214216137169aba431225a",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/never-replay-a-transaction-journal-specsync-did-not-write-or-into-git-s-files.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "ca51a2e9609a2d313bf8dfe6092689cfed78a831f876c70e05c8ea90e15baf3f",
+        "entry_digest": "56bc0cb9988e1d0dc4339f2457e71c5957cf76014293ad5efa9c5c24dfba67ca",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/pass-safe-directory-to-specsync-s-isolated-git-when-the-user-s-own-git-trusts-a-repository-owned-by-another-user.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "7e0e06f9285371f90a7e6d91ea1fa5b1973f4ff5960a69686dc4585ed6094dc7",
+        "entry_digest": "6249b155ca4316ce3342cff4d75bf7b26dad8559980816f595a43866a44e9bc8",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/print-archive-restore-steps-that-git-and-specsync-read-literally-with-control-bytes-shown-as-text.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "aa91fc9bdb9a726173d0b1ab33b2e5efb51772528e99c6be5700ac0276f9b9b3",
+        "entry_digest": "64d9da480f7fd91caa7644f671b77e77170b1e28c822345eaec4681361b01c21",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/rebase-a-stale-modified-requirement-delta-automatically-when-main-s-edit-does-not-overlap-it-keeping-the-approval.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "bd6afc31b9d75c3692ccabf59db07664513e3b42729885cab4e5854d2a56ee13",
+        "entry_digest": "4743504b4c1da52c39574a94a73a21583b49004e3b459926642a9e3e5fc09482",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/record-each-shipped-change-in-a-history-fragment-file-instead-of-a-change-log-row-and-a-version-bump.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "502e82c9ed264eb5be56b5284ad68e87e8854675deb9bbb028efd0cbbe3b69d7",
+        "entry_digest": "898ed0aba1674fef101a3f8e863550b4d6f7ff507acd79ad9f86a7c5f6f103c8",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/require-explicit-succession-after-temporary-coverage.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "f1ab65e3eda0a83dba0e78e1029cda75d04111d901191fbe01872694611bf2ea",
+        "entry_digest": "a7d44c5251c319b4c15a6a8ff8d45148bdb15fc6c1683c09fe6ee8f8fcd7352d",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/speed-up-strict-check-run-scoped-memos-warm-thread-git-coverage-overlap-t4-validation-record-pools-ring-sha-256-and-one.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "a02b92373be199c6772888ad04c53042f6c00019a5fcf18be29ee724a8d5f8cf",
+        "entry_digest": "8953eab6c19d46ba2076864aabc6ec11bc3cb0d75cbfc757720a5e6cea55ef6c",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/synchronize-change-summary-state-after-verification.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "2863332a57b57cbcea93d6f0afcbf786cfca69671543a288c942885cefaf3e47",
+        "entry_digest": "ed85d55530991b6bec6b5b04bd7f602f4973167f28f363a103f2d2481d2ce581",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/history/walk-configured-folders-only-through-the-confined-walk-and-keep-the-read-cache-in-the-user-cache-folder.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "16aa84d22eb5d88b4ca32a3009df6408c6a7dfb3cf6f6376eb26a72018528c72",
+        "entry_digest": "ff8e0d7d2824608a78e20ef384bc74b56d90227f696323d66581895546ebaec7",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/requirements.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "eab5f5dad3a051572cf842ca4587671a83a271365311359d2c0ed1ba3e0e5154",
+        "entry_digest": "f5d2c346f0fe5ef4e90c81dd5e19811c5faa43d910382d2c6e7d819164049a8c",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/tasks.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "3b1e0a356054685da7046d336d405a4574b1498cef930e712dd71b7cedcbb457",
+        "entry_digest": "539e937c272a76386c0c532134c3b779c0a21b0a4e4fbe31c2883b39797436e8",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/change/testing.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "0b7fc444c1f4cab1e006c89098d909b2f6ba19c5aa36e346216beb0da833faf6",
+        "entry_digest": "7229fdc085513b03716d910e1202035ef42dc954604ec88eb3820e041e8e4c4a",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/cmd_change.3md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "84bfb4d3c73eb762c19387500e176ed76e9c69f58f2c778c2e09ae7b81cc78ec",
+        "entry_digest": "c6f41c1bb6b1ba520e65537c6aae3d3a4af2c974ea5f186fdd9da4496eca26f6",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/cmd_change.spec.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "a79c46e6df14abf8f89cd410947983753b09782aa1b13fc82361dc158e9378f0",
+        "entry_digest": "c8931bf35b672bcec3d08186e9209dbafb7979e02d1bac7759e930e9df8c2395",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/context.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "2a2ad0fc233295d72e55f6cbef0fe309177a692fefdc927633f20e502b6525fd",
+        "entry_digest": "1354103aa5ef4d2365ab9736478bf2703fc2bf03cd82add5b4d2483ea5bd84c4",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/history/an-in-flight-change-that-declares-a-shared-input-covers-an-accepted-change-for-now-and-its-archive-records-which-one.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "98131f8563ff8fb70f703ed7d9cf3a8f56006add3b4be2a16ea16ba12b40ca6d",
+        "entry_digest": "65b5e9c3f074bea070e30ff2a95bdf8e62f70c58381c81195aae9445adccabda",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/history/change-approve-has-a-dry-run-that-reports-every-check-s-first-refusal-and-writes-nothing.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "1246391a182503a23cc52eb4b14ac9e3be9b54d3a7bdce7d62f155541b793e75",
+        "entry_digest": "93d984a0fba92b7ffa2c4807801d219d362efd1c8aa5a791e0d297e41527d239",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/history/change-ship-status-exits-1-when-it-reports-a-blocker.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "dddcc2650978d6d5e600c7a32ba38d6452e38511d1eada27d730766861102d5e",
+        "entry_digest": "84c708532717f8446d74e1c9a8b14a4b0a583a3b8cd9a48b00d65ea693634049",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/history/check-verification-and-ship-refuse-a-branch-that-lost-canonical-requirements-no-approved-removed-delta-names.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "49cc97c6621b87e36be2ea88afa0bd398aaf822e4b51cb9d11dbeb4aadaca1c6",
+        "entry_digest": "45dd9e99d87efb69680c94065d1944021be4d2a774ff56993eeea852f787537d",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/history/close-the-low-items-left-after-the-hash-cache-advisory-red-tests-first.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "e06cd4ac887672a71bcd66b94c00d4fcfaf110546c9b04cd6f7716a4cd675bcb",
+        "entry_digest": "14d153d6abee709d229834d8d29c883c95e00150fc84c6b52e9962edc127d76b",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/history/finalize-ship-and-archive-refuse-an-approvals-ledger-that-git-history-does-not-hold.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "acfc6e1497662fddfe7194971d7685a3981c586f93a150a7c15f6d2e932e316b",
+        "entry_digest": "0075c6eed80aa205151e04ae47698b65f30bc0d65e653e5de128d68ac1108be2",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/history/in-a-shallow-clone-name-git-fetch-unshallow-origin-in-every-lifecycle-history-refusal-and-refuse-change-new-before.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "8766782f8eb08ae9e0ae845f8b2df0a893cc6f11146e6c82cf31c2cc1f3bbb15",
+        "entry_digest": "c86ff23c344758ca97a62decb0e94e0ec2b7b955ae6e45f6571b58696c824030",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/history/keep-archived-coverage-recoverable-and-visible.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "f7c886f2cecda4c7c190c88b33cbe7ace4e1693989bb003642fb1eb0bc8cafce",
+        "entry_digest": "1233c3313f11b4604cf2624cc86679b2187d101f9c34b5830368807c77978681",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/history/make-the-lost-requirements-check-read-only-the-reference-s-canonical-files-spare-archived-changes-report-beside-a.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "290377094060a087dacbe557cd53cec55b612d5174c65db40597815bcb361b87",
+        "entry_digest": "a99f7d6accb2af8a2ae1090d01fe024007d8a907e7fd5e4a32c070fc746e5f0d",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/history/never-read-a-project-file-through-a-link-that-leaves-the-project-a-non-regular-file-or-past-a-size-bound.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "505f4ea4c379eb9523f17845ec3793c57aa1d3a2b8dc3e4ebf1fc8e0d182a067",
+        "entry_digest": "695466a3f52953d8a10cdb76cd992a1d754ded4f2cb2f6768b7cb696a843e4fe",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/history/record-each-shipped-change-in-a-history-fragment-file-instead-of-a-change-log-row-and-a-version-bump.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "502e82c9ed264eb5be56b5284ad68e87e8854675deb9bbb028efd0cbbe3b69d7",
+        "entry_digest": "89284b60b9949558b668ed6a82f3ebe11080c21ed3d44230be806c79b5d450de",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/history/ship-status-names-the-open-change-that-ship-archives-first.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "4c6ac9d3346411ccc630f10b3035a265e17e579be4c733c01bc3d43179c56594",
+        "entry_digest": "1c4a998aa3d2964bc34cac971ceac147472dfa49e91e91242e996daa1cc51718",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/requirements.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "6cc3b4b64577af3fe5cc6ead9b35e35029142d01a4374cc8b0a23034dc59de4b",
+        "entry_digest": "245d8fc85390f84c6224c8b8f897432159b33eb744b87f468a71c9141dca1c3a",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/tasks.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "f5d27d281425254a4158dedb69f428bb359c9691b511ad9d5c556495a3180172",
+        "entry_digest": "50baac82b4a7a4c9470b90a43609fa494427ac5f14518f9b2d4a04df13c7cfb7",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "specs/cmd_change/testing.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "57e1c98270dd627ea855869b6d537c93b9d4d31dea2104ea9f0895e3e0b7e3a6",
+        "entry_digest": "b39ab5e51892d269e71a1db67485b7f28a2c4851b627ce6b2de16f51f848948b",
+        "owners": [
+          "cmd_change"
+        ]
+      },
+      {
+        "path": "src/change/sdd_version.rs",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "7e54ff184936ad2a793104898b74639f7b7e8e8954ccfd110208ed3f5b8da7d1",
+        "entry_digest": "8be831108edd358a23f17b43c6d622a185c7a71c50152a9bcfe122579374c704",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "src/change_tests/semantic_application_resolves_registry_backed_canonical_paths.rs",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "8d26ce8ce7ac5f66cb34bff6d25b6de77c7640459921959ff74178921e51bb7c",
+        "entry_digest": "7a5e2e301e4955390549dd154bc9ed64e5a48f5f77326bbc84ff92f43d4c7d12",
+        "owners": [
+          "change"
+        ]
+      },
+      {
+        "path": "src/commands/change.rs",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "ca97ab20816b36b74ff78de73c4a40b903bec347293dbf49322432da4b25dae2",
+        "entry_digest": "5d62083660b8e1c66e69645b7ab296b7d852e81904c0d4b0d4a1ae3f72642473",
+        "owners": [
+          "cmd_change"
+        ]
+      }
+    ]
+  },
+  "passed": true,
+  "commands": [
+    {
+      "command": "specsync check --spec change --spec cmd_change",
+      "success": true,
+      "exit_code": 0
+    }
+  ],
+  "requirement_ids": []
+}

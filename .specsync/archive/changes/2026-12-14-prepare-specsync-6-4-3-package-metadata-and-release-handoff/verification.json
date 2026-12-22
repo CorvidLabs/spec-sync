@@ -1,0 +1,372 @@
+{
+  "timestamp": 1797289624,
+  "commit": "4aeac6c7f12105f19486db8772cac3d59eef2f17",
+  "contract_digest": "fe4fadc92a0da31fec853cedc2ca009780dba2a1700007cf1b354f9c27616123",
+  "execution_digest": "e5006d0f0fbc5d3e0bd35166f4596b46a5a6074d0af8cb900a4c507c3b381e8f",
+  "workspace_digest": "e28d23c680d6756719a2540364ae795185d73334cea7e33eda0243e0d11d48e8",
+  "acceptance_input_digest": "1c22b0ce49154791904d47a3d8da8fc954eed6ae625f5d7a44b9eaf4fdb514b0",
+  "acceptance_manifest": {
+    "schema_version": 1,
+    "entries": [
+      {
+        "path": ".github/scripts/test-validate-release-candidate.py",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "1139aff9b7eb21d22a734678f191d6ed0e53c0b2b49857752e4e0b93ec8516b7",
+        "entry_digest": "c8c633bed2d1888a90eb20bc56241f7f09c48b3ff333332807518b2db3271fd8",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": ".github/workflows/ci.yml",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "b5d6adb829c4b59625c2b184f352a57571ac6aa01c463e69686bb6cd12ab4844",
+        "entry_digest": "b1ba2e9a4e7ef6ea0adb193ef7bbfcc9e85790702f724abf531be0edfdad53f3",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": ".github/workflows/trust.yml",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "e47b54aafd61d0ea0b6139f28f642574e35934815e182e43f5fb319478555ec2",
+        "entry_digest": "3e97db0cd58dc845da078158ab814ff28488c081178ef1e118b203984e7cfd06",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "CHANGELOG.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "fc27aced929e23b89f9288ad83dfa6e766123afe66aa50592553c712fe465977",
+        "entry_digest": "91d63940407d836576c57b240acb35a053d3ff7f7d5e0d20e1d5fc0662c59014",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "Cargo.lock",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "af4a30cd03673aaa662d7326785555a5dafa87b270ea4b2e0348a2c24d720dbe",
+        "entry_digest": "7d642070416d2166a546dd9ecbe0da6d6ea49a523bb6cd3b7622caa0c1c277ff",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "Cargo.toml",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "28bcc5eec57af867b37cf64c93c35d5e55ca68a531ec79a997b442e177f714d5",
+        "entry_digest": "58220d42a85581da63689af71dd0c3665b22f06afd9b6a3c2386bb5c324793f2",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "README.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "100ea4846bcdb85dc6d0778a0cca80304f619ffe5bdd8919a69c727d3493d353",
+        "entry_digest": "57a626877f7ddf4211a6a9c99e9ba74430a1f7d65b198bf6e5ce39c93d3957cd",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "docs/releases/6.4.3.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "0ec2ed124c0fad03492f004b67bd26dfae320b5f9a11c1298a84184af5f0dd7e",
+        "entry_digest": "7c1f383665cb2e082bf77dfce1e4905758ef212264088d617d69e59e12b37939",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/blog/v4-3-2-release.mdx",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "2d49b04b5406b7b3f9448100fd0e724e80a098c7f80db36fe574775939954a3f",
+        "entry_digest": "093060a8c482529a2ad1c1b52b93425bb5464cad3ed5737ccf04dc834677b046",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/blog/welcome.mdx",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "4117ed5dfb4dcef9ba3efac7166659b07810705c7fe1dd6ce8296828eabc9a90",
+        "entry_digest": "56724c607bd6da2163adc412372264b32fb1b64568be62e6e35771761b528aff",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/config.ts",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "314f829be1f4d8562225d956f61a9f348488717f84b11bcd708ebeb9f15b57e8",
+        "entry_digest": "d30eb543453bc4078898f44e55f04f3e0d697d14dc4f91ed58935895f6ab0231",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/architecture.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "48c5f9e8f7570a63c00bb62c9d31dd7caf52a95a77f1ba71299ce3f3efa553ea",
+        "entry_digest": "83855fb165e5d73d02e303c9554393e75f6c7570d08539cc03951972a8f6f5f2",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/cli.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "38fccfb29ca08a0095d29b03a878c0e96929903cd54735b1e7a1c593fd6b1380",
+        "entry_digest": "3fdabd87d3c92a7265ae64f5ded90f1151f8d3e2d3663c9db1da70fd0fcc0138",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/companion-files.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "aaa99b4c625e0a903a6da534f28e69a724774756ffd5853a9824dc1f50dae80b",
+        "entry_digest": "ad5b336ed3d48ff0fae2ee4a011484e6fe9a7b47349d6ecbb94de8040ce0b233",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/comparisons/adversarial-proof.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "dd651bb94bcba2f727ceef27e6eb53386f685142e9e9380f65db47ff61d017b0",
+        "entry_digest": "ef4fa9dd5f36b730b3d7b741087b22fac13234b2b941624eaba2c12470896d46",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/comparisons/bmad.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "2610899ac26a07cd5ecf08e72caf4ac4b57979f4dc7f0e09ef8ff5e4bcbdfc30",
+        "entry_digest": "e64badcbc9dfb8a3520773aff451dc000c21bc5082350e926ea2ba12da47e198",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/comparisons/openspec.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "6efe3eae37e10670f634d317b5157079c832d6fd5bb57791c28768c305b715d6",
+        "entry_digest": "89740c23a88fa96c87c53157d1b6aaad43cb2d73afdae7acfeb7fa87baf66379",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/comparisons/spec-kit.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "4227d3b1566f3c800bb8a5dbf6537bf8a18e36b974fe853f4b6b16ff27fb3d80",
+        "entry_digest": "b8deecb05012f61d2b019b4f0eaf80074625567af12418fc3953ba15b5fcf5e9",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/comparisons/using-together.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "f0f6d00c95d83e8f6e8dc28ccc9d713cb17418ed81263b250ec3f914a2e682c6",
+        "entry_digest": "97a82d073d7c228b36474c8767bce71b290ee698d3e7220d7586c812fc7f3ac4",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/configuration.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "d65603feb7248f02ac365d014508eaa793088790b1e5ef15864651f241769379",
+        "entry_digest": "9cd901626cce8934a1cce46f2dcf914bcc0ffa678d5ba851c1b85d445f2463b7",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/cross-project-refs.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "e0e97f76e77324dc515de9d485aac0e06df165c5d2d36b301281836da983f3ee",
+        "entry_digest": "01021c17c90d03885ad6b26675f51ed61147913b3d9df48b3b981ceb5d7d3af4",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/deltas.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "57a07829bdb0be911007d3c0c0255e5fbd7209c5f234b4841c61ef9a0d585b27",
+        "entry_digest": "84f05756aac768d1d46b65b1204cb6830a2d7c25e7a7d0476c44c187c8bd648b",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/github-import-security.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "30536f514b098b2b969567cfa74064718def2f98a3f58e8c21d5366a91a31375",
+        "entry_digest": "ee979717c9b6fb52181cac74d225526f7090f6c329b863d5de63255baeeda614",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/index.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "2fef847b1b790aa0ca3f444d9a7074ab12fd1b4b53ec27c006a1c6ded31a15f8",
+        "entry_digest": "46112d4de3fa850383f976d380ecb1eea24db957335e484d6c99562cb5a78903",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/integrations/ai-agents.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "ec2336c0a62e9823accf7f730f9b1cec85b20589a17d702380c044e1c946a6b4",
+        "entry_digest": "58f21e9f68a1a18f03543f79f32c8d557183b7e5fc93ea52c7132f18845da9cb",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/integrations/github-action.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "5bae0ba7f11509d338dbbbd4ebb188d547544225ac6d84c8010eadd90b111e69",
+        "entry_digest": "9e5c7c73f07cbd1b47072026e2b07ec9c616c33a241674e49f152bf51edd02eb",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/integrations/vscode-extension.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "29134cca14f1e5319317a06200c9daf628515b8114119ee27a66b8718013e48f",
+        "entry_digest": "134d6f6ae5fcae3c99ce31c635e13b8e0aea4ce34775f53beffee88d598e9f2c",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/mcp-security.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "ca1e08d4cca70e72d8827a4363d4b8e75d43e90c02e5bdd32fd264176ebbedda",
+        "entry_digest": "0402c3b95324d8546c7f5e7fa7d187d3c1a7f5376df8ebe6af9abad74f0e8c08",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/quickstart.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "fa981c931c2232a585bceaf6fc8e53ef1a5b930cef34496106c08a63de6e5947",
+        "entry_digest": "8759f92db725e7ad7d5590d2bcddcf0f40e46f1b7b8793d7061e80b8815c768f",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/spec-format.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "1738e125de5d840e3dab02380100bd5bed6cd1acda228f85e51f4a6ebad61ae1",
+        "entry_digest": "92c9d5b091398d77f418f56aeba18cc6c00d2b2461c07470bb7d9ea8692258d7",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/why-specsync.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "324717dff3c16173c7066ea912075c6794df294fad68f6c0cc9fb5383003a74b",
+        "entry_digest": "87babc18afd076dd43c22834bc2b88a6b671e07f059844ab496575dd6299a9ff",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/docs/workflow.md",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "6837f2553f913fc7775943ed98c2a1e3d5e4544790c1c245f2c896705c580787",
+        "entry_digest": "045aa06cd0e2580aead23265e75eb1140696e8fbc629fffc86bfff4532545074",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/examples/ci-gate.mdx",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "820e7bf93a7019ccec19015c73c313fe361987b002baffea1bb6fb82442c09e9",
+        "entry_digest": "6cfa68728d37e55f6a03ca013da8a3f1f91a49b87b28c9125be036767052bab0",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/examples/polyglot.mdx",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "b888fc18fe65f3c8b6a4e4b6e37f2023748a9f568a0a139e594851885f3280cd",
+        "entry_digest": "13c5caae8d3fc6274adedaa9a17ee2b3d060e52e2cd6adbb7ff71e57490db204",
+        "owners": [
+          "@exact:delivery"
+        ]
+      },
+      {
+        "path": "site/src/content/examples/rust-workspace.mdx",
+        "kind": "file",
+        "mode": 33188,
+        "payload_digest": "e4725ad7e0e83c05dfc58b590525f533cd29162c0d6e6d86b6ca2ed3c0e2a6a5",
+        "entry_digest": "b236dcebdca55e7d88bb438b5f1973e15c6c7bb2092cc33c009a2ae99f7f5f7a",
+        "owners": [
+          "@exact:delivery"
+        ]
+      }
+    ]
+  },
+  "passed": true,
+  "commands": [
+    {
+      "command": "specsync check (no spec in scope)",
+      "success": true,
+      "exit_code": 0
+    }
+  ],
+  "requirement_ids": []
+}

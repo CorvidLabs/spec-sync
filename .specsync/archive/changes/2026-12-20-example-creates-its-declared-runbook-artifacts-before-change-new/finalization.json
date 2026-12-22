@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "example-creates-its-declared-runbook-artifacts-before-change-new",
+  "implementation_commit": "8b76776bf6a17c856bd2b551dd16c6efa4f9260b",
+  "implementation_tree": "f4385f7c7e90b8bafa0920d19be50d8bd9ee0c76",
+  "contract_digest": "d1cef4d61eb3bc74c73bc0e36f7153726371927e1f31ce45e893bbfa417a9399",
+  "workspace_digest": "439f56e084f96568834be9fb9cec940016d8899dac1a9f064a93ff2093f45d20",
+  "closing_digest": "4dd612b7cf6787f1f8333a7ca8141e9f1b98789897baddd4758c69292c5f0416",
+  "review_digest": "fec7711c98200fe46a537316cd029dab4e3ca04f55e8eea59586c4205ce8ffad",
+  "finalization_digest": "aa299c45ed2f83e6de838e7ad452e8cbfea695f9b5cf6825ddb7786bbc8f7ee9",
+  "timestamp": 1797788833
+}

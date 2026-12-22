@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "workflow_version": 3,
+  "workflow_origin_version": 2,
+  "id": "prepare-specsync-6-4-3-package-metadata-and-release-handoff",
+  "slug": "prepare-specsync-6-4-3-package-metadata-and-release-handoff",
+  "title": "Prepare SpecSync 6.4.3 package metadata and release handoff",
+  "description": "Prepare SpecSync 6.4.3 package metadata and release handoff",
+  "kind": "operations",
+  "state": "accepted",
+  "canonical_applied": true,
+  "base_commit": "ba87fbfa65967825018dbcf09a032ba7a2aa8176",
+  "created_at": 1797269997,
+  "updated_at": 1797289668,
+  "affected_specs": [],
+  "affected_paths": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "CHANGELOG.md",
+    "README.md",
+    ".github/workflows/ci.yml",
+    ".github/workflows/trust.yml",
+    ".github/scripts/test-validate-release-candidate.py",
+    "site/src/content/",
+    "docs/releases/6.4.3.md"
+  ],
+  "no_spec_change": true,
+  "no_spec_change_rationale": "The patch release packages fixes already merged on main. It changes version metadata, Action example pins, the changelog, and the release-candidate validator fixtures. It does not change a canonical spec. The published Action default stays 6.4.2 until that binary exists.",
+  "acceptance_criteria": [
+    "Cargo metadata and the self-built CI and Trust pins select 6.4.3. Action examples name 6.4.3. The published Action default stays 6.4.2. The changelog names the check speedup and the frontmatter memo bound. docs/releases/6.4.3.md says this version is not published and lists qualify, promote, and the later Action-default move. The version validator and its published-default tests pass on this revision."
+  ],
+  "selected_artifacts": [
+    "context",
+    "plan",
+    "testing",
+    "design",
+    "tasks"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "public_contract": "no"
+  }
+}

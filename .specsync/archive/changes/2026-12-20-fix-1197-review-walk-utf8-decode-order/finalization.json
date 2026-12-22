@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "fix-1197-review-walk-utf8-decode-order",
+  "implementation_commit": "39a8a916d68094dba3066b60ad86a9cebea2100b",
+  "implementation_tree": "ba536dc29a9414ff650f22d35aca69f7921e902c",
+  "contract_digest": "bd3fae7f92c77b3c54ad04a8781801bcc720d4cdc06f1ea26814c16877550be3",
+  "workspace_digest": "23a84b4d3f292d1d65200bca3589724c06a2e4ad3aadf7dc8463c18a196d9d24",
+  "closing_digest": "131f82cb1acf5617e8fde05224226edbc28c7560b6e3432496a31d774ac1726b",
+  "review_digest": "11d7b12a2ec72ca28cbc4ae719ec9f12173adf22a0dcf0bcb69ff57e85011fbb",
+  "finalization_digest": "92e8fbc9cd59d31c00e5353901a6264b5e939f4666ed02fa2e286f8735cda90e",
+  "timestamp": 1797802780
+}

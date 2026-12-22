@@ -92,7 +92,8 @@ pub fn cmd_change(root: &Path, action: ChangeAction, format: OutputFormat, stric
             artifacts,
             no_spec_change,
             rationale,
-        } => ChangeKind::parse(&kind)
+        } => change::refuse_affected_paths_that_are_not_paths(root, &paths)
+            .and_then(|()| ChangeKind::parse(&kind))
             .and_then(|kind| {
                 change::create_change(
                     root,
@@ -261,6 +262,9 @@ pub fn cmd_change(root: &Path, action: ChangeAction, format: OutputFormat, stric
             recorded_by,
             dry_run,
         } => {
+            // REQ-cmd-change-048 AC4: prose-looking affected_paths entries warn
+            // at approve output, before the approval's own outcome.
+            warn_prose_affected_paths(root, &id, format);
             let relayed = change::relayed_decision(
                 // The re-run keeps every flag that changes what is recorded (#900 review).
                 &format!(
@@ -634,6 +638,9 @@ pub fn cmd_change(root: &Path, action: ChangeAction, format: OutputFormat, stric
             if push && !commit {
                 Err("--push requires --commit".to_string())
             } else {
+                if let Some(warning_id) = id.clone().or_else(|| change::active_change_id(root)) {
+                    warn_prose_affected_paths(root, &warning_id, format);
+                }
                 run_checked_commit(root, id.as_deref(), strict, push, allow_loss, format)
             }
         }
@@ -642,6 +649,11 @@ pub fn cmd_change(root: &Path, action: ChangeAction, format: OutputFormat, stric
             let display_id = id.clone().unwrap_or_else(|| "open change".into());
             if !matches!(format, OutputFormat::Json) {
                 println!("Checking {display_id}…");
+            }
+            // REQ-cmd-change-048 AC4: prose-looking affected_paths entries warn
+            // at check output, before the verification's own outcome.
+            if let Some(warning_id) = id.clone().or_else(|| change::active_change_id(root)) {
+                warn_prose_affected_paths(root, &warning_id, format);
             }
             let verification = if allow_loss.is_none() {
                 if strict {
@@ -1306,13 +1318,16 @@ fn print_mutation_record(
 const VERIFICATION_IGNORED_NOTE: &str = "SpecSync cannot tell whether project tests or CI read files under these prefixes; edits there do not stale verification.";
 
 /// Text lines disclosing a non-empty `verification_ignored_paths` list; none when it is absent,
-/// empty or invalid (an invalid list is the next action instead). REQ-cmd-change-024.
+/// empty or invalid (an invalid list is the next action instead). Both lines print from the one
+/// shared list, so the review ignore-set is visibly equal to the verification one
+/// (REQ-cmd-change-024, REQ-cmd-change-050).
 fn verification_ignored_lines(entries: &[String]) -> Vec<String> {
     if entries.is_empty() {
         return Vec::new();
     }
     vec![
         format!("  Verification ignores: {}", entries.join(", ")),
+        format!("  Review ignores: {}", entries.join(", ")),
         format!("    note: {VERIFICATION_IGNORED_NOTE}"),
     ]
 }
@@ -1530,6 +1545,29 @@ fn ensure_text_correction_ledger_valid(root: &Path, record: &ChangeRecord) -> Re
 /// `SPECSYNC_SHIP_LOCAL_GUIDANCE=1`.
 fn ship_status_report(root: &Path, record: &ChangeRecord) -> Result<serde_json::Value, String> {
     ship_status_report_with_lost_requirements(root, record).map(|(report, _)| report)
+}
+
+/// REQ-cmd-change-048 AC4: a prose-looking `affected_paths` entry names itself
+/// as a warning at `change approve` and `change check` output. Warning only —
+/// never a refusal — and printed before the command's own outcome, so the
+/// warning shows even when the command then refuses the change. In JSON mode
+/// the warning goes to stderr, keeping the JSON document on stdout the only
+/// thing there. A record that cannot load draws no warning: the command's own
+/// refusal already names it.
+fn warn_prose_affected_paths(root: &Path, id: &str, format: OutputFormat) {
+    let Ok(record) = change::load_change(root, id) else {
+        return;
+    };
+    for entry in &record.affected_paths {
+        if change::affected_paths_entry_looks_like_prose(entry) {
+            let warning = change::affected_paths_prose_warning(entry);
+            if matches!(format, OutputFormat::Json) {
+                eprintln!("{warning}");
+            } else {
+                println!("warning: {warning}");
+            }
+        }
+    }
 }
 
 fn ship_status_report_with_lost_requirements(
@@ -1809,6 +1847,22 @@ fn ship_status_report_with_lost_requirements(
     let archive_order = archive_order_hold(root, record);
     if let Some((sentence, _)) = &archive_order {
         blockers.push(sentence.clone());
+    }
+
+    // REQ-cmd-change-049: ship-status runs the very comparison `change audit
+    // --strict` runs — meaningful changed paths against the active changes'
+    // affected_paths — through the one shared implementation, so readiness
+    // never says "ready to finalize" while audit would refuse the delivery.
+    // A terminal change is already out of the delivery's hands and gains no
+    // new blocker; on pass, nothing changes in ship-status output.
+    if !matches!(record.state, ChangeState::Archived | ChangeState::Retired) {
+        match change::meaningful_paths_coverage_blocker(root) {
+            Ok(Some(sentence)) => blockers.push(sentence),
+            Ok(None) => {}
+            Err(error) => blockers.push(format!(
+                "the meaningful-paths coverage comparison could not run ({error}); finalize would not either"
+            )),
+        }
     }
 
     // #689: readiness is a CONTENT question, not a history one. The rest of this module settled
@@ -2219,13 +2273,31 @@ fn archive_sentence_without_command(sentence: &str) -> String {
     }
 }
 
-/// The sentence the Archive check prints. Empty means every change is archived.
+/// The zero-workspace sentence (#1184): a pull request that holds no change
+/// workspace is not told its changes are archived, which would claim work that
+/// never existed. `.github/scripts/archive-readiness.sh` prints the same words.
+const NO_CHANGE_WORKSPACE_SENTENCE: &str = "No SpecSync change workspace on this pull request. If it changes product code, consider whether it needs a change; docs and CI-only pull requests are fine.";
+
+/// The carried-archive sentence (#1191): the pull request's diff adds
+/// `.specsync/archive/` files and no workspace is open, so the change was
+/// carried and shipped — the empty workspace is the archive tip, and advice to
+/// add a change would claim work that demonstrably existed.
+/// `.github/scripts/archive-readiness.sh` prints the same words.
+const CARRIED_ARCHIVE_SENTENCE: &str = "A SpecSync change was carried and archived by this pull request (.specsync/archive/) — nothing to add.";
+
+/// The sentence the Archive check prints. No open candidates means the pull
+/// request holds no change workspace at all (#1184): `carried_archive` tells
+/// the two cases apart — a diff that adds `.specsync/archive/` files carried a
+/// change and archived it (#1191), otherwise the pull request never had one.
 ///
 /// The same words are in `.github/scripts/archive-readiness.sh`.
-fn pull_request_archive_sentence(open: &[ArchiveCandidate]) -> String {
+fn pull_request_archive_sentence(open: &[ArchiveCandidate], carried_archive: bool) -> String {
     if open.is_empty() {
-        return "All changes are archived. Ready to merge when the other checks are green."
-            .to_string();
+        return if carried_archive {
+            CARRIED_ARCHIVE_SENTENCE.to_string()
+        } else {
+            NO_CHANGE_WORKSPACE_SENTENCE.to_string()
+        };
     }
     let ordered = ordered_open(open);
     let first = &ordered[0];
@@ -2268,7 +2340,9 @@ fn archive_order_hold(root: &Path, record: &ChangeRecord) -> Option<(String, Str
     }
     let command = archive_command(first);
     Some((
-        pull_request_archive_sentence(&open),
+        // The carried-archive branch needs an empty candidate list, and this
+        // function returned `None` above when none is open.
+        pull_request_archive_sentence(&open, false),
         format!("run `{command}`"),
     ))
 }
@@ -2351,9 +2425,95 @@ fn archive_candidate_can_ship(root: &Path, record: &ChangeRecord, dir: &Path) ->
 }
 
 fn pull_request_sentence(root: &Path) -> Result<String, String> {
-    Ok(pull_request_archive_sentence(&open_archive_candidates(
+    let open = open_archive_candidates(root)?;
+    let carried_archive = pull_request_adds_archive_files(root);
+    Ok(pull_request_archive_sentence(&open, carried_archive))
+}
+
+/// Whether the Archive gate's sentence says the pull request holds no open
+/// change workspace: the zero-workspace sentence (#1184) or the
+/// carried-archive sentence (#1191). After `ship` archives the change the
+/// workspace is empty and the diff adds `.specsync/archive/` files, so
+/// `pull_request_sentence` returns the carried sentence; `change pr` and
+/// `change ship` substitute their own next-step guidance for either "nothing
+/// open here" sentence (#1200's blocking finding).
+fn is_no_open_workspace_sentence(sentence: &str) -> bool {
+    sentence.starts_with(NO_CHANGE_WORKSPACE_SENTENCE)
+        || sentence.starts_with(CARRIED_ARCHIVE_SENTENCE)
+}
+
+/// The remote default branch ref `.github/scripts/archive-readiness.sh` diffs
+/// against (its `remote_default_ref`): `origin/HEAD` when it resolves, else
+/// `origin/main`, else `origin/master`. `None` when Git cannot answer — as in
+/// a checkout with no remote — and no pull-request claim can be made.
+fn remote_default_ref(root: &Path) -> Option<String> {
+    if let Ok(text) = git_output_text(
         root,
-    )?))
+        &["symbolic-ref", "--short", "refs/remotes/origin/HEAD"],
+    ) {
+        let reference = text.trim();
+        if !reference.is_empty() {
+            return Some(reference.to_string());
+        }
+    }
+    for candidate in ["origin/main", "origin/master"] {
+        if git_rev_parse(root, candidate).is_ok() {
+            return Some(candidate.to_string());
+        }
+    }
+    None
+}
+
+/// The ref the #1191 diff runs against (#1200): the remote default branch
+/// when Git can name it, else the pull request's base ref. GitHub sets
+/// `GITHUB_BASE_REF` for every `pull_request*` event, and
+/// `pull_request_diff_base` already honors it; a shallow checkout of a
+/// non-main/master base (e.g. `trunk`) has no `origin/HEAD`, `origin/main`,
+/// or `origin/master`, so without the fallback an archive-adding pull request
+/// would be misread as a zero-change one. An unset or unfetchable base still
+/// answers `None`: an unprovable claim gets no new sentence. The #902
+/// `archived_upstream` test keeps the narrower remote-default ref on purpose.
+/// `.github/scripts/archive-readiness.sh` mirrors this in its
+/// `pull_request_diff_reference`.
+fn pull_request_diff_reference(root: &Path) -> Option<String> {
+    if let Some(reference) = remote_default_ref(root) {
+        return Some(reference);
+    }
+    let branch = std::env::var("GITHUB_BASE_REF").ok()?;
+    let branch = branch.trim();
+    if branch.is_empty() {
+        return None;
+    }
+    let candidate = format!("origin/{branch}");
+    git_rev_parse(root, &candidate).ok()?;
+    Some(candidate)
+}
+
+/// Whether this pull request's diff adds files under `.specsync/archive/`
+/// (#1191). A change the pull request carried and shipped ends as an archive
+/// package in the diff and an empty `.specsync/changes/`: the archive tip. The
+/// three-dot diff against the pull request's diff base
+/// (`pull_request_diff_reference`) is the pull request's diff; without a
+/// visible base ref, or when Git cannot answer, the answer is `false` — an
+/// unprovable claim gets no new sentence.
+fn pull_request_adds_archive_files(root: &Path) -> bool {
+    let Some(reference) = pull_request_diff_reference(root) else {
+        return false;
+    };
+    let Ok(listing) = git_output_text(
+        root,
+        &[
+            "diff",
+            "--name-only",
+            "--diff-filter=A",
+            &format!("{reference}...HEAD"),
+            "--",
+            ".specsync/archive/",
+        ],
+    ) else {
+        return false;
+    };
+    !listing.trim().is_empty()
 }
 
 fn ship_next_action(
@@ -3051,7 +3211,7 @@ fn run_prepare_pr(root: &Path, id: Option<&str>, format: OutputFormat) -> Result
     push_current_branch(root)?;
     let url = ensure_pull_request(root, &record.title, &record.description)?;
     let sentence = pull_request_sentence(root)?;
-    let next = if sentence.starts_with("All changes are archived") {
+    let next = if is_no_open_workspace_sentence(&sentence) {
         pull_request_ready_next().to_string()
     } else {
         sentence
@@ -3350,7 +3510,9 @@ fn run_ship(
     }
 
     let open = open_archive_candidates(root)?;
-    let before = pull_request_archive_sentence(&open);
+    // `before` is only read when another change is open; the carried-archive
+    // branch needs an empty list.
+    let before = pull_request_archive_sentence(&open, false);
     let first_id = ordered_archive_id(&open);
     if first_id.as_deref() != Some(record.id.as_str()) && !open.is_empty() {
         // One document. Printing here and returning Err made JSON mode emit two.
@@ -3453,7 +3615,7 @@ fn run_ship(
     }
 
     let after = pull_request_sentence(root)?;
-    let next = if after.starts_with("All changes are archived") {
+    let next = if is_no_open_workspace_sentence(&after) {
         ship_next_action(
             push,
             wait,
@@ -4354,6 +4516,11 @@ if the floor call is removed from this function"
 
     fn draft_fixture(root: &Path) -> ChangeRecord {
         change::write_default_policy(root, Vec::new()).expect("write default policy");
+        // fix-1190: the affected path this draft declares is a real file, so
+        // the approval's affected-paths shape check passes. The content is
+        // byte-identical to `git_project_fixture`'s README, so a caller that
+        // already committed one sees no change.
+        fs::write(root.join("README.md"), "# fixture\n").unwrap();
         change::create_change(
             root,
             CreateChangeRequest {
@@ -4435,6 +4602,13 @@ if the floor call is removed from this function"
         fs::write(root.join("src/billing/charge.ts"), "const rate = 1;\n").unwrap();
         git_in(root, &["add", "."]);
         git_in(root, &["commit", "-m", "billing"]);
+        // fix-1190: the scope this change declares is a real path — an existing
+        // directory the trailing-slash entry allows — so the approval's
+        // affected-paths shape check passes for whatever scope a caller
+        // declares (`.github/scripts/` in the reserved-delivery test). Git does
+        // not track an empty directory; the `extra` delivery files still land
+        // in the implement commit below, as they always did.
+        fs::create_dir_all(root.join(scope)).unwrap();
         let record = change::create_change(
             root,
             CreateChangeRequest {
@@ -5432,6 +5606,107 @@ if the floor call is removed from this function"
         assert!(
             leftovers.is_empty(),
             "only the strays and runtime files may remain outside history: {leftovers:?}"
+        );
+    }
+
+    /// DISCRIMINATOR for #1180: `change check --commit` on an approved change missing requirement
+    /// evidence in `testing.md` must refuse before materializing canonical specs, creating
+    /// `specs/<module>/history/<id>.md`, or flipping `canonical_applied` to `true`.
+    #[test]
+    fn check_commit_refusing_missing_requirement_evidence_leaves_tree_unmaterialized() {
+        let temp = TempDir::new().expect("temp project");
+        let root = temp.path();
+        git_project_fixture(root);
+        change::write_default_policy(root, Vec::new()).expect("write default policy");
+        fs::create_dir_all(root.join("src")).unwrap();
+        fs::create_dir_all(root.join("specs/auth")).unwrap();
+        fs::write(root.join("src/auth.rs"), "pub fn authenticate() {}\n").unwrap();
+        fs::write(
+            root.join("specs/auth/auth.spec.md"),
+            "---\nmodule: auth\nversion: 1.0.0\nstatus: stable\nfiles:\n  - src/auth.rs\n---\n\n# Auth\n\n## Purpose\n\nAuth.\n\n## Public API\n\n| Export | Description |\n|--------|-------------|\n| `authenticate` | Authenticates a user. |\n\n## Invariants\n\nStable.\n\n## Behavioral Examples\n\nWorks.\n\n## Error Cases\n\nNone.\n\n## Dependencies\n\nNone.\n\n## Change Log\n\n| Date | Change |\n|------|--------|\n| 2026-01-01 | Initial |\n",
+        )
+        .unwrap();
+        let requirements_path = root.join("specs/auth/requirements.md");
+        let requirements_before = "# Auth Requirements\n\n### REQ-auth-001\n\nExisting.\n";
+        fs::write(&requirements_path, requirements_before).unwrap();
+
+        let record = change::create_change(
+            root,
+            CreateChangeRequest {
+                description: "Add session expiry requirement".into(),
+                kind: ChangeKind::Documentation,
+                affected_specs: vec!["auth".into()],
+                affected_paths: vec!["src/auth.rs".into()],
+                requested_artifacts: Vec::new(),
+                no_spec_change: false,
+                rationale: None,
+            },
+        )
+        .expect("create draft");
+        let id = record.id.clone();
+        fs::write(
+            approved_delta_path(root, &id),
+            "## ADDED\n\n### REQUIREMENT REQ-auth-009\n\nSessions SHALL expire after their bound.\n\nAcceptance Criteria\n- A session older than its bound is refused.\n",
+        )
+        .unwrap();
+        let workspace = root.join(".specsync/changes").join(&id);
+        for entry in fs::read_dir(&workspace).expect("workspace") {
+            let path = entry.expect("entry").path();
+            if path.extension().and_then(|e| e.to_str()) == Some("md")
+                && path.file_name().and_then(|n| n.to_str()) != Some("change.md")
+            {
+                let artifact = path.file_stem().unwrap().to_string_lossy().to_string();
+                fs::write(
+                    &path,
+                    format!("---\nchange: {id}\nartifact: {artifact}\n---\n\n# {artifact}\n\nFilled by the fixture.\n"),
+                )
+                .expect("fill artifact");
+            }
+        }
+        change::answer_question(
+            root,
+            &id,
+            "acceptance_criteria",
+            "A session older than its bound is refused.",
+        )
+        .expect("answer acceptance_criteria");
+        change::answer_question(root, &id, "public_contract", "no")
+            .expect("answer public_contract");
+        change::answer_question(root, &id, "architecture_risk", "no")
+            .expect("answer architecture_risk");
+        change::approve_definition(root, &id, Some("Reviewer".into()), None).expect("approve");
+        // Leave `testing.md` without a `REQ-auth-009` evidence row.
+        let loaded = change::load_change(root, &id).expect("load approved");
+        assert_eq!(loaded.state, ChangeState::Approved);
+        assert!(!loaded.canonical_applied);
+        let head_before = git_rev_parse(root, "HEAD").expect("head before");
+
+        let error = run_checked_commit(root, Some(&id), false, false, None, OutputFormat::Json)
+            .expect_err("missing requirement evidence must refuse check --commit");
+        assert!(
+            error.contains("no requirement evidence for REQ-auth-009"),
+            "expected missing requirement evidence refusal for REQ-auth-009"
+        );
+        assert_eq!(
+            fs::read_to_string(&requirements_path).unwrap(),
+            requirements_before,
+            "refused check --commit must not modify specs/auth/requirements.md"
+        );
+        assert!(
+            !root.join(format!("specs/auth/history/{id}.md")).exists(),
+            "refused check --commit must not create specs/auth/history/{id}.md"
+        );
+        let after = change::load_change(root, &id).expect("load after refusal");
+        assert!(!after.canonical_applied);
+        assert_eq!(after.state, ChangeState::Approved);
+        assert_eq!(
+            git_rev_parse(root, "HEAD").expect("head after"),
+            head_before,
+            "refused check --commit must not create any commit"
+        );
+        assert!(
+            workspace.join("verification-attempts.json").exists(),
+            "refused check --commit must still record the refused attempt (#847)"
         );
     }
 
@@ -6523,7 +6798,8 @@ if the floor call is removed from this function"
 
     /// DISCRIMINATOR for the non-empty case, CONTROL for the empty one (NEW API: the helper does
     /// not exist on a80748ff; the integration test asserts the same lines through the binary).
-    /// Verifies REQ-cmd-change-024.
+    /// Both lines print from the one shared list (REQ-cmd-change-050).
+    /// Verifies REQ-cmd-change-024 and REQ-cmd-change-050.
     #[test]
     fn status_and_check_text_render_the_list_only_when_non_empty() {
         assert!(verification_ignored_lines(&[]).is_empty());
@@ -6531,6 +6807,7 @@ if the floor call is removed from this function"
             verification_ignored_lines(&[".chough/".to_string(), ".tool/".to_string()]),
             vec![
                 "  Verification ignores: .chough/, .tool/".to_string(),
+                "  Review ignores: .chough/, .tool/".to_string(),
                 format!("    note: {VERIFICATION_IGNORED_NOTE}"),
             ]
         );
@@ -7431,8 +7708,23 @@ fn run_checked_commit(
         change::ensure_working_ledger_keeps_committed_records(root, record)?;
     }
 
+    let was_unmaterialized = ledger_target
+        .as_ref()
+        .is_some_and(|record| !record.canonical_applied);
+
     // First pass: materialize the approved delta and verify the working tree.
-    verify("Checking (1/2): verifying the materialized tree…")?;
+    if let Err(error) = verify("Checking (1/2): verifying the materialized tree…") {
+        if was_unmaterialized
+            && let Some(target) = &ledger_target
+            && change::load_change(root, &target.id).is_ok_and(|record| record.canonical_applied)
+        {
+            return Err(format!(
+                "{error}\nnote: materialization already wrote the canonical spec delta for {} into the working tree before verification failed; inspect `git status`, fix the failure, then re-run `specsync change check {} --commit`",
+                target.id, target.id
+            ));
+        }
+        return Err(error);
+    }
 
     let resolved = match id.map(str::to_string) {
         Some(id) => id,
@@ -7885,10 +8177,60 @@ mod ship_next_action_tests {
             next,
             "Push this archive, wait until the checks are green, then merge the pull request."
         );
-        assert!(!pull_request_archive_sentence(&[]).contains("not finished"));
+        assert!(!pull_request_archive_sentence(&[], false).contains("not finished"));
         assert_eq!(
-            pull_request_archive_sentence(&[]),
-            "All changes are archived. Ready to merge when the other checks are green."
+            pull_request_archive_sentence(&[], false),
+            "No SpecSync change workspace on this pull request. If it changes product code, consider whether it needs a change; docs and CI-only pull requests are fine."
+        );
+    }
+
+    #[test]
+    fn zero_change_workspaces_is_reported_distinctly_from_all_archived() {
+        // #1184: the all-archived sentence reads as if the pull request carried
+        // changes and they were archived. A pull request that holds no change
+        // workspace at all gets its own sentence — the same words
+        // .github/scripts/archive-readiness.sh prints — and the gate still passes.
+        let sentence = pull_request_archive_sentence(&[], false);
+        assert_eq!(
+            sentence,
+            "No SpecSync change workspace on this pull request. If it changes product code, consider whether it needs a change; docs and CI-only pull requests are fine."
+        );
+        assert!(!sentence.contains("All changes are archived"), "{sentence}");
+        assert!(!sentence.contains("not finished"), "{sentence}");
+    }
+
+    #[test]
+    fn a_carried_archive_pull_request_gets_its_own_sentence() {
+        // #1191: the pull request's diff adds `.specsync/archive/` files and no
+        // workspace is left. The gate names the carried archive; the
+        // add-a-change advice would claim a change that demonstrably existed.
+        // The same words .github/scripts/archive-readiness.sh prints.
+        let sentence = pull_request_archive_sentence(&[], true);
+        assert_eq!(
+            sentence,
+            "A SpecSync change was carried and archived by this pull request (.specsync/archive/) — nothing to add."
+        );
+        assert!(
+            !sentence.contains("consider whether it needs a change"),
+            "{sentence}"
+        );
+        assert!(!sentence.contains("All changes are archived"), "{sentence}");
+        assert!(!sentence.contains("not finished"), "{sentence}");
+    }
+
+    #[test]
+    fn the_no_open_workspace_matcher_covers_both_gate_sentences() {
+        // #1200's blocking finding: `change pr` and `change ship` decide by
+        // this matcher whether to substitute their own next-step guidance.
+        // After ship archives, the sentence is the carried one and the
+        // guidance must still fire; a still-open pull request must not match.
+        assert!(is_no_open_workspace_sentence(NO_CHANGE_WORKSPACE_SENTENCE));
+        assert!(is_no_open_workspace_sentence(CARRIED_ARCHIVE_SENTENCE));
+        assert!(
+            !is_no_open_workspace_sentence(
+                "This pull request is not finished. `x` is still open. Run `specsync change status x`."
+            ),
+            "an open change must keep the gate's sentence as the next step"
         );
     }
 
@@ -7916,7 +8258,7 @@ mod ship_next_action_tests {
                 ship: true,
             },
         ];
-        let sentence = pull_request_archive_sentence(&open);
+        let sentence = pull_request_archive_sentence(&open, false);
         assert!(
             sentence
                 .starts_with("This pull request is not finished. Archive `zebra-feature` first."),
@@ -7940,7 +8282,7 @@ mod ship_next_action_tests {
                 ship: false,
             },
         ];
-        let sentence = pull_request_archive_sentence(&open);
+        let sentence = pull_request_archive_sentence(&open, false);
         assert!(
             sentence.contains("Archive `sooner-accept` first"),
             "{sentence}"

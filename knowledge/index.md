@@ -24,16 +24,16 @@ changes. Changes archived before the journal began are in [.specsync/archive/cha
 
 Newest posts:
 
-- [Cover, as a second no-spec-change change in the 6.4.1 PR](journal/2026-11-20-cover-as-a-second-no-spec-change-change-in-the-6-4-1-pr.md) (2026-11-20, shipped)
-- [6.4.1: close the 14 low items left after GHSA-7q5v-8jcc-rx54](journal/2026-11-20-6-4-1-close-the-14-low-items-left-after-ghsa-7q5v-8jcc-rx54.md) (2026-11-20, shipped)
-- [hooks install, uninstall and status name the path and reason when a…](journal/2026-11-20-hooks-install-uninstall-and-status-name-the-path-and-reason.md) (2026-11-20, shipped)
-- [Every walk of a configured folder goes through the confined walk](journal/2026-11-20-every-walk-of-a-configured-folder-goes-through-the-confined.md) (2026-11-20, shipped)
-- [SpecSync keeps its cache](journal/2026-11-20-specsync-keeps-its-cache.md) (2026-11-20, shipped)
-- [SpecSync's hash cache](journal/2026-11-20-specsync-s-hash-cache.md) (2026-11-20, shipped)
-- [Writes, reads and caches a repository can steer stay inside its Git…](journal/2026-11-20-writes-reads-and-caches-a-repository-can-steer-stay-inside-its.md) (2026-11-20, shipped)
-- [SpecSync 6.4.0 release preparation on main](journal/2026-11-20-specsync-6-4-0-release-preparation-on-main.md) (2026-11-20, shipped)
-- [Journals SpecSync did not write are never replayed](journal/2026-11-19-journals-specsync-did-not-write-are-never-replayed.md) (2026-11-19, shipped)
-- [specsync change approve \<id\> --dry-run runs the approval's own checks](journal/2026-11-19-specsync-change-approve-id-dry-run-runs-the-approval-s-own.md) (2026-11-19, shipped)
+- [specsync 6.5.0 published: tag v6.5.0 at 6520d4fa, crates.io, GitHub release, isolated install verified (Leif 'Approve 6.5.0' 21:39:37 MT via t1x6)](journal/2026-12-21-specsync-6-5-0-published-tag-v6-5-0-at-6520d4fa-crates-io.md) (2026-12-21, shipped)
+- [Leif's batch (~13:40 MT via t1x6): approve+ship the three wave-2 review-fix changes; glyph CI approved as packeted; #1168 close as superseded; #1169 ask Gaspar; #1171 stays open](journal/2026-12-20-leif-s-batch-13-40-mt-via-t1x6-approve-ship-the-three-wave-2.md) (2026-12-20, intent)
+- [Fix spec-sync #1191](journal/2026-12-20-fix-spec-sync-1191.md) (2026-12-20, shipped)
+- [Fix 1190: affected_paths must be real paths](journal/2026-12-20-fix-1190-affected-paths-must-be-real-paths.md) (2026-12-20, shipped)
+- [Leif's fix-1193 review + ship decision (Add-REQ-046 lineage)](journal/2026-12-20-leif-s-fix-1193-review-ship-decision-add-req-046-lineage.md) (2026-12-20, learned)
+- [Waiver extension: specs/change/history/fix-1193.md fragment (Leif's Add-REQ-046 answer)](journal/2026-12-20-waiver-extension-specs-change-history-fix-1193-md-fragment.md) (2026-12-20, learned)
+- [Leif waives fix-1190's four path findings](journal/2026-12-20-leif-waives-fix-1190-s-four-path-findings.md) (2026-12-20, learned)
+- [Leif waives fix-1193's path findings (changelog.d, fragment, case-links)](journal/2026-12-20-leif-waives-fix-1193-s-path-findings-changelog-d-fragment-case.md) (2026-12-20, learned)
+- [2026-12-20-fix-1181-materializing-an-added-requirement-at-the-end-of-a](journal/2026-12-20-fix-1181-materializing-an-added-requirement-at-the-end-of-a.md) (2026-12-20) (no time)
+- [2026-12-20-fix-1184-archive-gate-must-distinguish-zero-change-workspaces](journal/2026-12-20-fix-1184-archive-gate-must-distinguish-zero-change-workspaces.md) (2026-12-20) (no time)
 
 ## Where things live
 
@@ -188,15 +188,15 @@ Each module's lessons stay in its lesson source:
 - agents: [specs/agents/agents.3md](../specs/agents/agents.3md), 7 lessons
 - ai: [specs/ai/ai.3md](../specs/ai/ai.3md), 3 lessons
 - archive: [specs/archive/archive.3md](../specs/archive/archive.3md), 3 lessons
-- change: [specs/change/change.3md](../specs/change/change.3md), 56 lessons
+- change: [specs/change/change.3md](../specs/change/change.3md), 85 lessons
 - changelog: [specs/changelog/changelog.3md](../specs/changelog/changelog.3md), 3 lessons
 - cli: [specs/cli/cli.3md](../specs/cli/cli.3md), 8 lessons
 - cli_args: [specs/cli_args/cli_args.3md](../specs/cli_args/cli_args.3md), 7 lessons
 - cmd_agents: [specs/cmd_agents/cmd_agents.3md](../specs/cmd_agents/cmd_agents.3md), 4 lessons
 - cmd_archive_tasks: [specs/cmd_archive_tasks/cmd_archive_tasks.3md](../specs/cmd_archive_tasks/cmd_archive_tasks.3md), 4 lessons
-- cmd_change: [specs/cmd_change/cmd_change.3md](../specs/cmd_change/cmd_change.3md), 15 lessons
+- cmd_change: [specs/cmd_change/cmd_change.3md](../specs/cmd_change/cmd_change.3md), 19 lessons
 - cmd_changelog: [specs/cmd_changelog/cmd_changelog.3md](../specs/cmd_changelog/cmd_changelog.3md), 4 lessons
-- cmd_check: [specs/cmd_check/cmd_check.3md](../specs/cmd_check/cmd_check.3md), 6 lessons
+- cmd_check: [specs/cmd_check/cmd_check.3md](../specs/cmd_check/cmd_check.3md), 10 lessons
 - cmd_comment: [specs/cmd_comment/cmd_comment.3md](../specs/cmd_comment/cmd_comment.3md), 5 lessons
 - cmd_compact: [specs/cmd_compact/cmd_compact.3md](../specs/cmd_compact/cmd_compact.3md), 4 lessons
 - cmd_coverage: [specs/cmd_coverage/cmd_coverage.3md](../specs/cmd_coverage/cmd_coverage.3md), 4 lessons
@@ -228,14 +228,14 @@ Each module's lessons stay in its lesson source:
 - exports: [specs/exports/exports.3md](../specs/exports/exports.3md), 4 lessons
 - generator: [specs/generator/generator.3md](../specs/generator/generator.3md), 9 lessons
 - git_utils: [specs/git_utils/git_utils.3md](../specs/git_utils/git_utils.3md), 6 lessons
-- github: [specs/github/github.3md](../specs/github/github.3md), 12 lessons
-- hash_cache: [specs/hash_cache/hash_cache.3md](../specs/hash_cache/hash_cache.3md), 6 lessons
+- github: [specs/github/github.3md](../specs/github/github.3md), 13 lessons
+- hash_cache: [specs/hash_cache/hash_cache.3md](../specs/hash_cache/hash_cache.3md), 7 lessons
 - hooks: [specs/hooks/hooks.3md](../specs/hooks/hooks.3md), 7 lessons
 - ignore: [specs/ignore/ignore.3md](../specs/ignore/ignore.3md), 4 lessons
 - importer: [specs/importer/importer.3md](../specs/importer/importer.3md), 5 lessons
 - manifest: [specs/manifest/manifest.3md](../specs/manifest/manifest.3md), 13 lessons
 - mcp: [specs/mcp/mcp.3md](../specs/mcp/mcp.3md), 5 lessons
-- merge: [specs/merge/merge.3md](../specs/merge/merge.3md), 8 lessons
+- merge: [specs/merge/merge.3md](../specs/merge/merge.3md), 9 lessons
 - output: [specs/output/output.3md](../specs/output/output.3md), 5 lessons
 - parser: [specs/parser/parser.3md](../specs/parser/parser.3md), 4 lessons
 - registry: [specs/registry/registry.3md](../specs/registry/registry.3md), 4 lessons
@@ -244,7 +244,7 @@ Each module's lessons stay in its lesson source:
 - scoring: [specs/scoring/scoring.3md](../specs/scoring/scoring.3md), 4 lessons
 - types: [specs/types/types.3md](../specs/types/types.3md), 4 lessons
 - util: [specs/util/util.3md](../specs/util/util.3md), 9 lessons
-- validator: [specs/validator/validator.3md](../specs/validator/validator.3md), 11 lessons
+- validator: [specs/validator/validator.3md](../specs/validator/validator.3md), 12 lessons
 - view: [specs/view/view.3md](../specs/view/view.3md), 4 lessons
 - watch: [specs/watch/watch.3md](../specs/watch/watch.3md), 7 lessons
 
@@ -254,9 +254,9 @@ Lessons that span projects:
 
 Lesson bundles of the newest 3 archived changes:
 
-- [route-and-mark-the-listing-and-spawn-sites-the-6-4-1-scans-found-outside-the-hardening-change-s-paths](../.specsync/archive/changes/2026-11-20-route-and-mark-the-listing-and-spawn-sites-the-6-4-1-scans-found-outside-the-hardening-change-s-paths/lesson-bundle.md), Route and mark the listing and spawn sites the 6.4.1 scans found outside the hardening change's paths
-- [close-the-low-items-left-after-the-hash-cache-advisory-red-tests-first](../.specsync/archive/changes/2026-11-20-close-the-low-items-left-after-the-hash-cache-advisory-red-tests-first/lesson-bundle.md), Close the low items left after the hash-cache advisory, red tests first
-- [advance-the-action-default-and-current-guidance-to-published-specsync-6-4-0](../.specsync/archive/changes/2026-11-20-advance-the-action-default-and-current-guidance-to-published-specsync-6-4-0/lesson-bundle.md), Advance the Action default and current guidance to published SpecSync 6.4.0
+- [coverage-for-the-6-5-0-release-prep-version-surfaces](../.specsync/archive/changes/2026-12-21-coverage-for-the-6-5-0-release-prep-version-surfaces/lesson-bundle.md), Coverage for the 6.5.0 release-prep version surfaces
+- [reword-the-req-cmd-change-051-json-acceptance-criterion-to-name-the-structured-fields](../.specsync/archive/changes/2026-12-21-reword-the-req-cmd-change-051-json-acceptance-criterion-to-name-the-structured-fields/lesson-bundle.md), Reword the REQ-cmd-change-051 json acceptance criterion to name the structured fields
+- [ship-status-coverage-selects-the-audit-base-policy-so-the-two-gates-agree](../.specsync/archive/changes/2026-12-20-ship-status-coverage-selects-the-audit-base-policy-so-the-two-gates-agree/lesson-bundle.md), Ship-status coverage selects the audit base policy so the two gates agree
 
 ## Snapshots and briefs
 

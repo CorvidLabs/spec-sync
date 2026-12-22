@@ -6,6 +6,13 @@ use tempfile::TempDir;
 
 fn setup_active_change(root: &Path, verification_commands: &[&str]) -> PathBuf {
     fs::create_dir_all(root.join(".specsync")).unwrap();
+    // fix-1190: the affected path this change declares is a real file, so
+    // `change new` accepts it. A `--no-spec-change` change cannot own
+    // production source (ownership resolves against declared specs only),
+    // so the vehicle declares a documentation path, as every other
+    // no-spec-change fixture does.
+    fs::create_dir_all(root.join("docs")).unwrap();
+    fs::write(root.join("docs/harden-ci-evidence.md"), "# CI evidence\n").unwrap();
     fs::write(
         root.join(".specsync/sdd.json"),
         serde_json::to_vec_pretty(&serde_json::json!({
@@ -31,7 +38,7 @@ fn setup_active_change(root: &Path, verification_commands: &[&str]) -> PathBuf {
             "--kind",
             "bug-fix",
             "--path",
-            "src/lib.rs",
+            "docs/harden-ci-evidence.md",
             "--no-spec-change",
             "--rationale",
             "Internal verification hardening",

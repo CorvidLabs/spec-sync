@@ -7,15 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.5.0] - 2026-12-21
+
+### Added
+
+- affected_paths validation: `change new` refuses entries that are not real paths and `change ready` names them, so a change's declared paths exist from the start (REQ-change-178, REQ-cmd-change-048, #1190, fixes #1190's C1/C3).
+- `change ship-status` runs the audit's meaningful-paths coverage comparison and fails closed through the same `governing_policy` helper audit uses, so the two gates select the same policy (blocker when the base policy is unreadable) and a ship-status with a coverage blocker exits 1 in audit's own words (REQ-cmd-change-049, #1190's C2, base-policy agreement fix disclosed in-PR).
+- Archive-readiness distinction: a pull request whose diff adds `.specsync/archive/` files gets the carried-archive sentence ("A SpecSync change was carried and archived by this pull request (.specsync/archive/) — nothing to add.") instead of the add-a-change advice, byte-identical between the Rust sentence and `.github/scripts/archive-readiness.sh`; nested-root runs get the right diff via the plain archive pathspec, and the base branch falls back to `origin/$GITHUB_BASE_REF` (REQ-cmd-change-051, #1191, #1184; the text/JSON distinction reworded per the spec owner: the sentence lives in text mode, `--json` carries the structured fields).
+- The post-ship Next guidance survives the carried-archive sentence on an archive tip, so `change ship` still names the push/wait/merge action (#1191's corvid-agent finding).
+
+### Fixed
+
+- Materializing an ADDED requirement at the end of a requirements file leaves exactly one trailing newline (#1181).
+- Zero-archive pull requests no longer pass archive-readiness as "All changes are archived" (#1184).
+- The review-staleness ignore-set is declared at the walk layer: verification filters raw diff-tree `-z` bytes through the ignore list before UTF-8 decoding, so non-UTF-8 (for example AppleDouble `._*`) ignored paths no longer break the walk while non-ignored ones still refuse (REQ-change-046, #1193).
+
+## [6.4.4] - 2026-12-18
+
+### Fixed
+
+- `change check` and `change check --commit` refuse an approved change that is missing requirement evidence in `testing.md` or semantic acceptance evidence before they materialize anything: `specs/<module>/requirements.md` is no longer mutated, `specs/<module>/history/<id>.md` is no longer created, and `canonical_applied`/state no longer flips, while the refused attempt is still recorded in `verification-attempts.json`. When a post-materialization refusal leaves materialized edits in the working tree, the pass-1 failure note in `run_checked_commit` says so plainly (#1183, fixes #1180).
+
+- The run-scoped read memo now tracks the summed bytes of the reads it has published and stops memoising new reads once that aggregate reaches a fixed 256 MiB budget: a read after the budget reads live and records nothing, while already-published slots keep serving their bytes until the span ends, so the span's one-view guarantee holds for every published path and retained memory stays bounded. This lands as the lifecycle closeout of the read-memo change, with its review replay and gate record (#1174, #1179).
+
+## [6.4.3] - 2026-12-14
+
 ### Added
 
 - `specsync check` warns on a module's `<module>.3md` lesson file that does not parse or that it cannot read, such as one over the 8 MiB read bound, naming the file, the error and that `context.md` is used instead, so `check --strict` fails on it, as does a strict lifecycle check (`change check --strict`); reading a module's lessons still falls back to `context.md` and never fails a lifecycle command. The file checked is the one named for the spec's module, an entry of that name that is not a regular file is reported too, and a plain `check` reports it after an earlier clean run because every `.3md` beside a spec is now an input of its cached verdict. The change briefing falls back to `context.md` without naming the file it skipped; naming it there is not part of this change (#1060).
 
 ### Changed
 
+- `specsync check --strict --force` on this repository's pre-push workload takes about 102ms, down from about 744ms. One run reuses the canonical root, file bytes, parsed frontmatter, directory listings and stats, and it overlaps coverage measurement and history-fragment reads with validation. The check's output stays the same (#1172).
+
 - Advance the main Action binary default to published 6.4.2 after supported-platform asset and Action checks. Immutable `@v6.4.2` remains at its qualified candidate SHA (`a275ab44`) with default 6.4.1; select `version: '6.4.2'` explicitly with that tag. Current install, migration, adoption and security guidance name 6.4.2.
 
 ### Fixed
+
+- The `parse_frontmatter` memo is bounded by the summed size of the documents it holds (4 MiB) and drops the oldest first. A document larger than the budget is parsed and not stored. Inserting a document that is already stored does not count its bytes twice, so a long-lived process cannot grow the memo without a limit (#1175, #1176).
 
 - `change ship-status` names the open change that has to be archived first, with the same sentence `change ship` prints, and exits 1. Its Next line points at that change, including before a review is recorded for a change that cannot ship yet (#1164).
 
@@ -3947,7 +3976,10 @@ Published from candidate `v6.1.2-rc.2` (d08d2746), qualified on Ubuntu and macOS
   phantom documentation for non-existent exports (errors).
 - Dependency spec cross-referencing and Consumed By section validation.
 
-[Unreleased]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.2...HEAD
+[Unreleased]: https://github.com/CorvidLabs/spec-sync/compare/v6.5.0...HEAD
+[6.5.0]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.4...v6.5.0
+[6.4.4]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.3...v6.4.4
+[6.4.3]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.2...v6.4.3
 [6.4.2]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.1...v6.4.2
 [6.4.1]: https://github.com/CorvidLabs/spec-sync/compare/v6.4.0...v6.4.1
 [6.4.0]: https://github.com/CorvidLabs/spec-sync/compare/v6.3.0...v6.4.0

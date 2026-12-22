@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "ship-status-coverage-selects-the-audit-base-policy-so-the-two-gates-agree",
+      "reviewer": "leif",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "28bb295b82f38245ba935315e1e842a49ad6d837",
+      "contract_digest": "444845c7aef2ec7fbe09c49e260e8df804e1934929f49999aa28ff84cdc73a67",
+      "execution_digest": "e587e3e9ead6f8725ea08b84a1570914243ffa0cc6e96195a5b62df4ad10ff94",
+      "workspace_digest": "b64d8f1d13ae657c22f845e1f5f48d9495f05ebaf0d97a9b9875e8e1b4e2132b",
+      "timestamp": 1797803406,
+      "relayed_by": {
+        "decided_by": "leif",
+        "words": "Approve all 3 (Recommended) — #1199 closes last; ship-status/audit gates must agree [t1x6 relay]",
+        "where": "pi chat 01a289c2, ~13:40 MT, relayed via t1x6 hc message",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "fix-1184-zero-changes",
+      "reviewer": "0xLeif",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "4b1212169f30eca8955cd28ec74f3d647954a31a",
+      "contract_digest": "d9cbbd22f840dbd85fb8a4079e1adafcf589fb8bb24345775230072fc5bbd127",
+      "execution_digest": "b07bd74b3bedfe0975481a4128f9c2fc292e26911148a950fa9dbd1ff83d4557",
+      "workspace_digest": "ae5b69f5a7d2ed085010849f0123218118a1397ef488d6b09a33c3f04a1b1267",
+      "timestamp": 1797646924,
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "Yes, both (Recommended)",
+        "where": "pi chat 01a289c2-aa70-74fc-b05b-36f1490eb102, coordinator ask_user_question answer 'Yes, both (Recommended)', 2026-12-18 ~19:10 America/Denver",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (glm53-orchestrator, pi)"
+      }
+    }
+  ]
+}

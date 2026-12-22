@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "example-creates-its-declared-runbook-artifacts-before-change-new",
+      "reviewer": "leif",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "8b76776bf6a17c856bd2b551dd16c6efa4f9260b",
+      "contract_digest": "d1cef4d61eb3bc74c73bc0e36f7153726371927e1f31ce45e893bbfa417a9399",
+      "execution_digest": "43f9dfb075eef8574a63f045c806f8a38b924f69d5d038e85fba5ea82674634a",
+      "workspace_digest": "439f56e084f96568834be9fb9cec940016d8899dac1a9f064a93ff2093f45d20",
+      "timestamp": 1797788775,
+      "relayed_by": {
+        "decided_by": "leif",
+        "words": "fix, push — #1199 merges when green under your authority [t1x6 relay]",
+        "where": "t1x6 hc message (PR queue directive), ~10:45 MT",
+        "recorded_by": "GLM-5.3-Flash-oQ4e-mtp (hc t27g orchestrator; a relayed claim, not authenticated)"
+      }
+    }
+  ]
+}

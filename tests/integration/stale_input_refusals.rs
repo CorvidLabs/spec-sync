@@ -92,6 +92,10 @@ fn legacy_project(root: &Path) {
         &root.join(".gitignore"),
         ".specsync/hashes.json\n.specsync/change.lock\n",
     );
+    // fix-1190: the README the exact-only-input change declares is a real file
+    // from the base commit, so `change new` accepts it; the change's delivery
+    // overwrites it and the later change deletes it, as the test exercises.
+    write(&root.join("README.md"), "# Project\n");
     for module in ["a", "b"] {
         write(
             &root.join(format!("src/{module}.rs")),

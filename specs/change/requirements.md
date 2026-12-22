@@ -659,7 +659,7 @@ Acceptance Criteria
 
 Agent-authored changes SHALL receive one scoped review of implementation evidence before finalization. The reviewer claim MAY be the same actor as the definition approver. SpecSync SHALL NOT invent a second-person requirement beyond GitHub's merge rules.
 
-Acceptance Criteria
+#### Acceptance Criteria
 
 - Review input contains only the change package, implementation diff, canonical semantic delta, and targeted evidence.
 - The result binds the implementation parent commit, those input digests, an explicit pass/block verdict, a stable reviewer claim, and the stored provenance-provider declaration. Local validation checks that declaration and content freshness; it does not authenticate reviewer identity or fetch a live GitHub check verdict.
@@ -667,7 +667,9 @@ Acceptance Criteria
 - The reviewer claim MAY equal the definition approver (comparison is still case-insensitive for identity, not for refusal).
 - Every review attempt is append-only; `review.json` is only the latest projection and cannot erase a prior blocking result.
 - Native review recording and finalization run the same every-parent verification-freshness validator as project checking.
-- Every intervening commit is inspected against every parent; any implementation change, including change-then-revert history, stales the review, while the metadata/archive-only finalization commit does not rerun or stale it.
+- Every intervening commit is inspected against every parent; any implementation change touching a file outside the validated `.specsync/sdd.json` `verification_ignored_paths` set, including change-then-revert history, stales the review, while the metadata/archive-only finalization commit does not rerun or stale it.
+- A commit whose changed files all fall under directories of the same validated `verification_ignored_paths` set that verification staleness uses does not stale the review; `change ship` and `change finalize` proceed when the reviewed implementation files are untouched; any file outside the set keeps marking the review stale exactly as before.
+- The descendant walk reads one validated list, the same single source verification staleness uses; an invalid list never silently widens the walk, and the refusal propagates as the existing three-valued answer.
 - Scoped-review currency remains the three-valued answer `current` / `stale` / `unavailable` as already specified.
 - Content is decided before history: a review whose recorded contract, execution, or workspace digest no longer matches the tree is `stale` for that reason.
 - Finalization fails when a required scoped review is missing or blocking.
@@ -2436,6 +2438,57 @@ Acceptance Criteria
 - Both command families accept an ID moved between tracked canonical files and a removal approved on this branch. A historical archive that already existed at the comparison base cannot justify a later deletion.
 - A managed Git project running only strict check in CI reports the loss with the same restoration detail, including on a branch that disables or deletes the SDD policy its comparison base has enabled. A project that has never enabled SDD, or whose comparison base has it disabled, keeps its strict drift behavior, with no requirement for a removal delta. Ordinary check keeps its drift behavior.
 - A known default ref without enough history to find the merge base produces a refusal with fetch guidance. A checkout without a usable default ref reports a skipped comparison.
+
+### REQ-change-eof-newline-001
+
+Materializing a delta that appends a block at the end of a canonical file
+(e.g. an `## ADDED` requirement at EOF of `requirements.md`) SHALL leave the
+file ending with exactly one trailing newline, so `git diff --check` on the
+change's range reports no `new blank line at EOF`.
+
+##### Acceptance Criteria
+
+- Given a module whose `requirements.md` ends with exactly one newline, when
+  an approved delta materializes an `## ADDED` requirement at the end, then
+  the file ends with exactly one newline (was: two).
+- Given the same materialization on a file using `
+` endings, then the file
+  ends with exactly one `
+`.
+- Given `git diff --check <base>` after `specsync change check <id> --commit`,
+  then no `new blank line at EOF` is reported for the canonical file.
+
+### REQ-change-eof-newline-002
+
+The one-trailing-newline rule SHALL hold for both line endings: an `\n` file
+stays `\n`-terminated once, and a `\r\n` file stays `\r\n`-terminated once.
+Materialization SHALL NOT silently re-trim a file that already ends with more
+than one newline on an unrelated in-place edit; only the appended tail is
+normalized.
+
+##### Acceptance Criteria
+
+- Given a materialization that modifies an existing block in a file that
+  already ends with two newlines, then the file still ends with two newlines
+  (no silent trim of pre-existing tail bytes).
+- Given an in-place `
+` materialization, then the file's own bytes outside
+  the replaced block are unchanged.
+
+### REQ-change-178
+
+Affected-paths are paths. An open change's `affected_paths` SHALL hold only
+repo-relative file paths that exist, or directory prefixes that exist and are
+explicitly allowed; the change definition SHALL refuse to record an entry
+that is neither, quoting the entry, so prose descriptions can no longer
+ masquerade as scope. Existing changes are unaffected until their definition
+is edited or re-validated at ready.
+
+#### Acceptance Criteria
+
+- Recording an affected_paths entry that is not an existing repo-relative path or allowed existing directory prefix is refused with the entry quoted.
+- Existing entries that are real paths or allowed directory prefixes keep validating as today.
+- An archived (immutable) change is never re-validated or rewritten by this rule.
 
 ### REQ-change-normative-loss-001
 

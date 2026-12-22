@@ -7,11 +7,11 @@
   "title": "Prepare the version surfaces for the 6.6.0 release",
   "description": "Prepare the version surfaces for the 6.6.0 release",
   "kind": "operations",
-  "state": "verifying",
+  "state": "archived",
   "canonical_applied": true,
   "base_commit": "37747041dcf2ff0359a225b124cf73a180b1d22e",
   "created_at": 1797961520,
-  "updated_at": 1797961738,
+  "updated_at": 1797961878,
   "affected_specs": [],
   "affected_paths": [
     ".github/scripts/test-validate-release-candidate.py",

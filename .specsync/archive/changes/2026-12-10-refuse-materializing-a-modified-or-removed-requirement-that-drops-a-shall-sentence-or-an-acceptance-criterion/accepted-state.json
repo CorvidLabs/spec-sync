@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "workflow_version": 3,
+  "workflow_origin_version": 2,
+  "id": "refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion",
+  "slug": "refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion",
+  "title": "Refuse materializing a modified or removed requirement that drops a SHALL sentence or an acceptance criterion",
+  "description": "Refuse materializing a modified or removed requirement that drops a SHALL sentence or an acceptance criterion",
+  "kind": "bug_fix",
+  "state": "accepted",
+  "canonical_applied": true,
+  "base_commit": "778a111a7caccd31e0f9fb52f61601828d84f006",
+  "created_at": 1796864849,
+  "updated_at": 1796873350,
+  "affected_specs": [
+    "change",
+    "cli_args",
+    "cmd_change"
+  ],
+  "affected_paths": [
+    "src/change.rs",
+    "src/change/sdd_version.rs",
+    "src/change/normative_loss.rs",
+    "src/change_tests.rs",
+    "src/change_tests/normative_loss.rs",
+    "src/change_tests/stale_modified_delta.rs",
+    "src/change_tests/open_task_gate.rs",
+    "src/change_tests/vanished_requirements.rs",
+    "src/change_tests/semantic_application_resolves_registry_backed_canonical_paths.rs",
+    "tests/integration/documented_workflows.rs",
+    "tests/integration/vanished_requirements.rs",
+    "src/change/historical_definition_digest_matches.rs",
+    "src/cli.rs",
+    "src/commands/change.rs",
+    "specs/change/change.spec.md"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "A modified requirement that drops a SHALL sentence or an acceptance-criterion bullet is refused by name, and the canonical file is unchanged. The same check with --allow-loss set to the definition approval digest, or its first 12 hex characters, writes the block. Additions, reordering, a heading rename, and whitespace or line-ending-only differences are written. Removing a requirement is refused until that flag matches. When the canonical block changed after approval, the existing changed-since-approval refusal still wins."
+  ],
+  "selected_artifacts": [
+    "context",
+    "testing",
+    "tasks",
+    "design",
+    "requirements",
+    "docs",
+    "research",
+    "plan"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "yes",
+    "constraints": "A MODIFIED block is the whole new text of that block. The approved-base guard refuses only when the canonical block changed after approval. CRLF is not wording; a bare CR is.",
+    "public_contract": "yes"
+  }
+}

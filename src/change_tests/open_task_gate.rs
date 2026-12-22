@@ -77,9 +77,18 @@ fn a_check_refusal_names_its_own_flags() {
             strict: true,
             commit: true,
             push: true,
+            ..CheckInvocation::default()
         }
         .command("guide"),
         "specsync change check guide --strict --commit --push"
+    );
+    assert_eq!(
+        CheckInvocation {
+            allow_loss: Some("abcdef123456".into()),
+            ..CheckInvocation::default()
+        }
+        .command("guide"),
+        "specsync change check guide --allow-loss abcdef123456"
     );
     assert_eq!(OPEN_TASKS_REFUSAL, "tasks.md contains incomplete tasks");
 }

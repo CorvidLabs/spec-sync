@@ -311,3 +311,13 @@ The `change approve` subcommand SHALL accept `--dry-run` together with its exist
 Acceptance Criteria
 - `specsync change approve <id> --dry-run` and `specsync --json change approve <id> --dry-run --actor Ada` parse; `specsync change approve <id>` still parses, with the dry run off.
 
+### REQ-cli-args-028
+
+The CLI argument surface for `change check` SHALL accept `--allow-loss <digest>`. A bare `change check` SHALL leave it unset. The flag SHALL combine with `--commit` and `--push`. Help text SHALL expose it.
+
+#### Acceptance Criteria
+
+- Parsing `change check <id> --allow-loss` with a digest sets that value.
+- Parsing bare `change check` leaves the value unset.
+- Help text names `--allow-loss`.
+

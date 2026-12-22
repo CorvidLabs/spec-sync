@@ -1,0 +1,69 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1797955933,
+      "digest": "27d95797961f4be1eee5eaf0c038015e821bf635279277115afb1ed90b0196b9",
+      "note": null,
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "read-the-public-surface-of-gdscript-files-so-check-catches-undocumented-and-missing-symbols",
+        "title": "Read the public surface of GDScript files so check catches undocumented and missing symbols",
+        "description": "Read the public surface of GDScript files so check catches undocumented and missing symbols",
+        "kind": "feature",
+        "affected_specs": [
+          "deps",
+          "exports",
+          "types"
+        ],
+        "affected_paths": [
+          ".specsync/sdd.json",
+          "CONTRIBUTING.md",
+          "Cargo.toml",
+          "README.md",
+          "changelog.d/",
+          "docs/HLD.md",
+          "site/src/content/docs/",
+          "specs/deps/",
+          "specs/exports/",
+          "specs/types/",
+          "src/deps.rs",
+          "src/exports/",
+          "src/types.rs",
+          "tests/integration/languages.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "An undocumented public GDScript function fails check --strict, a documented one passes, and a documented one that no longer exists fails check; the declaration, annotation, string, comment and underscore rules in design.md each have a unit test; every existing test and the verify lane pass."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "yes",
+          "constraints": "exports: strings are blanked, then comments, before matching; deps: languages whose imports were not read are disclosed",
+          "public_contract": "yes"
+        }
+      },
+      "approved_delta_digests": {
+        "deps": "e61e6ba682bbbee91172da949818f00592b66c1b1cb7c15f5e6f6426523b35dc",
+        "exports": "135b1229bd0e335c8628043da7d9282e1da60fc9320cb370bee10aea065bd081",
+        "types": "37d1e93d8660543b8898ed06f5090a6ad38be6eb86959b6c18a7bb9ecaff9f42"
+      },
+      "approved_delta_bases": {
+        "exports: SPEC SECTION Public API": "09d7a51bb0e29790cd3e09a9101dfffdc4fe9934d464e7d648208a9bed99018e",
+        "exports: SPEC SECTION Purpose": "2dafa596a0c729376f018ada530f3b54882a5fb6b8190a8d44766cef9ae367ff",
+        "types: SPEC SECTION Public API": "7cafcec26d47ac8e5484e5a32a8cd787f5459cbfb754480287bba70547cc0854"
+      }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1797958509,
+      "digest": "affd1e95f0361527e7867a3c585cb227593fca3f9359c40756d6aa80447d0b7c",
+      "note": "Same-PR finalization closing digest"
+    }
+  ],
+  "reopenings": []
+}

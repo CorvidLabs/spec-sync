@@ -11,7 +11,7 @@
 
 **Turn requirements into module contracts that fail CI when code drifts—without losing the decisions and evidence around the fix.**
 
-Rust · single binary · 33 language families · no SpecSync API key required
+Rust · single binary · 34 language families · no SpecSync API key required
 
 [Install](#install) · [Quick start](#quick-start) · [Verified change workflow](#verified-change-workflow) · [Live documentation](https://corvidlabs.xyz/spec-sync/docs/) · [Examples](#executable-examples) · [Comparisons](#how-it-compares)
 
@@ -22,7 +22,7 @@ Rust · single binary · 33 language families · no SpecSync API key required
 ## Install
 
 The GitHub **6.4.2** release is the published binary, and crates.io serves 6.4.2.
-The Action examples below pin `@v6.5.0` and `version: '6.5.0'` for the candidate
+The Action examples below pin `@v6.6.0` and `version: '6.6.0'` for the candidate
 being prepared. The main wrapper still defaults to published 6.4.2. GitHub asset
 publication does not itself establish Homebrew publication. See [the 6.4.2 release handoff](docs/releases/6.4.2.md).
 Confirm what you received with `specsync --version`, and pin all lifecycle writers and CI to
@@ -43,14 +43,14 @@ brew install CorvidLabs/tap/spec-sync
 ### GitHub Action
 
 ```yaml
-- uses: CorvidLabs/spec-sync@v6.5.0
+- uses: CorvidLabs/spec-sync@v6.6.0
   with:
-    version: '6.5.0'
+    version: '6.6.0'
     strict: 'true'
     require-coverage: '100'
 ```
 
-Use the explicit `@v6.5.0` Action and binary pins shown above for this candidate.
+Use the explicit `@v6.6.0` Action and binary pins shown above for this candidate.
 `@v6.0.0` still defaults the download to `6.0.0-rc.14`, so pass `version: '6.0.0'` only
 when using that older tag. This main wrapper's omitted-input default is published
 `6.4.2`, following supported-platform asset and Action checks. The immutable
@@ -61,9 +61,9 @@ its actual consumer checks pass; the immutable `@v6.4.2` ref is never moved here
 Minimal immutable configuration:
 
 ```yaml
-- uses: CorvidLabs/spec-sync@v6.5.0
+- uses: CorvidLabs/spec-sync@v6.6.0
   with:
-    version: '6.5.0'
+    version: '6.6.0'
 ```
 
 ### Pre-built binaries
@@ -325,13 +325,13 @@ SpecSync can stand alone or enforce the implementation layer beneath planning-or
 
 ## Supported languages
 
-SpecSync auto-detects source files and public exports across 33 language families (Lisp covers
+SpecSync auto-detects source files and public exports across 34 language families (Lisp covers
 Common Lisp, Scheme and Emacs Lisp; TypeScript covers JavaScript):
 
-TypeScript/JavaScript, Rust, Go, Python, Swift, Kotlin, Java, C#, Dart, PHP, Ruby, YAML, C, C++, Scala, Crystal, Nim, Erlang, Elixir, Perl, Common Lisp, Scheme, Emacs Lisp, Haskell, Lua, R, OCaml, Groovy, F#, Clojure, D, Objective-C, Bash, PowerShell, and Vala.
+TypeScript/JavaScript, Rust, Go, Python, Swift, Kotlin, Java, C#, Dart, PHP, Ruby, YAML, C, C++, Scala, Crystal, Nim, Erlang, Elixir, Perl, Common Lisp, Scheme, Emacs Lisp, Haskell, Lua, R, OCaml, Groovy, F#, Clojure, D, Objective-C, Bash, PowerShell, Vala, and GDScript.
 
 See the [detailed language profiles](site/src/data/languages.json) for 12 representative stacks and the
-[extractor source](src/exports/) for exact support, export detection, and test exclusions across all 33 families.
+[extractor source](src/exports/) for exact support, export detection, and test exclusions across all 34 families.
 
 ## Contributing
 

@@ -1,0 +1,16 @@
+{
+  "schema_version": 2,
+  "change_id": "keep-each-item-under-a-shall-lead-in-as-its-own-obligation",
+  "reviewer": "0xLeif",
+  "provenance": {
+    "schema_version": 1,
+    "provider": "github_actions_check",
+    "required_check": "SpecSync scoped review"
+  },
+  "verdict": "pass",
+  "implementation_commit": "e6c42843297c0e8399dcee9b5efa5057fd2206e9",
+  "contract_digest": "b6a64a1b4a5c711618936f05d888ececd19088f15efae4d7f6ebd59bd2076ad4",
+  "execution_digest": "5e264f2538a94c21b7aa8689d26b4a6ffdf0357dc5de1c2a0f766b45540f3d2b",
+  "workspace_digest": "71bfad47c02e98191153c9b6f98cbb2e4bb3ac69703aa43baf88655ded49c442",
+  "timestamp": 1797964291
+}

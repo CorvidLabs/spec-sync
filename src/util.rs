@@ -668,6 +668,15 @@ fn create_new_project_file(path: &ProjectPath, contents: &[u8]) -> io::Result<()
 /// hash cache) re-checks on the next run instead.
 static READ_MEMO_ENABLED: AtomicBool = AtomicBool::new(false);
 
+#[cfg(test)]
+thread_local! {
+    /// Whether this test thread opened the span. The test binary runs its tests as threads of
+    /// one process, so a process-wide span would also catch the reads of every test running
+    /// beside it: they would use up its budget and be served its stale copies. No unit test
+    /// reads from worker threads inside a span, so under test a span covers its own thread.
+    static SPAN_THREAD: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 /// One memo slot: a read in flight, or the bytes the claiming reader published. Readers that
 /// arrive while a slot is open park on [`read_memo_cond`] and take the published bytes, so
 /// every caller for one path inside a span sees the same bytes even when the file changed
@@ -745,12 +754,16 @@ pub fn begin_consistent_reads() {
         .lock()
         .unwrap_or_else(|p| p.into_inner())
         .clear();
+    #[cfg(test)]
+    SPAN_THREAD.set(true);
     READ_MEMO_ENABLED.store(true, Ordering::SeqCst);
 }
 
 /// Stop the consistent view. Reads after this point observe the live tree again.
 pub fn end_consistent_reads() {
     READ_MEMO_ENABLED.store(false, Ordering::SeqCst);
+    #[cfg(test)]
+    SPAN_THREAD.set(false);
     *read_memo().lock().unwrap_or_else(|p| p.into_inner()) = ReadMemo::default();
     file_hash_memo()
         .lock()
@@ -763,11 +776,12 @@ pub fn end_consistent_reads() {
         .clear();
 }
 
-/// Whether a consistent-reads span is active.
-// Public API surface (documented in the util spec) used by this crate's tests; the release
-// binary itself never asks.
-#[allow(dead_code)]
+/// Whether a consistent-reads span is active. Under test, whether this thread opened it.
 pub fn consistent_reads_active() -> bool {
+    #[cfg(test)]
+    if !SPAN_THREAD.get() {
+        return false;
+    }
     READ_MEMO_ENABLED.load(Ordering::Relaxed)
 }
 
@@ -851,7 +865,7 @@ fn stat_compute(path: &Path) -> StatMemoVal {
 /// recorded snapshot bound to the validation-time view, and the next run's replay mismatch
 /// re-validates.
 pub fn memoized_path_exists(path: &Path) -> bool {
-    if !READ_MEMO_ENABLED.load(Ordering::Relaxed) {
+    if !consistent_reads_active() {
         return path.exists();
     }
     if let Some(value) = stat_memo()
@@ -876,7 +890,7 @@ pub fn memoized_path_exists(path: &Path) -> bool {
 /// memo serves the second pass (and the cache update's) without the syscalls. Outside a span
 /// this is a plain call.
 pub fn memoized_stat_kind(path: &Path) -> StatKind {
-    if !READ_MEMO_ENABLED.load(Ordering::Relaxed) {
+    if !consistent_reads_active() {
         return stat_compute(path).kind;
     }
     if let Some(value) = stat_memo()
@@ -904,7 +918,7 @@ pub fn memoized_file_hash(
     key: PathBuf,
     compute: impl FnOnce() -> Option<String>,
 ) -> Option<String> {
-    if !READ_MEMO_ENABLED.load(Ordering::Relaxed) {
+    if !consistent_reads_active() {
         return compute();
     }
     if let Some(hit) = file_hash_memo()
@@ -938,9 +952,7 @@ const READ_MEMO_BYTE_BUDGET: u64 = 256 * 1024 * 1024;
 
 /// The bounded read behind [`read_project_file`] and [`read_file_within`].
 fn read_confined(path: &ProjectPath, max_bytes: u64) -> io::Result<Option<Vec<u8>>> {
-    let memo_key = READ_MEMO_ENABLED
-        .load(Ordering::Relaxed)
-        .then(|| (path.top.clone(), path.relative.clone()));
+    let memo_key = consistent_reads_active().then(|| (path.top.clone(), path.relative.clone()));
     let shown = path.shown(&path.relative);
     let too_large = || refused_project_path(format!("{shown} is larger than {max_bytes} bytes"));
 
@@ -1277,9 +1289,7 @@ pub fn read_project_dir(root: &Path, path: &Path) -> io::Result<Vec<PathBuf>> {
     // single-flight like the file memo: a reader arriving while a listing is in flight parks and
     // takes the published listing, so two concurrent readers of one directory always see one
     // listing even when the directory changes between two misses.
-    let memo_key = READ_MEMO_ENABLED
-        .load(Ordering::Relaxed)
-        .then(|| path.to_path_buf());
+    let memo_key = consistent_reads_active().then(|| path.to_path_buf());
     let mut owns_slot = false;
     let published = match memo_key.as_ref() {
         None => None,
@@ -2459,6 +2469,48 @@ mod tests {
             read_memo_published_slot_bytes()
         );
         end_consistent_reads();
+    }
+
+    #[test]
+    fn test_span_ignores_reads_from_other_test_threads() {
+        let _guard = STAT_MEMO_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|p| p.into_inner());
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        let a = root.join("a.md");
+        let other = root.join("other.md");
+        std::fs::write(&a, b"before").unwrap();
+        std::fs::write(&other, vec![b'x'; 4096]).unwrap();
+
+        begin_consistent_reads();
+        set_read_memo_budget(1024);
+        // Another test, on its own thread, reads more than the budget and rewrites its file.
+        let seen = std::thread::scope(|scope| {
+            scope
+                .spawn(|| {
+                    read_project_file(root, &other, MAX_SPEC_FILE_BYTES).unwrap();
+                    std::fs::write(&other, b"rewritten").unwrap();
+                    read_project_file(root, &other, MAX_SPEC_FILE_BYTES).unwrap()
+                })
+                .join()
+                .unwrap()
+        });
+        read_project_file(root, &a, MAX_SPEC_FILE_BYTES).unwrap();
+        std::fs::write(&a, b"after").unwrap();
+        let served = read_project_file(root, &a, MAX_SPEC_FILE_BYTES).unwrap();
+        end_consistent_reads();
+
+        assert_eq!(
+            served,
+            Some(b"before".to_vec()),
+            "the other thread used up the budget"
+        );
+        assert_eq!(
+            seen,
+            Some(b"rewritten".to_vec()),
+            "the other thread was served this span's copy"
+        );
     }
 
     #[cfg(unix)]

@@ -1,0 +1,22 @@
+{
+  "schema_version": 2,
+  "change_id": "refuse-materializing-a-modified-or-removed-requirement-that-drops-a-shall-sentence-or-an-acceptance-criterion",
+  "reviewer": "0xLeif",
+  "provenance": {
+    "schema_version": 1,
+    "provider": "github_actions_check",
+    "required_check": "SpecSync scoped review"
+  },
+  "verdict": "pass",
+  "implementation_commit": "12e276c835eb7f12355dbb10cc28e0f756f5e061",
+  "contract_digest": "9e90b2e1af2d8bbdd996aa8ea7f758190a663ce3ba1ca11556cc141ada8d1cd4",
+  "execution_digest": "a9e008ac55d05268b4ba733c8ecd38732b4a7d1698b41daf9eadf593e652581a",
+  "workspace_digest": "93dc3ded3af703ed744551b51ed1d8798f73237b09e83fdb31d2ac8cb7726501",
+  "timestamp": 1796873330,
+  "relayed_by": {
+    "decided_by": "0xLeif",
+    "words": "just fix it and get all of those repos and everything that I told you to work on",
+    "where": "Cursor chat, 2026-12-09",
+    "recorded_by": "grok"
+  }
+}

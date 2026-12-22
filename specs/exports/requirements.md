@@ -9,7 +9,7 @@ spec: exports.spec.md
 - As a Rust developer, I want plain `pub` and crate-visible `pub(crate)` items extracted from every listed file so a module spec captures both external API and crate collaboration contracts
 - As a Python developer, I want `__all__` respected when present, with fallback to top-level definitions, so that my intended public API is what gets checked
 - As a Go developer, I want uppercase identifiers recognized as exports so that Go's visibility convention is supported
-- As a polyglot team, I want export extraction for all 33 supported languages so that spec-sync works across our entire codebase
+- As a polyglot team, I want export extraction for all 34 supported languages so that spec-sync works across our entire codebase
 - As a developer, I want test files automatically excluded from export extraction so that test helpers don't pollute the public API
 - As a power user, I want an opt-in AST parse mode (`ParseMode::Ast`) for TypeScript, Python, Rust, C, C++, Scala, Erlang, Elixir, Perl, and Lisp/Scheme/Emacs Lisp so that I get higher-fidelity extraction with regex fallback when AST parsing fails
 - As a capability-confined validator, I want export extraction from retained source text without
@@ -17,7 +17,7 @@ spec: exports.spec.md
 
 ## Acceptance Criteria
 
-- Supports 33 languages: TypeScript/JS, Python, Rust, Go, Java, Kotlin, Swift, Dart, C#, PHP, Ruby, YAML, C, C++, Scala, Crystal, Nim, Erlang, Elixir, Perl, Lisp (Common Lisp/Scheme/Emacs Lisp), Haskell, Lua, R, OCaml, Groovy, F#, Clojure, D, Objective-C, Bash, PowerShell, Vala
+- Supports 34 languages: TypeScript/JS, Python, Rust, Go, Java, Kotlin, Swift, Dart, C#, PHP, Ruby, YAML, C, C++, Scala, Crystal, Nim, Erlang, Elixir, Perl, Lisp (Common Lisp/Scheme/Emacs Lisp), Haskell, Lua, R, OCaml, Groovy, F#, Clojure, D, Objective-C, Bash, PowerShell, Vala, GDScript
 - Language detection is purely extension-based via `Language::from_extension` (no content sniffing)
 - Symbols are deduplicated while preserving declaration order
 - Unreadable files or unknown extensions return empty vector (no errors)
@@ -169,3 +169,11 @@ Acceptance Criteria
 - With a source file a spec lists linked to a file outside the project, `check` does not read that file's exports.
 - `tests/integration/project_reads.rs` `no_project_file_is_read_outside_the_bounded_read` finds no direct file read in this module's non-test source outside the allowed list
 
+### REQ-exports-012
+
+Export extraction SHALL report the public top-level declarations of a GDScript file.
+
+Acceptance Criteria
+- `class_name`, `signal`, `func`, `static func`, named `enum`, `const`, `var`, `static var` and inner `class` names are reported, with or without annotations.
+- Names starting with an underscore, inner-class members, enum values, and text inside comments or strings are not reported.
+- At export level `type`, only `class_name`, inner `class` and named `enum` names are reported.

@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "workflow_version": 3,
+  "workflow_origin_version": 2,
+  "id": "end-a-sentence-at-whitespace-after-a-period",
+  "slug": "end-a-sentence-at-whitespace-after-a-period",
+  "title": "End a sentence at whitespace after a period",
+  "description": "End a sentence at whitespace after a period",
+  "kind": "bug_fix",
+  "state": "accepted",
+  "canonical_applied": true,
+  "base_commit": "6e1df1daf7a9896c56902a3fe55fce33401da80b",
+  "created_at": 1796923790,
+  "updated_at": 1796923875,
+  "affected_specs": [
+    "change"
+  ],
+  "affected_paths": [
+    "src/change/normative_loss.rs",
+    "src/change_tests/normative_loss.rs",
+    "specs/change/requirements.md"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "A dropped SHALL NOT is refused when the next sentence starts with a backtick or a lowercase letter. A decimal such as 2.0 still stays inside one sentence."
+  ],
+  "selected_artifacts": [
+    "context",
+    "testing",
+    "tasks",
+    "requirements",
+    "docs"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "none",
+    "public_contract": "yes"
+  }
+}

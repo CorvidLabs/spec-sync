@@ -1,0 +1,52 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "grok",
+      "timestamp": 1796948872,
+      "digest": "b59766dc82cc704701a7a6d1e20c57dbbfd6098f4b07300dd21dd87e03164cad",
+      "note": "Approved under Leif's continue and work (Cursor chat, 2026-12-10): close the five open loss-guard review notes. Recorded by grok.",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "close-the-five-open-loss-guard-review-notes",
+        "title": "Close the five open loss-guard review notes",
+        "description": "Close the five open loss-guard review notes",
+        "kind": "bug_fix",
+        "affected_specs": [
+          "change"
+        ],
+        "affected_paths": [
+          "specs/change/requirements.md",
+          "src/change/normative_loss.rs",
+          "src/change_tests/normative_loss.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "Splitting one SHALL sentence across two list items is refused. A dropped 1) bullet, a dropped tab bullet, and a dropped bullet under a heading with closing hashes are refused. A quoted SHALL sentence may drop the note that follows it."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "no",
+          "constraints": "none",
+          "public_contract": "yes"
+        }
+      },
+      "approved_delta_digests": {
+        "change": "988a3aff6e75ff43af396d9731057e7a7bd043ea17b4d7b698dacd91f39fc1f2"
+      },
+      "approved_delta_bases": {
+        "change: REQUIREMENT REQ-change-normative-loss-001": "0121e0c28eb1e9550898ed8afe255d71ff530eb2b7e1162c7504a910524b68d6"
+      }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1796948923,
+      "digest": "d5d0a850ed6b708153993f4392114a5be4ea603cb11be70b3d61445c5eeacff4",
+      "note": "Same-PR finalization closing digest"
+    }
+  ],
+  "reopenings": []
+}

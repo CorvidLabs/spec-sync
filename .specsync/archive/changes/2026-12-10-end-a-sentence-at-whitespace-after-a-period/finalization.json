@@ -1,0 +1,12 @@
+{
+  "schema_version": 2,
+  "change_id": "end-a-sentence-at-whitespace-after-a-period",
+  "implementation_commit": "3a3f05c47b911693047640a983da39e8b1274ed8",
+  "implementation_tree": "ac5970660e373343619a6f7cbfc4a008547816ad",
+  "contract_digest": "374ab78a3aa92141f66575df8af8e830908b8a3265b8314b6a388bdce9e90f39",
+  "workspace_digest": "b8e8034ae7303483c1300039fbadc8e50a911f07e329f8ae3ad26004fabcd8b9",
+  "closing_digest": "249b8281d3fa941dea58c5afe8d48636e2c00afa524968a45748b71c5e18f651",
+  "review_digest": "fabe261e141d0c91d827a06026976546050e57ae1d4f56307b22797a4777afce",
+  "finalization_digest": "80cad01d63efd534c044b636308a187c15bf4dc624c66e15a00e9a6a7ded8d0d",
+  "timestamp": 1796923875
+}

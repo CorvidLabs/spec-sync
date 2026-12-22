@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "attempts": [
+    {
+      "timestamp": 1797967341,
+      "commit": "bbc806012f7b367aba0a8ccdc48df0a91f83846f",
+      "contract_digest": "7793640327dd16e7ed75bba1cf4a44278d85d1977de57d1150438b2dcf4946d7",
+      "execution_digest": "4fd4335f40b78787f2fdd816e7603ecddaba418e12c68cf1f5ab2b9b2b07905f",
+      "workspace_digest": "ece98d4bb9bf5603f85b347c32cac42417d5f6dc0e97f874cafb290f645aa49f",
+      "passed": true,
+      "commands": [
+        {
+          "command": "specsync check --spec change",
+          "success": true,
+          "exit_code": 0
+        }
+      ],
+      "requirement_ids": [
+        "REQ-change-archive-ancestry-001"
+      ]
+    }
+  ]
+}

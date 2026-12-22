@@ -1,6 +1,6 @@
 ---
 id: find-an-archive-s-own-commit-when-a-squash-copied-the-same-bytes
-state: approved
+state: verifying
 type: bug_fix
 base_commit: 6c92c95b2866fe5d34c3db39c892fcca2dba6e37
 ---

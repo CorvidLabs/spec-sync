@@ -240,3 +240,111 @@ fn a_unicode_word_and_a_decimal_stay_inside_the_sentence() {
     assert!(error.contains("世界"), "{error}");
 }
 
+
+#[test]
+fn dropping_an_item_under_a_shall_lead_in_is_refused() {
+    let requirements = "---\nspec: auth.spec.md\n---\n\n# Requirements\n\n### REQ-auth-001\n\nThe tool SHALL refuse when:\n- the digest is stale\n- the file is missing\n\nAcceptance Criteria\n- The refusal names the file.\n";
+    let delta = "## MODIFIED\n\n### REQUIREMENT REQ-auth-001\n\nThe tool SHALL refuse when:\n- the digest is stale\n\nAcceptance Criteria\n- The refusal names the file.\n";
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    let record = approved_loss(root, requirements, delta);
+    let error = materialize_change_deltas(root, &record.id).unwrap_err();
+    assert!(error.contains("the file is missing"), "{error}");
+}
+
+/// The outcome of writing `after` over a requirement whose text is `before`.
+fn written_over(before: &str, after: &str) -> Result<ChangeRecord, String> {
+    let requirements = format!(
+        "---\nspec: auth.spec.md\n---\n\n# Requirements\n\n### REQ-auth-001\n\n{before}\n\n#### Acceptance Criteria\n\n- The refusal names the file.\n"
+    );
+    let delta = format!(
+        "## MODIFIED\n\n### REQUIREMENT REQ-auth-001\n\n{after}\n\n#### Acceptance Criteria\n\n- The refusal names the file.\n"
+    );
+    let temp = TempDir::new().unwrap();
+    let root = temp.path();
+    let record = approved_loss(root, &requirements, &delta);
+    materialize_change_deltas(root, &record.id)
+}
+
+#[test]
+fn a_dropped_list_item_is_quoted_with_its_lead_in() {
+    for (before, after) in [
+        (
+            "The tool SHALL refuse when:\n- the digest is stale\n- the file is missing",
+            "The tool SHALL refuse when:\n- the digest is stale",
+        ),
+        (
+            "A note. The tool SHALL refuse when:\n\n1. the digest is stale\n2. the file\n   is missing",
+            "A note. The tool SHALL refuse when:\n\n1. the digest is stale",
+        ),
+        (
+            "The tool SHALL refuse when\n\n* the digest is stale\n\n* the file is missing",
+            "The tool SHALL refuse when\n\n* the digest is stale",
+        ),
+    ] {
+        let error = written_over(before, after).unwrap_err();
+        assert!(
+            error.contains("The tool SHALL refuse when the file is missing")
+                || error.contains("The tool SHALL refuse when: the file is missing"),
+            "{error}"
+        );
+        assert!(!error.contains("when:."), "{error}");
+        assert!(!error.contains("digest is stale"), "{error}");
+    }
+}
+
+#[test]
+fn a_dropped_nested_list_item_is_refused() {
+    let before = "The tool SHALL refuse when:\n- the file is:\n  - missing\n  - a link\n- the digest is stale";
+    let error = written_over(before, &before.replace("\n  - a link", "")).unwrap_err();
+    assert!(
+        error.contains("The tool SHALL refuse when: the file is: a link"),
+        "{error}"
+    );
+    assert!(!error.contains("missing"), "{error}");
+
+    let before = "- The tool SHALL accept:\n\t- a digest\n\t- a prefix";
+    let error = written_over(before, &before.replace("\n\t- a prefix", "")).unwrap_err();
+    assert!(
+        error.contains("The tool SHALL accept: a prefix"),
+        "{error}"
+    );
+}
+
+#[test]
+fn list_items_reordered_added_or_moved_into_prose_are_written() {
+    let before = "The tool SHALL refuse when:\n- the digest is stale\n- the file is missing";
+    for after in [
+        "The tool SHALL refuse when:\n- the file is missing\n- the digest is stale",
+        "The tool SHALL refuse when:\n- the digest is stale\n- the disk is full\n- the file is missing",
+        "The tool SHALL refuse when the digest is stale or the file is missing.",
+        "The tool SHALL refuse when:\n\n* the digest is stale\n* the file\n  is missing",
+    ] {
+        written_over(before, after).unwrap_or_else(|error| panic!("{after}\n{error}"));
+    }
+}
+
+#[test]
+fn an_item_with_its_own_shall_does_not_borrow_the_lead_in() {
+    for after in [
+        "The tool SHALL handle:\n- Dry-run SHALL NOT write the file.",
+        "The tool SHALL write to:\n- the log\n- `Dry-run` SHALL NOT write the file",
+    ] {
+        let error = written_over("The tool SHALL NOT write the file.", after).unwrap_err();
+        assert!(error.contains("The tool SHALL NOT write the file."), "{error}");
+    }
+}
+
+#[test]
+fn a_lead_in_reaches_only_its_own_list() {
+    // The acceptance bullets and a later list do not belong to the first sentence, so rewording
+    // that sentence loses that sentence alone.
+    let error = written_over(
+        "The tool SHALL log every actor\n\n- by name\n\nOther notes:\n\n- a note",
+        "The tool SHALL log each actor\n\n- by name\n\nOther notes:\n\n- a note",
+    )
+    .unwrap_err();
+    assert!(error.contains("SHALL log every actor by name"), "{error}");
+    assert!(!error.contains("actor a note"), "{error}");
+    assert!(!error.contains("names the file"), "{error}");
+}

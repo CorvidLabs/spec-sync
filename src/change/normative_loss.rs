@@ -131,8 +131,7 @@ fn lost_normative_items(item: &DeltaItem, body: &str) -> Vec<String> {
 /// A canonical sentence must survive inside one of these units. Words gathered from two
 /// sentences do not keep it.
 fn written_units(content: &str) -> Vec<String> {
-    let normalized = normalize_wording(&break_before_list_items(content));
-    let mut units = sentence_pieces(&normalized);
+    let mut units = normative_sentences(content);
     units.extend(acceptance_bullet_displays(content));
     units
 }
@@ -158,40 +157,116 @@ fn push_piece(pieces: &mut Vec<String>, sentence: &str) {
 }
 
 fn normative_displays(body: &str) -> Vec<String> {
-    let mut displays = shall_sentence_displays(&normalize_wording(&break_before_list_items(body)));
+    let mut displays = normative_sentences(body);
+    displays.retain(|sentence| sentence_has_shall(sentence));
     displays.extend(acceptance_bullet_displays(body));
     displays
 }
 
-/// A new list item ends the sentence before it.
+/// The sentences of `text`, each list item apart from the text around it.
 ///
-/// Collapsing newlines would otherwise join `- The system` and `- SHALL log every actor.`
-/// into one sentence, and that sentence would hide a dropped SHALL.
-fn break_before_list_items(text: &str) -> String {
+/// Collapsing newlines alone would join `- The system` and `- SHALL log every actor.` into one
+/// sentence, and that sentence would hide a dropped SHALL. An item under an open SHALL sentence
+/// carries that sentence, so `The tool SHALL refuse when:` with two items is two obligations.
+fn normative_sentences(text: &str) -> Vec<String> {
     let folded = text.replace("\r\n", "\n");
-    let mut out = String::with_capacity(folded.len());
-    for (index, line) in folded.split_inclusive('\n').enumerate() {
-        let body = line.trim_end_matches(['\n', '\r']);
-        if index > 0 && bullet_text(body.trim()).is_some() {
-            out.push('.');
-            out.push('\n');
+    let mut walk = SentenceWalk::default();
+    let mut after_blank = false;
+    for line in folded.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            after_blank = true;
+            continue;
         }
-        out.push_str(line);
+        if is_atx_heading(trimmed) || is_acceptance_heading(trimmed) {
+            walk.close_block();
+            walk.lead_ins.clear();
+        } else if let Some(item) = bullet_text(trimmed) {
+            walk.start_item(indent_width(line), &item);
+        } else {
+            // Text at the margin after a blank line is a new paragraph. Anything else continues
+            // the paragraph or the item above it.
+            if after_blank && walk.item_indent.is_some() && !line.starts_with([' ', '\t']) {
+                walk.close_block();
+                walk.lead_ins.clear();
+            }
+            walk.block.push('\n');
+            walk.block.push_str(line);
+        }
+        after_blank = false;
     }
-    out
+    walk.close_block();
+    walk.sentences
 }
 
-fn shall_sentence_displays(normalized: &str) -> Vec<String> {
-    let mut displays = Vec::new();
-    let mut start = 0;
-    for (index, character) in normalized.char_indices() {
-        if is_sentence_boundary(normalized, index, character) {
-            push_shall_sentence(&mut displays, &normalized[start..=index]);
-            start = index + character.len_utf8();
+/// The state of one [`normative_sentences`] pass.
+#[derive(Default)]
+struct SentenceWalk {
+    sentences: Vec<String>,
+    /// The paragraph or list item being read.
+    block: String,
+    /// The indentation of the item being read, or `None` for a paragraph.
+    item_indent: Option<usize>,
+    /// Open SHALL sentences that a list below them continues, outermost first, each with the
+    /// indentation of the item it came from. A paragraph's has none.
+    lead_ins: Vec<(Option<usize>, String)>,
+}
+
+impl SentenceWalk {
+    fn start_item(&mut self, indent: usize, text: &str) {
+        self.close_block();
+        // An item is under a lead-in only when it is indented further than the lead-in's item.
+        self.lead_ins
+            .retain(|(owner, _)| owner.is_none_or(|owner| owner < indent));
+        self.item_indent = Some(indent);
+        self.block.push_str(text);
+    }
+
+    fn close_block(&mut self) {
+        let block = std::mem::take(&mut self.block);
+        let owner = self.item_indent.take();
+        let mut pieces = sentence_pieces(&normalize_wording(&block));
+        if owner.is_some()
+            && let Some((_, lead_in)) = self.lead_ins.last()
+        {
+            for piece in &mut pieces {
+                // An item with its own SHALL is its own sentence. Joined to the lead-in, words
+                // from both could keep a `SHALL NOT` that neither one states.
+                if !sentence_has_shall(piece) {
+                    *piece = format!("{lead_in} {piece}");
+                }
+            }
+        }
+        if owner.is_none() && !pieces.is_empty() {
+            self.lead_ins.clear();
+        }
+        if let Some(last) = pieces.last()
+            && sentence_has_shall(last)
+            && !ends_sentence(last)
+        {
+            self.lead_ins.push((owner, last.clone()));
+        }
+        self.sentences.extend(pieces);
+    }
+}
+
+fn ends_sentence(sentence: &str) -> bool {
+    sentence
+        .trim_end_matches(is_closing_quote)
+        .ends_with(['.', '!', '?'])
+}
+
+/// Columns of leading whitespace, with a tab reaching the next multiple of four.
+fn indent_width(line: &str) -> usize {
+    let mut width = 0;
+    for character in line.chars() {
+        match character {
+            ' ' => width += 1,
+            '\t' => width += 4 - width % 4,
+            _ => break,
         }
     }
-    push_shall_sentence(&mut displays, &normalized[start..]);
-    displays
+    width
 }
 
 fn is_sentence_boundary(text: &str, index: usize, character: char) -> bool {
@@ -210,13 +285,6 @@ fn is_closing_quote(character: char) -> bool {
         character,
         '"' | '\'' | '`' | '\u{2019}' | '\u{201D}' | '\u{00BB}'
     )
-}
-
-fn push_shall_sentence(displays: &mut Vec<String>, sentence: &str) {
-    let sentence = sentence.trim();
-    if sentence_has_shall(sentence) {
-        displays.push(sentence.to_string());
-    }
 }
 
 fn sentence_has_shall(sentence: &str) -> bool {

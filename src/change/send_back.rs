@@ -59,7 +59,8 @@ pub struct AppliedDeltaItem {
     /// The body the change applied; empty for a REMOVED item.
     pub content: String,
     /// The block's body before the change applied it, from Git history, when it is known. `None`
-    /// for an ADDED block, which did not exist before.
+    /// for an ADDED block that did not exist before; one that filled in a scaffolded section
+    /// carries the template text it replaced.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub previous_content: Option<String>,
 }
@@ -160,11 +161,13 @@ fn applied_delta_items(
                 DeltaTarget::Requirement => &requirements_path,
                 DeltaTarget::SpecSection => &spec_path,
             };
-            let previous_content = if item.operation == DeltaOperation::Added {
-                None
-            } else {
-                pre_change_block(root, record, &spec_path, path, &item)
-            };
+            let mut previous_content = pre_change_block(root, record, &spec_path, path, &item);
+            if item.operation == DeltaOperation::Added {
+                previous_content = previous_content.filter(|previous| {
+                    item.target == DeltaTarget::SpecSection
+                        && crate::generator::is_scaffold_section(&item.key, previous)
+                });
+            }
             applied.push(AppliedDeltaItem {
                 module: module.clone(),
                 operation: operation_name(item.operation).into(),
@@ -501,9 +504,12 @@ fn ensure_no_orphaned_applied_text(root: &Path, record: &ChangeRecord) -> Result
         }
         let description = item.describe(root);
         let advice = match (item.delta_operation(), &item.previous_content) {
-            (DeltaOperation::Added, _) => {
+            (DeltaOperation::Added, None) => {
                 format!("{description}, which it added: take that block out of the spec")
             }
+            (DeltaOperation::Added, Some(previous)) => format!(
+                "{description}, which it filled in: restore the template text it had before this change:\n\n{previous}\n"
+            ),
             (DeltaOperation::Removed, Some(previous)) => format!(
                 "{description}, which it removed: restore the block with the text it had before this change:\n\n{previous}\n"
             ),

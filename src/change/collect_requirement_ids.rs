@@ -2898,6 +2898,11 @@ fn prepare_module_application(
     {
         return Ok(());
     }
+    // Every collision in one refusal, so a delta with six of them does not take six runs (#1198).
+    let collisions = added_block_collisions(&ledger, module, &items, &spec, &requirements);
+    if !collisions.is_empty() {
+        return Err(added_block_refusal(&collisions));
+    }
     for item in &items {
         if converging && delta_item_is_applied(&spec, &requirements, item) {
             continue;
@@ -3054,6 +3059,94 @@ fn markdown_prefix_level(prefix: &str) -> usize {
         .count()
 }
 
+/// Whether an ADDED item meets a block somebody wrote. A block that already carries the declared
+/// text is the item applied, and a spec section still holding only the text `specsync scaffold`
+/// put there, or nothing, is one nobody has written yet: the item fills it in (#1198,
+/// REQ-change-added-over-scaffold-001). A requirement is never template text, so any other text
+/// under its id is a collision.
+fn added_block_collides(source: &str, prefix: &str, key: &str, content: &str) -> bool {
+    let heading = format!("{prefix}{key}");
+    let Some(range) = markdown_block_range(source, &heading, markdown_prefix_level(prefix)) else {
+        return false;
+    };
+    let block = &source[range];
+    let body = block.split_once('\n').map_or("", |(_, body)| body);
+    !markdown_block_matches(block, &heading, content)
+        && !(prefix == "## " && crate::generator::is_scaffold_section(key, body))
+}
+
+/// The keys of every ADDED item of one module that meets a block somebody wrote, in the delta's
+/// order. A sent-back change's own earlier block is replaced, not met.
+fn added_block_collisions<'a>(
+    ledger: &ApprovalLedger,
+    module: &str,
+    items: &'a [DeltaItem],
+    spec: &str,
+    requirements: &str,
+) -> Vec<&'a str> {
+    items
+        .iter()
+        .filter(|item| {
+            let (source, prefix) = match item.target {
+                DeltaTarget::Requirement => (requirements, "### "),
+                DeltaTarget::SpecSection => (spec, "## "),
+            };
+            item.operation == DeltaOperation::Added
+                && added_block_collides(source, prefix, &item.key, &item.content)
+                && !sent_back_added_block_is_own(ledger, module, item, spec, requirements)
+        })
+        .map(|item| item.key.as_str())
+        .collect()
+}
+
+/// The refusal for ADDED items that meet blocks somebody wrote, naming every one.
+fn added_block_refusal(keys: &[&str]) -> String {
+    let named: Vec<String> = keys.iter().map(|key| format!("`{key}`")).collect();
+    let (block, change) = if keys.len() == 1 {
+        ("block", "a block")
+    } else {
+        ("blocks", "blocks")
+    };
+    format!(
+        "cannot add existing {block} {} with different content; use ## MODIFIED to change {change} \
+         already present in the living tree",
+        named.join(", ")
+    )
+}
+
+/// Refuse a definition whose ADDED items meet blocks somebody wrote, before a person's approval is
+/// spent on it, naming every one in every module (#1198, REQ-change-added-over-scaffold-001).
+/// Materialization asks the same question again, because the tree can change after approval.
+fn refuse_added_block_collisions(root: &Path, record: &ChangeRecord) -> Result<(), String> {
+    if record.no_spec_change {
+        return Ok(());
+    }
+    let specs_dir = crate::config::load_config(root).specs_dir;
+    let ledger = load_approvals(root, record).unwrap_or_default();
+    let mut refusals = Vec::new();
+    for module in &record.affected_specs {
+        let delta =
+            read_bounded_change_text(root, &delta_path_checked(root, record, module)?, "semantic delta")
+                .map_err(|error| format!("semantic delta for {module}: {error}"))?;
+        let items = parse_delta(&delta)?;
+        let (spec_path, requirements_path) = canonical_module_paths(root, &specs_dir, module)?;
+        let spec = read_canonical_or_absent(root, &spec_path)?;
+        let requirements = read_canonical_or_absent(root, &requirements_path)?;
+        let keys = added_block_collisions(&ledger, module, &items, &spec, &requirements);
+        if !keys.is_empty() {
+            refusals.push(format!(
+                "semantic delta for `{module}`: {}",
+                added_block_refusal(&keys)
+            ));
+        }
+    }
+    if refusals.is_empty() {
+        Ok(())
+    } else {
+        Err(refusals.join("\n"))
+    }
+}
+
 fn apply_markdown_block(
     source: &str,
     prefix: &str,
@@ -3079,10 +3172,9 @@ fn apply_markdown_block(
             {
                 return Ok(source.to_string());
             }
-            return Err(format!(
-                "cannot add existing block `{key}` with different content; use ## MODIFIED to \
-                 change a block already present in the living tree"
-            ));
+            if added_block_collides(source, prefix, key, content) {
+                return Err(added_block_refusal(&[key]));
+            }
         }
         DeltaOperation::Modified | DeltaOperation::Removed if block.is_none() => {
             return Err(format!("cannot modify/remove missing block `{key}`"));

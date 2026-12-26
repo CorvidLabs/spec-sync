@@ -316,7 +316,10 @@ impl<'a> ApprovalRun<'a> {
             ApprovalStep::Deltas => {
                 validate_delta_files(self.root, self.loaded()?)?;
                 // #1088: a delta aimed at the frozen `## Change Log` section is refused here.
-                refuse_change_log_delta_items(self.root, self.loaded()?)
+                refuse_change_log_delta_items(self.root, self.loaded()?)?;
+                // #1198: an ADDED item over text somebody wrote cannot be applied, so it is
+                // refused before the approval rather than at the check after it.
+                refuse_added_block_collisions(self.root, self.loaded()?)
             }
             ApprovalStep::Ownership => {
                 validate_declared_path_ownership_with_fix(self.root, self.loaded()?).map_err(

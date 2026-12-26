@@ -555,6 +555,64 @@ Document this module's responsibility, inputs, outputs, and ownership boundaries
     }
 }
 
+const EXPORT_TABLE_HEADER: &str = "| Export | Description |\n|--------|-------------|";
+
+/// The description every row of a pre-populated export table carries until somebody writes one.
+const EXPORT_ROW_PLACEHOLDER: &str =
+    "Document the export's responsibility and caller-visible behavior.";
+
+/// Whether `body` is still exactly what a built-in template puts under `## {section}`, or nothing
+/// at all, so that no person's text is in it (#1198).
+///
+/// The export table `populate_public_api_table` fills in ahead of the template text is the
+/// tool's own while every row still carries its placeholder description. Anything else, down to
+/// one edited word, is somebody's text. Text from a project's own template is not recognized: a
+/// project may mean its default wording to stay.
+pub(crate) fn is_scaffold_section(section: &str, body: &str) -> bool {
+    let body = body.replace("\r\n", "\n");
+    let body = without_generated_export_table(body.trim());
+    body.is_empty()
+        || TEMPLATE_LANGUAGES
+            .iter()
+            .map(|language| language_template(*language))
+            .any(|template| template_section(template, section) == Some(body))
+}
+
+/// One language for each built-in spec template; TypeScript stands for the default template.
+const TEMPLATE_LANGUAGES: [Language; 6] = [
+    Language::TypeScript,
+    Language::Swift,
+    Language::Rust,
+    Language::Kotlin,
+    Language::Go,
+    Language::Python,
+];
+
+/// The trimmed text a template puts under `## {section}`.
+fn template_section<'a>(template: &'a str, section: &str) -> Option<&'a str> {
+    let heading = format!("\n## {section}\n");
+    let (_, rest) = template.split_once(heading.as_str())?;
+    Some(rest.split("\n## ").next().unwrap_or(rest).trim())
+}
+
+/// `body` without a leading export table whose every row is still generated.
+fn without_generated_export_table(body: &str) -> &str {
+    let Some(mut rest) = body
+        .strip_prefix(EXPORT_TABLE_HEADER)
+        .and_then(|rest| rest.strip_prefix('\n'))
+    else {
+        return body;
+    };
+    while rest.starts_with('|') {
+        let (row, after) = rest.split_once('\n').unwrap_or((rest, ""));
+        if !row.ends_with(&format!("` | {EXPORT_ROW_PLACEHOLDER} |")) {
+            return body;
+        }
+        rest = after;
+    }
+    rest.trim()
+}
+
 // Creation commands enumerate metadata through retained directory handles. Exact
 // files never cause a walk of their parent; every descendant directory is opened
 // with no-follow semantics. Later export reads retain their existing root checks.
@@ -1095,16 +1153,13 @@ pub fn populate_public_api_table(spec: &str, exports: &[String]) -> String {
     if exports.is_empty() {
         return spec.to_string();
     }
-    let header = "| Export | Description |\n|--------|-------------|";
     let rows: String = exports
         .iter()
-        .map(|e| {
-            format!("| `{e}` | Document the export's responsibility and caller-visible behavior. |")
-        })
+        .map(|e| format!("| `{e}` | {EXPORT_ROW_PLACEHOLDER} |"))
         .collect::<Vec<_>>()
         .join("\n");
     let heading_re = regex::Regex::new(r"(?m)^## Public API[ \t]*$").unwrap();
-    let replacement = format!("## Public API\n\n{header}\n{rows}\n");
+    let replacement = format!("## Public API\n\n{EXPORT_TABLE_HEADER}\n{rows}\n");
     heading_re
         .replace(spec, regex::NoExpand(&replacement))
         .to_string()
@@ -2330,6 +2385,54 @@ mod tests {
         // TypeScript falls through to DEFAULT_TEMPLATE
         assert!(t.contains("### Exported Functions"));
         assert!(t.contains("### Exported Types"));
+    }
+
+    /// A language with a template of its own, missing from `TEMPLATE_LANGUAGES`, would have its
+    /// scaffolded sections read as somebody's text.
+    #[test]
+    fn every_built_in_template_section_is_recognized_as_scaffold_text() {
+        for extension in [
+            "ts", "rs", "go", "py", "swift", "kt", "java", "cs", "dart", "php", "rb", "yaml", "c",
+            "cpp", "scala", "cr", "nim", "erl", "ex", "pl", "lisp", "hs", "lua", "r", "ml",
+            "groovy", "fs", "clj", "d", "m", "sh", "ps1", "vala", "gd",
+        ] {
+            let language = Language::from_extension(extension).expect(extension);
+            let template = language_template(language);
+            for section in template.split("\n## ").skip(1) {
+                let (name, body) = section.split_once('\n').unwrap();
+                assert!(is_scaffold_section(name, body), "{extension}: {name}");
+                assert!(
+                    is_scaffold_section(name, &body.replace('\n', "\r\n")),
+                    "{extension}: {name} with CRLF"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn one_edited_word_is_not_scaffold_text() {
+        let purpose =
+            "Document this module's responsibility, inputs, outputs, and ownership boundaries.";
+        assert!(is_scaffold_section("Purpose", purpose));
+        assert!(!is_scaffold_section(
+            "Purpose",
+            &purpose.replace("module's", "store's")
+        ));
+        assert!(!is_scaffold_section(
+            "Purpose",
+            &format!("{purpose}\n\nSigns people in.")
+        ));
+        // Template text under another heading was put there by a person.
+        assert!(!is_scaffold_section("Invariants", purpose));
+        assert!(!is_scaffold_section("Purpose", "None."));
+
+        let generated = populate_public_api_table(DEFAULT_TEMPLATE, &["a".into(), "b".into()]);
+        let api = template_section(&generated, "Public API").unwrap();
+        assert!(is_scaffold_section("Public API", api));
+        assert!(!is_scaffold_section(
+            "Public API",
+            &api.replacen(EXPORT_ROW_PLACEHOLDER, "Starts it.", 1)
+        ));
     }
 
     // ── generate_spec (template-based) ─────────────────────────────

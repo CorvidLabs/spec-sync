@@ -57,6 +57,7 @@ include!("change_tests/doctor_collision.rs");
 
 include!("change_tests/recovery_retirement.rs");
 include!("change_tests/transaction_journal_error.rs");
+include!("change_tests/added_section_over_scaffold.rs");
 include!("change_tests/titled_requirement_header_delta.rs");
 include!("change_tests/added_requirement_block_end.rs");
 include!("change_tests/fenced_requirement_example_delta.rs");

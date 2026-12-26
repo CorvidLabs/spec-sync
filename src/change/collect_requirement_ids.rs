@@ -1600,7 +1600,7 @@ fn canonical_block_digest(module: &str, spec: &str, requirements: &str, item: &D
         DeltaTarget::SpecSection => (spec, "## "),
     };
     let heading = format!("{prefix}{}", item.key);
-    match markdown_block_range(source, &heading, markdown_prefix_level(prefix)) {
+    match markdown_block_range(source, &heading, markdown_prefix_level(prefix), &item.content) {
         // Main's side of a proposed rebase frames its blocks through the same function
         // (REQ-change-rebase-proposal-001).
         Some(range) => item_block_digest(module, item, &source[range]),
@@ -1610,6 +1610,101 @@ fn canonical_block_digest(module: &str, spec: &str, requirements: &str, item: &D
             digest.frame(b"absent", b"");
             digest.finish()
         }
+    }
+}
+
+/// Whether `block`, `item`'s block as this version reads it, is the text the recorded `base`
+/// digests. An approval recorded before #1203 digested the block cut short at the first heading
+/// the item declares, and that reading of the same block still matches it: the approval is not
+/// asked for again because SpecSync now reads further.
+fn block_has_base_digest(module: &str, item: &DeltaItem, block: &str, base: &str) -> bool {
+    if item_block_digest(module, item, block) == base {
+        return true;
+    }
+    let prefix = delta_target_prefix(item.target);
+    let heading = format!("{prefix}{}", item.key);
+    markdown_block_range(block, &heading, markdown_prefix_level(prefix), "").is_some_and(|cut| {
+        cut.end < block.len() && item_block_digest(module, item, &block[cut]) == base
+    })
+}
+
+/// Whether the canonical block `item` replaces, or its absence, is the text the recorded `base`
+/// digests.
+fn canonical_block_has_base(
+    module: &str,
+    spec: &str,
+    requirements: &str,
+    item: &DeltaItem,
+    base: &str,
+) -> bool {
+    canonical_block_digest(module, spec, requirements, item) == base
+        || canonical_item_block(spec, requirements, item)
+            .is_some_and(|block| block_has_base_digest(module, item, block, base))
+}
+
+/// Whether the canonical block `item` replaces is no longer the text its approval covers: neither
+/// the recorded base, nor the item's own text, nor that text followed by copies of its criteria
+/// that an earlier check left behind (#1203), which the next write folds back into one.
+fn canonical_block_moved(
+    module: &str,
+    spec: &str,
+    requirements: &str,
+    item: &DeltaItem,
+    base: &str,
+) -> bool {
+    !delta_item_is_applied(spec, requirements, item)
+        && !canonical_block_has_base(module, spec, requirements, item, base)
+        && !canonical_item_block(spec, requirements, item).is_some_and(|block| {
+            let level = markdown_prefix_level(delta_target_prefix(item.target));
+            body_repeats_declared_tail(trimmed_block_body(&trimmed_block(block)), &item.content, level)
+        })
+}
+
+/// `item`'s block in the canonical text, heading included.
+fn canonical_item_block<'a>(
+    spec: &'a str,
+    requirements: &'a str,
+    item: &DeltaItem,
+) -> Option<&'a str> {
+    let source = match item.target {
+        DeltaTarget::Requirement => requirements,
+        DeltaTarget::SpecSection => spec,
+    };
+    let prefix = delta_target_prefix(item.target);
+    let heading = format!("{prefix}{}", item.key);
+    markdown_block_range(source, &heading, markdown_prefix_level(prefix), &item.content)
+        .map(|range| &source[range])
+}
+
+/// Whether `body` is the declared text followed by one or more copies of its own tail, from the
+/// first heading it declares to its end. That is exactly what repeated checks wrote before #1203.
+fn body_repeats_declared_tail(body: &str, declared: &str, level: usize) -> bool {
+    let body = trimmed_block(body);
+    let declared = trimmed_block(declared);
+    let Some(&(start, _)) = declared_headings(&declared, level).first() else {
+        return false;
+    };
+    let tail = &declared[start..];
+    let Some(mut rest) = body.strip_prefix(declared.as_str()) else {
+        return false;
+    };
+    while !rest.is_empty() {
+        let Some(after) = rest
+            .strip_prefix('\n')
+            .and_then(|rest| rest.trim_start().strip_prefix(tail))
+        else {
+            return false;
+        };
+        rest = after;
+    }
+    true
+}
+
+/// The heading marker a delta target writes at.
+fn delta_target_prefix(target: DeltaTarget) -> &'static str {
+    match target {
+        DeltaTarget::Requirement => "### ",
+        DeltaTarget::SpecSection => "## ",
     }
 }
 
@@ -1752,9 +1847,13 @@ fn recover_approved_base_body(
             DeltaTarget::Requirement => ("", text.as_str()),
             DeltaTarget::SpecSection => (text.as_str(), ""),
         };
-        if canonical_block_digest(&candidate.module, spec, requirements, &candidate.item)
-            == candidate.previous_base
-        {
+        if canonical_block_has_base(
+            &candidate.module,
+            spec,
+            requirements,
+            &candidate.item,
+            &candidate.previous_base,
+        ) {
             let source = if spec.is_empty() { requirements } else { spec };
             return Some(block_body(source, &candidate.item).unwrap_or_default());
         }
@@ -1886,7 +1985,7 @@ fn approval_delta_bases(
             && previous_bodies.get(module) == current_bodies.get(module);
         let base = match previous_bases.get(&key) {
             Some(previous_base) if body_unchanged => {
-                if !delta_item_is_applied(spec, requirements, item) && *previous_base != current {
+                if canonical_block_moved(module, spec, requirements, item, previous_base) {
                     let source = match item.target {
                         DeltaTarget::Requirement => requirements,
                         DeltaTarget::SpecSection => spec,
@@ -1986,8 +2085,7 @@ fn ensure_approved_delta_bases_current(root: &Path, record: &ChangeRecord) -> Re
         let Some(base) = bases.get(&key) else {
             return;
         };
-        let stale = !delta_item_is_applied(spec, requirements, item)
-            && *base != canonical_block_digest(module, spec, requirements, item);
+        let stale = canonical_block_moved(module, spec, requirements, item, base);
         // A requirement main has edited past its base is stale too, even when the working tree
         // carries this change's own body: keeping that body would drop main's edit
         // (REQ-change-rebase-proposal-001; the tester's and ss-lead's reviews of #1089). Its cause is named.
@@ -2420,7 +2518,9 @@ fn living_requirement_conflicts(
         return Ok(false);
     };
     let heading = format!("### {key}");
-    let Some(block) = markdown_block_range(&source, &heading, markdown_prefix_level("### ")) else {
+    let Some(block) =
+        markdown_block_range(&source, &heading, markdown_prefix_level("### "), declared)
+    else {
         return Ok(false);
     };
     Ok(!markdown_block_matches(&source[block], &heading, declared))
@@ -2691,7 +2791,7 @@ fn delta_item_is_applied(spec: &str, requirements: &str, item: &DeltaItem) -> bo
         DeltaTarget::SpecSection => (spec, "## "),
     };
     let heading = format!("{prefix}{}", item.key);
-    match markdown_block_range(source, &heading, markdown_prefix_level(prefix)) {
+    match markdown_block_range(source, &heading, markdown_prefix_level(prefix), &item.content) {
         None => item.operation == DeltaOperation::Removed,
         Some(range) => {
             item.operation != DeltaOperation::Removed
@@ -3023,7 +3123,19 @@ fn requirement_heading_line_matches(line: &str, heading: &str) -> bool {
 ///
 /// Use the requirement reader's fence rules for both target types. Track byte offsets into the
 /// original Markdown so applying and comparing the block preserve its source bytes.
-fn markdown_block_range(source: &str, heading: &str, level: usize) -> Option<Range<usize>> {
+///
+/// `declared` is the item's own body. A heading that body writes at `level` or shallower, such as
+/// `### Acceptance Criteria`, belongs to the block and does not end it; ending there cut the
+/// written block short, so every check wrote the text again and left another copy of the criteria
+/// behind (#1203, REQ-change-declared-heading-block-001). Copies already left behind repeat that
+/// heading, so they fall inside the block and the next write folds them into one.
+fn markdown_block_range(
+    source: &str,
+    heading: &str,
+    level: usize,
+    declared: &str,
+) -> Option<Range<usize>> {
+    let declared = declared_headings(declared, level);
     let mut fence = None;
     let mut start = None;
     let mut offset = 0;
@@ -3036,7 +3148,9 @@ fn markdown_block_range(source: &str, heading: &str, level: usize) -> Option<Ran
             continue;
         }
         if let Some(start) = start {
-            if markdown_heading_level(line).is_some_and(|found| found <= level) {
+            if markdown_heading_level(line).is_some_and(|found| found <= level)
+                && !declared.iter().any(|(_, own)| *own == line.trim())
+            {
                 return Some(start..line_offset);
             }
         } else if requirement_heading_line_matches(line, heading) {
@@ -3044,6 +3158,29 @@ fn markdown_block_range(source: &str, heading: &str, level: usize) -> Option<Ran
         }
     }
     start.map(|start| start..source.len())
+}
+
+/// The headings at `level` or shallower that a delta body writes outside code fences, each with
+/// its byte offset. A requirement heading is never one of them: it always starts another
+/// requirement's block.
+fn declared_headings(body: &str, level: usize) -> Vec<(usize, &str)> {
+    let mut fence = None;
+    let mut offset = 0;
+    let mut headings = Vec::new();
+    for raw in body.split_inclusive('\n') {
+        let start = offset;
+        offset += raw.len();
+        let line = raw.trim_end_matches(['\r', '\n']);
+        if crate::validator::update_fence(line, &mut fence) || fence.is_some() {
+            continue;
+        }
+        if markdown_heading_level(line).is_some_and(|found| found <= level)
+            && crate::validator::requirement_heading_id(line).is_none()
+        {
+            headings.push((start, line.trim()));
+        }
+    }
+    headings
 }
 
 /// Heading depth a delta target writes at: `"## "` is 2, `"### "` is 3.
@@ -3067,7 +3204,7 @@ fn apply_markdown_block(
     } else {
         "\n"
     };
-    let block = markdown_block_range(source, &heading, markdown_prefix_level(prefix));
+    let block = markdown_block_range(source, &heading, markdown_prefix_level(prefix), content);
     match operation {
         // An ADDED block that is already present with exactly the declared content
         // is an applied delta, not a conflict. Re-deriving the canonical tree must

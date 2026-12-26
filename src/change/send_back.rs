@@ -240,7 +240,7 @@ fn block_body(source: &str, item: &DeltaItem) -> Option<String> {
         DeltaTarget::SpecSection => "## ",
     };
     let heading = format!("{prefix}{}", item.key);
-    let range = markdown_block_range(source, &heading, markdown_prefix_level(prefix))?;
+    let range = markdown_block_range(source, &heading, markdown_prefix_level(prefix), &item.content)?;
     let block = &source[range];
     let body = block.split_once('\n').map_or("", |(_, rest)| rest);
     Some(body.trim_matches(['\n', ' ', '\t']).to_string())

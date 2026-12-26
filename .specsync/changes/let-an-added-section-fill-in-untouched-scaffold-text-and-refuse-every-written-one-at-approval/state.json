@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "workflow_version": 2,
+  "workflow_origin_version": 2,
+  "id": "let-an-added-section-fill-in-untouched-scaffold-text-and-refuse-every-written-one-at-approval",
+  "slug": "let-an-added-section-fill-in-untouched-scaffold-text-and-refuse-every-written-one-at-approval",
+  "title": "Let an added section fill in untouched scaffold text and refuse every written one at approval",
+  "description": "Let an added section fill in untouched scaffold text and refuse every written one at approval",
+  "kind": "bug_fix",
+  "state": "draft",
+  "base_commit": "42016d231665f0714d804a29bc46c277fdee444f",
+  "created_at": 1798298941,
+  "updated_at": 1798299064,
+  "affected_specs": [
+    "change",
+    "generator"
+  ],
+  "affected_paths": [
+    "src/change/",
+    "src/change_tests.rs",
+    "src/change_tests/",
+    "src/generator.rs",
+    "specs/change/",
+    "specs/generator/",
+    "changelog.d/",
+    "site/src/content/docs/"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "On a module as `specsync scaffold` leaves it, a delta whose contract is written as added sections is approved and materialized without rewriting it as modified; one or more sections somebody wrote are refused at approval in a single refusal that names all of them, with nothing written; the same refusal is given by the check for sections written after approval; and every existing test passes."
+  ],
+  "selected_artifacts": [
+    "context",
+    "testing",
+    "tasks",
+    "design",
+    "requirements",
+    "docs"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "no",
+    "constraints": "change: a first materialization still fires every refusal; generator: whoever asks whether text is still the template asks this module, and compares against what it would generate",
+    "public_contract": "yes"
+  }
+}

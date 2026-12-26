@@ -84,7 +84,11 @@ Bind evidence by naming the exact requirement ID in the change's `testing.md` ar
 ```
 
 For `MODIFIED` and `REMOVED`, the section name must match a section heading in the canonical spec.
-For `ADDED`, the heading must not exist yet; use `MODIFIED` to change an existing section. A
+For `ADDED`, nobody may have written under that heading yet; use `MODIFIED` to change an existing
+section. A section that still holds only the text `specsync scaffold` or `specsync add-spec` put there,
+or nothing, counts as not written, so the contract of a new module can be `ADDED`. `change approve` and
+`change check` refuse every other `ADDED` block whose heading exists with different text, and name all of
+them at once. Default text from your own `_template.spec.md` counts as written. A
 `MODIFIED` block carries the section's **full intended content after the change** — when multiple
 changes touch the same section in sequence, each delta restates the complete resulting table rather
 than only its own additions.

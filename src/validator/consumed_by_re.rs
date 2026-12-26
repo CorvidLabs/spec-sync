@@ -852,6 +852,58 @@ struct DiscoveredCoverageDirectory {
     identity: CoverageEntryIdentity,
 }
 
+/// What Git ignores beneath the measured source directories, and the files specs name anyway
+/// (#1187, REQ-validator-ignored-sources-001).
+///
+/// An ignored, untracked file is not part of the tree other people build, so it owes no spec. A
+/// spec that names one in `files:` keeps it measured, and a `source_dirs` entry a person wrote is
+/// measured even when Git ignores the whole folder: both are the project's own statement.
+#[derive(Default)]
+struct IgnoredCoveragePaths {
+    ignored: BTreeSet<PathBuf>,
+    named: BTreeSet<PathBuf>,
+}
+
+impl IgnoredCoveragePaths {
+    fn read(
+        root: &Path,
+        config: &SpecSyncConfig,
+        selected: &[SelectedCoverageSourceDirectory],
+        specced_files: &HashSet<String>,
+    ) -> Result<Self, String> {
+        let directories = selected
+            .iter()
+            .filter(|source| !source.exact_cargo_file)
+            .map(|source| coverage_relative_path_text(&source.normalized))
+            .collect::<Result<Vec<_>, _>>()?;
+        let names: Vec<&str> = directories.iter().map(String::as_str).collect();
+        let mut ignored = crate::git_utils::ignored_by_git(root, &names);
+        if config.source_dirs_set {
+            ignored.retain(|path| {
+                !selected
+                    .iter()
+                    .any(|source| source.normalized.starts_with(path))
+            });
+        }
+        Ok(Self {
+            ignored,
+            named: specced_files.iter().map(PathBuf::from).collect(),
+        })
+    }
+
+    /// Whether the walk leaves `path` out: Git ignores it or a folder above it, and no spec names
+    /// it or a file beneath it.
+    fn leaves_out(&self, path: &Path) -> bool {
+        !self.ignored.is_empty()
+            && path.ancestors().any(|above| self.ignored.contains(above))
+            && !self
+                .named
+                .range(path.to_path_buf()..)
+                .next()
+                .is_some_and(|named| named.starts_with(path))
+    }
+}
+
 struct SelectedCoverageSourceDirectory {
     configured: String,
     normalized: PathBuf,
@@ -891,6 +943,7 @@ where
         exclude_dirs,
         budget,
         selected_sources,
+        &IgnoredCoveragePaths::default(),
         &mut after_enumeration,
     )
 }
@@ -999,6 +1052,7 @@ fn coverage_path_is_excluded(relative: &str, config: &SpecSyncConfig) -> bool {
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 fn snapshot_selected_coverage_sources_with_hook<AfterEnumeration>(
     project: &Dir,
     root: &Path,
@@ -1006,6 +1060,7 @@ fn snapshot_selected_coverage_sources_with_hook<AfterEnumeration>(
     exclude_dirs: &HashSet<String>,
     budget: &mut CoverageTraversalBudget,
     selected_sources: Vec<SelectedCoverageSourceDirectory>,
+    ignored: &IgnoredCoveragePaths,
     after_enumeration: &mut AfterEnumeration,
 ) -> Result<CoverageSourceSnapshot, String>
 where
@@ -1066,6 +1121,7 @@ where
         let mut immediate_modules = Vec::new();
         let mut accumulator = CoverageSourceAccumulator {
             exclude_dirs,
+            ignored,
             config,
             root,
             immediate_modules: &mut immediate_modules,
@@ -1176,6 +1232,7 @@ fn coverage_snapshot_test_barrier(_checkpoint: CoverageSnapshotCheckpoint) -> Re
 
 struct CoverageSourceAccumulator<'a> {
     exclude_dirs: &'a HashSet<String>,
+    ignored: &'a IgnoredCoveragePaths,
     config: &'a SpecSyncConfig,
     root: &'a Path,
     immediate_modules: &'a mut Vec<OsString>,
@@ -1218,6 +1275,9 @@ where
             )
         })?;
         let child = relative.join(&name);
+        if accumulator.ignored.leaves_out(&child) {
+            continue;
+        }
         ensure_coverage_depth(&child, accumulator.budget.limits.max_depth)?;
         let metadata = directory.symlink_metadata(&name).map_err(|error| {
             format!(

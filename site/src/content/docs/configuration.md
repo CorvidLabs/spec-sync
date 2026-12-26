@@ -79,7 +79,7 @@ All keys use `snake_case`. `specsync migrate` preserves explicit empty arrays an
 | `schema_dir` | string | unset | SQL migration directory |
 | `schema_pattern` | string | built-in CREATE TABLE pattern | Table-name capture regex |
 | `required_sections` | string[] | seven contract sections | Required `##` headings |
-| `exclude_dirs` | string[] | common test directories | Directory exclusions. In a Godot project, list `addons` to leave third-party GDScript out |
+| `exclude_dirs` | string[] | common test directories | Directory exclusions. In a Godot project, list `addons` to leave third-party GDScript out when Git tracks it. Untracked files that Git ignores are already left out of coverage, unless a spec names the file or `source_dirs` names the folder |
 | `exclude_patterns` | string[] | common test globs | Additive source exclusions |
 | `source_extensions` | string[] | all supported | Restrict source discovery |
 | `include_extensionless` | boolean | `false` | Add files without a filename extension to source discovery |

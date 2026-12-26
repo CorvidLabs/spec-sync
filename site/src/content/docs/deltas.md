@@ -39,7 +39,7 @@ A delta file contains `## ADDED`, `## MODIFIED`, and `## REMOVED` sections. Each
 - **MODIFIED** — replaces the referenced content with the block's full intended content.
 - **REMOVED** — retires a previously canonical requirement or section content.
 
-Lines beginning with `## ` and `### ` are reserved for delta operations and items. Inside a block body, use `####` or a deeper heading level when structured Markdown needs a heading.
+Lines beginning with `## ` and `### ` are reserved for delta operations and items. Inside a block body, use `####` or a deeper heading level when structured Markdown needs a heading. A requirement body that does carry a `###` heading, such as `### Acceptance Criteria`, keeps it as part of the requirement: checking the change again writes it once.
 
 ---
 

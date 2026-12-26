@@ -362,7 +362,7 @@ fn block_at(
     let object = format!("{commit}:{prefix}{file}");
     let text = git_output_allow_empty(root, &["show", object.as_str()])
         .ok_or_else(|| format!("cannot read {file} at {commit}"))?;
-    Ok(markdown_block_range(&text, &format!("### {}", item.key), 3)
+    Ok(markdown_block_range(&text, &format!("### {}", item.key), 3, &item.content)
         .map(|range| trimmed_block(&text[range])))
 }
 
@@ -397,7 +397,7 @@ fn base_on_line_before(
     .ok_or_else(|| format!("cannot read the history of {file} at {commit}"))?;
     for held in commits.lines().map(str::trim).filter(|line| !line.is_empty()) {
         if let Some(block) = block_at(root, prefix, file, held, item)?
-            && item_block_digest(module, item, &block) == base
+            && block_has_base_digest(module, item, &block, base)
         {
             return Ok(Some(block));
         }
@@ -434,7 +434,7 @@ fn main_side(
     let block = block_at(root, &prefix, &file, &commit, item)?;
     if block
         .as_deref()
-        .is_some_and(|block| item_block_digest(module, item, block) == base)
+        .is_some_and(|block| block_has_base_digest(module, item, block, base))
     {
         return Ok(None);
     }
@@ -544,7 +544,7 @@ fn main_edit(
     // conflict resolved to its side) or already their merge (Git's own clean merge), headings
     // compared too. Any other text, such as a branch-side sentence or an older text of main's, is
     // refused (fable-lead's and ss-lead's reviews of #1089).
-    let working = markdown_block_range(requirements, &format!("### {}", item.key), 3)
+    let working = markdown_block_range(requirements, &format!("### {}", item.key), 3, &item.content)
         .map(|range| trimmed_block(&requirements[range]))
         .filter(|block| block_heading(block) == block_heading(&main.base_block));
     match working.as_deref().map(trimmed_block_body) {
@@ -641,8 +641,7 @@ fn propose_stale_modified_rebases(root: &Path, record: &ChangeRecord) -> Result<
             let Some(base) = bases.get(&delta_base_key(module, &item)) else {
                 continue;
             };
-            let stale = !delta_item_is_applied(&spec, &requirements, &item)
-                && canonical_block_digest(module, &spec, &requirements, &item) != *base;
+            let stale = canonical_block_moved(module, &spec, &requirements, &item, base);
             match main_edit(root, record, &requirements_path, &requirements, module, &item, base) {
                 MainEdit::Unedited => held_back |= stale,
                 MainEdit::Proposal { body, commit } => {

@@ -57,6 +57,117 @@ mod tests {
         );
     }
 
+    /// A Git project with one tracked source, `src/a.ts`, and an editor addon that a worktree setup
+    /// copied in: `src/addons/mcp/tool.ts`, untracked and ignored.
+    fn project_with_an_ignored_addon() -> (tempfile::TempDir, SpecSyncConfig) {
+        let tmp = tempfile::tempdir().unwrap();
+        fs::create_dir_all(tmp.path().join("src/addons/mcp")).unwrap();
+        fs::write(tmp.path().join("src/a.ts"), "export function a() {}\n").unwrap();
+        fs::write(tmp.path().join("src/addons/mcp/tool.ts"), "export function t() {}\n").unwrap();
+        fs::write(tmp.path().join(".gitignore"), "src/addons/\n").unwrap();
+        git(tmp.path(), &["init", "-q"]);
+        git(tmp.path(), &["add", "src/a.ts", ".gitignore"]);
+        let config = SpecSyncConfig {
+            source_dirs: vec!["src".to_string()],
+            source_dirs_set: true,
+            ..SpecSyncConfig::default()
+        };
+        (tmp, config)
+    }
+
+    fn git(root: &Path, args: &[&str]) {
+        let status = std::process::Command::new("git")
+            .args(args)
+            .current_dir(root)
+            .status()
+            .unwrap();
+        assert!(status.success(), "git {args:?}");
+    }
+
+    fn spec_naming(root: &Path, module: &str, file: &str) -> PathBuf {
+        let folder = root.join("specs").join(module);
+        fs::create_dir_all(&folder).unwrap();
+        let path = folder.join(format!("{module}.spec.md"));
+        fs::write(
+            &path,
+            format!("---\nmodule: {module}\nversion: 1\nstatus: stable\nfiles:\n  - {file}\n---\n\n# {module}\n"),
+        )
+        .unwrap();
+        path
+    }
+
+    /// #1187: a file Git ignores is not in the tree other people build, so it owes no spec, and
+    /// neither does the folder it sits in.
+    #[test]
+    fn coverage_leaves_out_files_git_ignores() {
+        let (tmp, config) = project_with_an_ignored_addon();
+        let spec = spec_naming(tmp.path(), "a", "src/a.ts");
+        let report = compute_coverage(tmp.path(), &[spec], &config);
+        assert_eq!(report.unspecced_files, Vec::<String>::new());
+        assert_eq!(report.unspecced_modules, Vec::<String>::new());
+        assert_eq!((report.specced_file_count, report.total_source_files), (1, 1));
+
+        // The same tree without Git knows of no ignored file and measures everything.
+        fs::remove_dir_all(tmp.path().join(".git")).unwrap();
+        let report = compute_coverage(tmp.path(), &[], &config);
+        assert_eq!(report.unspecced_files, ["src/a.ts", "src/addons/mcp/tool.ts"]);
+    }
+
+    /// Only ignored files are left out: a new file nobody has added yet still counts, and so does
+    /// a tracked file an ignore rule happens to match.
+    #[test]
+    fn coverage_counts_new_files_and_tracked_files_an_ignore_rule_matches() {
+        let (tmp, config) = project_with_an_ignored_addon();
+        fs::write(tmp.path().join("src/new.ts"), "export function n() {}\n").unwrap();
+        fs::write(tmp.path().join("src/addons/kept.ts"), "export function k() {}\n").unwrap();
+        git(tmp.path(), &["add", "-f", "src/addons/kept.ts"]);
+        let report = compute_coverage(tmp.path(), &[], &config);
+        assert_eq!(
+            report.unspecced_files,
+            ["src/a.ts", "src/addons/kept.ts", "src/new.ts"]
+        );
+    }
+
+    /// A project that wants an ignored file covered names it in a spec, or names its folder in
+    /// `source_dirs`.
+    #[test]
+    fn coverage_measures_an_ignored_path_the_project_names() {
+        let (tmp, mut config) = project_with_an_ignored_addon();
+        fs::write(tmp.path().join("src/addons/mcp/other.ts"), "export function o() {}\n").unwrap();
+        let spec = spec_naming(tmp.path(), "tool", "src/addons/mcp/tool.ts");
+        let report = compute_coverage(tmp.path(), std::slice::from_ref(&spec), &config);
+        assert_eq!(report.unspecced_files, ["src/a.ts"]);
+        assert_eq!((report.specced_file_count, report.total_source_files), (1, 2));
+
+        config.source_dirs = vec!["src/addons".to_string()];
+        let report = compute_coverage(tmp.path(), std::slice::from_ref(&spec), &config);
+        assert_eq!(report.unspecced_files, ["src/addons/mcp/other.ts"]);
+
+        // A folder SpecSync found by scanning is nobody's statement.
+        config.source_dirs_set = false;
+        let report = compute_coverage(tmp.path(), &[], &config);
+        assert_eq!(report.total_source_files, 0);
+    }
+
+    /// The project can be a folder inside the repository, and a folder name is never a pattern.
+    #[test]
+    fn coverage_reads_ignore_rules_from_a_project_below_the_repository_root() {
+        let tmp = tempfile::tempdir().unwrap();
+        let project = tmp.path().join("packages/app");
+        fs::create_dir_all(project.join("[src]/gen")).unwrap();
+        fs::write(project.join("[src]/a.ts"), "export function a() {}\n").unwrap();
+        fs::write(project.join("[src]/gen/z.ts"), "export function z() {}\n").unwrap();
+        fs::write(tmp.path().join(".gitignore"), "gen/\n").unwrap();
+        git(tmp.path(), &["init", "-q"]);
+        let config = SpecSyncConfig {
+            source_dirs: vec!["[src]".to_string()],
+            source_dirs_set: true,
+            ..SpecSyncConfig::default()
+        };
+        let report = compute_coverage(&project, &[], &config);
+        assert_eq!(report.unspecced_files, ["[src]/a.ts"]);
+    }
+
     /// #612: configured modules come from a `HashMap`, so their order used to vary
     /// between runs. Eight unspecced modules make an accidentally sorted order
     /// vanishingly unlikely on the old code.
@@ -537,6 +648,7 @@ mod tests {
             &HashSet::new(),
             &mut budget,
             selected_sources,
+            &IgnoredCoveragePaths::default(),
             &mut |_| {},
         )
         .unwrap_err();
@@ -1244,7 +1356,7 @@ mod tests {
         for (limit, expected_error) in [(1, None), (0, Some("entry limit"))] {
             let selected = select_coverage_source_directories_with_exact_targets(&project, &config, MAX_COVERAGE_DEPTH, &targets).unwrap();
             let mut budget = CoverageTraversalBudget::new(CoverageTraversalLimits { max_entries: limit, ..CoverageTraversalLimits::default() });
-            let result = snapshot_selected_coverage_sources_with_hook(&project, root, &config, &HashSet::new(), &mut budget, selected, &mut |_| {});
+            let result = snapshot_selected_coverage_sources_with_hook(&project, root, &config, &HashSet::new(), &mut budget, selected, &IgnoredCoveragePaths::default(), &mut |_| {});
             if let Some(error) = expected_error {
                 assert!(result.unwrap_err().contains(error));
             } else {
@@ -1257,20 +1369,20 @@ mod tests {
         for (limit, expected) in [(1, "per-file limit"), (MAX_COVERAGE_FILE_BYTES, "cumulative limit")] {
             let selected = select_coverage_source_directories_with_exact_targets(&project, &config, MAX_COVERAGE_DEPTH, &targets).unwrap();
             let mut budget = CoverageTraversalBudget::new(CoverageTraversalLimits { max_file_bytes: limit, max_input_bytes: 1, ..CoverageTraversalLimits::default() });
-            let error = snapshot_selected_coverage_sources_with_hook(&project, root, &config, &HashSet::new(), &mut budget, selected, &mut |_| {}).unwrap_err();
+            let error = snapshot_selected_coverage_sources_with_hook(&project, root, &config, &HashSet::new(), &mut budget, selected, &IgnoredCoveragePaths::default(), &mut |_| {}).unwrap_err();
             assert!(error.contains(expected), "{error}");
         }
         fs::write(root.join("lib.rs"), [0xff]).unwrap();
         let selected = select_coverage_source_directories_with_exact_targets(&project, &config, MAX_COVERAGE_DEPTH, &targets).unwrap();
         let mut budget = CoverageTraversalBudget::new(CoverageTraversalLimits::default());
-        let error = snapshot_selected_coverage_sources_with_hook(&project, root, &config, &HashSet::new(), &mut budget, selected, &mut |_| {}).unwrap_err();
+        let error = snapshot_selected_coverage_sources_with_hook(&project, root, &config, &HashSet::new(), &mut budget, selected, &IgnoredCoveragePaths::default(), &mut |_| {}).unwrap_err();
         assert!(error.contains("not valid UTF-8"), "{error}");
         fs::write(root.join("lib.rs"), "pub fn library() {}\n").unwrap();
         let selected = select_coverage_source_directories_with_exact_targets(&project, &config, MAX_COVERAGE_DEPTH, &targets).unwrap();
         fs::rename(root.join("lib.rs"), root.join("original.rs")).unwrap();
         fs::write(root.join("lib.rs"), "REPLACEMENT_SOURCE_SENTINEL").unwrap();
         let mut budget = CoverageTraversalBudget::new(CoverageTraversalLimits::default());
-        let error = snapshot_selected_coverage_sources_with_hook(&project, root, &config, &HashSet::new(), &mut budget, selected, &mut |_| {}).unwrap_err();
+        let error = snapshot_selected_coverage_sources_with_hook(&project, root, &config, &HashSet::new(), &mut budget, selected, &IgnoredCoveragePaths::default(), &mut |_| {}).unwrap_err();
         assert!(error.contains("changed during retained traversal"), "{error}");
         assert!(!error.contains("REPLACEMENT_SOURCE_SENTINEL"));
     }
@@ -3281,6 +3393,7 @@ pub fn compute_coverage_checked(
         select_coverage_spec_files(root, spec_files, &retained_spec_inventory)?;
     let specced_files = collect_specced_files(&project, &retained_spec_files, &mut budget)?;
     let exclude_dirs: HashSet<String> = config.exclude_dirs.iter().cloned().collect();
+    let ignored = IgnoredCoveragePaths::read(root, config, &selected_sources, &specced_files)?;
     let source_snapshot = snapshot_selected_coverage_sources_with_hook(
         &project,
         root,
@@ -3288,6 +3401,7 @@ pub fn compute_coverage_checked(
         &exclude_dirs,
         &mut budget,
         selected_sources,
+        &ignored,
         &mut |_| {},
     )?;
     let spec_modules: HashSet<String> =

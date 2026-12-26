@@ -331,6 +331,49 @@ pub(crate) fn tracked_by_git(root: &Path, relative: &str) -> bool {
         || succeeds(&["cat-file", "-e", &format!("HEAD:./{relative}")])
 }
 
+/// The untracked paths under `directories` (relative to `root`, `/`-separated, empty or `.` for
+/// `root` itself) that Git ignores, relative to `root` (#1187, REQ-git-utils-ignored-paths-001). A folder whose
+/// every file is ignored is named once, without its contents. A tracked file is never listed,
+/// even when an ignore rule matches it, because it is part of the tree other people build.
+///
+/// Empty outside a repository, without Git, or when Git refuses to answer: nothing is then known
+/// to be ignored, so nothing is left out of what the caller measures.
+pub(crate) fn ignored_by_git(
+    root: &Path,
+    directories: &[&str],
+) -> std::collections::BTreeSet<PathBuf> {
+    if directories.is_empty() {
+        return Default::default();
+    }
+    let mut command = git_cmd(root);
+    command.args([
+        "--literal-pathspecs",
+        "ls-files",
+        "-z",
+        "--others",
+        "--ignored",
+        "--exclude-standard",
+        "--directory",
+        "--",
+    ]);
+    command.args(
+        directories
+            .iter()
+            .map(|directory| if directory.is_empty() { "." } else { directory }),
+    );
+    match output_after_child_exits(&mut command) {
+        Ok(output) if output.status.success() => output
+            .stdout
+            .split(|byte| *byte == 0)
+            .filter_map(|path| std::str::from_utf8(path).ok())
+            .map(|path| path.trim_end_matches('/'))
+            .filter(|path| !path.is_empty() && *path != ".")
+            .map(PathBuf::from)
+            .collect(),
+        _ => Default::default(),
+    }
+}
+
 /// Collect stdout and stderr, and return when the direct child exits.
 ///
 /// Stdin is the null device, matching `Command::output`: the child cannot read

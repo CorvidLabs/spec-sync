@@ -84,3 +84,10 @@ Acceptance Criteria
 
 Acceptance Criteria
 - A spec that lists a `.gd` file makes the report name GDScript among the languages not analysed.
+
+### REQ-deps-007
+
+`deps` SHALL disclose that imports in Corvid files were not analysed.
+
+Acceptance Criteria
+- A spec that lists a `.cv` file makes the report name Corvid among the languages not analysed.

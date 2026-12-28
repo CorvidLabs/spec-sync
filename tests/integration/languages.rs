@@ -260,18 +260,18 @@ end
         .stdout(predicate::str::contains("specs checked"));
 }
 
-/// A one-script GDScript project whose spec documents exactly `documented`.
-fn gdscript_project(source: &str, documented: &[&str]) -> TempDir {
+/// A project with one source file whose spec documents exactly `documented`.
+fn one_file_project(file: &str, source: &str, documented: &[&str]) -> TempDir {
     let tmp = TempDir::new().unwrap();
     let root = tmp.path();
     write_config(root, "specs", &["src"]);
     fs::create_dir_all(root.join("src")).unwrap();
-    fs::write(root.join("src/player.gd"), source).unwrap();
+    fs::write(root.join(file), source).unwrap();
     let rows: String = documented
         .iter()
         .map(|name| format!("\n| `{name}` | none | none | Caller-visible behavior |"))
         .collect();
-    let spec = valid_spec("player", &["src/player.gd"])
+    let spec = valid_spec("player", &[file])
         .replace(
             "|----------|-----------|---------|-------------|",
             &format!("|----------|-----------|---------|-------------|{rows}"),
@@ -294,7 +294,7 @@ const GDSCRIPT_PLAYER: &str = "extends Node\n\nsignal died\n@export var hp := 3\
 // REQ-exports-012
 #[test]
 fn gdscript_documented_symbols_pass_strict() {
-    let tmp = gdscript_project(GDSCRIPT_PLAYER, &["died", "hp", "jump"]);
+    let tmp = one_file_project("src/player.gd", GDSCRIPT_PLAYER, &["died", "hp", "jump"]);
     specsync()
         .args(["check", "--force", "--strict", "--require-coverage", "100"])
         .arg("--root")
@@ -308,7 +308,7 @@ fn gdscript_documented_symbols_pass_strict() {
 // REQ-exports-012
 #[test]
 fn gdscript_undocumented_function_fails_strict() {
-    let tmp = gdscript_project(GDSCRIPT_PLAYER, &["died", "hp"]);
+    let tmp = one_file_project("src/player.gd", GDSCRIPT_PLAYER, &["died", "hp"]);
     specsync()
         .args(["check", "--force", "--strict"])
         .arg("--root")
@@ -324,7 +324,11 @@ fn gdscript_undocumented_function_fails_strict() {
 // REQ-exports-012
 #[test]
 fn gdscript_documented_function_that_no_longer_exists_fails() {
-    let tmp = gdscript_project(GDSCRIPT_PLAYER, &["died", "hp", "jump", "crouch"]);
+    let tmp = one_file_project(
+        "src/player.gd",
+        GDSCRIPT_PLAYER,
+        &["died", "hp", "jump", "crouch"],
+    );
     specsync()
         .args(["check", "--force"])
         .arg("--root")
@@ -334,6 +338,46 @@ fn gdscript_documented_function_that_no_longer_exists_fails() {
         .stdout(predicate::str::contains(
             "Spec documents 'crouch' but no matching export found in source",
         ));
+}
+
+const CORVID_LOG: &str = "pub effect Log {\n    fn write(_ m: StrView)\n}\n\nfn helper() { }\n\npub fn info(_ m: StrView) needs Log {\n    Log.write(\"{m} \\{ pub fn no() \")\n}\n";
+
+// REQ-exports-013
+#[test]
+fn corvid_documented_symbols_pass_strict() {
+    let tmp = one_file_project("src/log.cv", CORVID_LOG, &["Log", "info"]);
+    specsync()
+        .args(["check", "--force", "--strict", "--require-coverage", "100"])
+        .arg("--root")
+        .arg(tmp.path())
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("2/2 exports documented"))
+        .stdout(predicate::str::contains("File coverage: 1/1"));
+}
+
+// REQ-exports-013
+#[test]
+fn corvid_undocumented_and_missing_functions_fail() {
+    let undocumented = one_file_project("src/log.cv", CORVID_LOG, &["Log"]);
+    specsync()
+        .args(["check", "--force", "--strict"])
+        .arg("--root")
+        .arg(undocumented.path())
+        .assert()
+        .failure()
+        .stdout(predicate::str::contains(
+            "Undocumented export 'info' from src/log.cv",
+        ))
+        .stdout(predicate::str::contains("helper").not());
+    let gone = one_file_project("src/log.cv", CORVID_LOG, &["Log", "info", "trace"]);
+    specsync()
+        .args(["check", "--force"])
+        .arg("--root")
+        .arg(gone.path())
+        .assert()
+        .failure()
+        .stdout(predicate::str::contains("trace"));
 }
 
 // ─── Batch Operations ────────────────────────────────────────────────────

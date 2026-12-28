@@ -468,7 +468,9 @@ fn language_has_import_concept(language: Language) -> bool {
         | Language::PowerShell
         | Language::Vala
         // `preload`, `load` and `extends "res://..."` name other scripts.
-        | Language::GDScript => true,
+        | Language::GDScript
+        // `import Name`, for a package named in `Package.cv`.
+        | Language::Corvid => true,
         // No import construct at all: nothing was missed by not parsing these.
         Language::Yaml | Language::Bash => false,
     }
@@ -2286,6 +2288,17 @@ mod after_comment;
         );
         let note = unanalyzed_languages_note(&report).expect("GDScript must be disclosed");
         assert!(note.contains("GDScript (1 file(s))"), "{note}");
+    }
+
+    #[test]
+    fn test_corvid_imports_are_disclosed_as_unanalyzed() {
+        // REQ-deps-007
+        let tmp = TempDir::new().unwrap();
+        create_spec(tmp.path(), "fetch", &[], &["src/fetch.cv"]);
+        create_source(tmp.path(), "src/fetch.cv", "import Log\n");
+
+        let report = validate_deps(tmp.path(), "specs");
+        assert_eq!(report.unanalyzed_languages, vec![("Corvid".to_string(), 1)]);
     }
 
     #[test]

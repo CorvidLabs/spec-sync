@@ -6,7 +6,7 @@ This document summarizes the shipped product boundary and what remains explicitl
 
 ### Core Validation
 - Bidirectional spec-to-code validation (check, coverage, score)
-- Export extraction for 34 language families, from TypeScript and Rust to GDScript (the full list is in the [README](README.md#supported-languages))
+- Export extraction for 35 language families, from TypeScript and Rust to GDScript (the full list is in the [README](README.md#supported-languages))
 - Required section enforcement, frontmatter validation
 - Quality scoring with letter grades and improvement suggestions
 - `--strict` and `--require-coverage` for CI gating

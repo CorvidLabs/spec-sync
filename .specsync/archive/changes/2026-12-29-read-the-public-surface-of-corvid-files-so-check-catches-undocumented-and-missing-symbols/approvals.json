@@ -57,6 +57,13 @@
         "exports: SPEC SECTION Purpose": "7e410b165adeda36599f88fa39c6d055d25d76c5a72b1917d46125d9a94eaa16",
         "types: SPEC SECTION Public API": "638ab8325046abe50460de3f403143f62e429342f8c571e27bf04b8884601627"
       }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1798585786,
+      "digest": "4a1d7e18ff9044de8d9434f6326eedb80b23ad4f3be0907609ed39eea1d55700",
+      "note": "Same-PR finalization closing digest"
     }
   ],
   "reopenings": []

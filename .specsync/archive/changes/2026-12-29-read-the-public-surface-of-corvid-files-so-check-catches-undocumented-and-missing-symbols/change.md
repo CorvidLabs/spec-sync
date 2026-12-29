@@ -1,6 +1,6 @@
 ---
 id: read-the-public-surface-of-corvid-files-so-check-catches-undocumented-and-missing-symbols
-state: verifying
+state: archived
 type: feature
 base_commit: 320765ef6d79df72639f70c38d5d4314136f159d
 ---

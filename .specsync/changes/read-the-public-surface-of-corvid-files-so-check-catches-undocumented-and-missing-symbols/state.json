@@ -11,7 +11,7 @@
   "canonical_applied": true,
   "base_commit": "320765ef6d79df72639f70c38d5d4314136f159d",
   "created_at": 1798521865,
-  "updated_at": 1798525626,
+  "updated_at": 1798525634,
   "affected_specs": [
     "exports",
     "types",

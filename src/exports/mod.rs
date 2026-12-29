@@ -606,7 +606,7 @@ fn type_level_pattern(lang: Language) -> Option<&'static regex::Regex> {
         map.insert(Language::Vala, Regex::new(r"(?m)^[^\S\n]*(?:class|interface|struct|enum)\s+(\w+)").ok());
         map.insert(Language::GDScript, // Matched against stripped source, so annotation arguments are already empty.
             Regex::new(r"(?m)(?:^|;)[^\S\n]*(?:@\w+\s*(?:\(\s*\)\s*)?)*(?:class_name|class|enum)\s+(\w+)").ok());
-            map.insert(Language::Corvid, Regex::new(r"\bpub\s+(?:struct|enum|effect)\s+(\w+)").ok());
+        map.insert(Language::Corvid, Regex::new(r"\bpub\s+(?:struct|enum|effect)\s+(\w+)").ok());
             map
         })
         .get(&lang)

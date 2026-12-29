@@ -197,6 +197,11 @@ pub fn d() { }
     }
 
     #[test]
+    fn test_corvid_code_after_an_unmatched_quote_is_still_read() {
+        assert_eq!(extract_exports("fn f() { 'x } pub fn g() { }"), ["g"]);
+    }
+
+    #[test]
     fn test_corvid_unfinished_source() {
         for src in [
             "pub fn a() { \"open",

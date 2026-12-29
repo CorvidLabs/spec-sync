@@ -98,3 +98,11 @@ Acceptance Criteria
 Acceptance Criteria
 - The extension `gd` maps to GDScript.
 - `test_player.gd`, `player_test.gd` and `PlayerTest.gd` are test files; `player.gd` is not.
+
+### REQ-types-010
+
+`Language` SHALL recognise `.cv` files as Corvid.
+
+Acceptance Criteria
+- The extension `cv` maps to Corvid.
+- No file name marks a Corvid test file, because Corvid tests live beside the code they test.

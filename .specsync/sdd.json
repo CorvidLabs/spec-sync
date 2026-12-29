@@ -48,6 +48,7 @@
       "cargo test exports::typescript::",
       "cargo test exports::erlang::",
       "cargo test exports::gdscript::",
+      "cargo test exports::corvid::",
       "cargo test exports::ast::erlang::"
     ],
     "github": [

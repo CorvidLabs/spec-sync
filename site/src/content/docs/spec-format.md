@@ -133,6 +133,10 @@ GDScript support starts with SpecSync 6.6.0. Before you upgrade a Godot project:
 - `.gd` files start to count towards coverage unless `source_extensions` leaves them out. That includes third-party code under `addons/`; add `addons` to `exclude_dirs` to leave it out.
 - Files named `test_*.gd`, `*_test.gd` or `*Test.gd`, and files under a test directory such as `tests/`, do not count.
 
+### Corvid
+
+For a `.cv` file, SpecSync checks what other packages can use: top-level `pub fn`, `pub struct`, `pub enum` and `pub effect` names. Fields, methods, variants and effect ops are not checked, even if they are `pub`. With `export_level = "type"`, `pub fn` names do not count. A program that is not a package usually has no `pub`, so it has nothing to document.
+
 ---
 
 ## Consumed By Section

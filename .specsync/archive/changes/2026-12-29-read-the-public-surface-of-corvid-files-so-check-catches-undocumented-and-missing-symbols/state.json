@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "workflow_version": 3,
+  "workflow_origin_version": 2,
+  "id": "read-the-public-surface-of-corvid-files-so-check-catches-undocumented-and-missing-symbols",
+  "slug": "read-the-public-surface-of-corvid-files-so-check-catches-undocumented-and-missing-symbols",
+  "title": "Read the public surface of Corvid files so check catches undocumented and missing symbols",
+  "description": "Read the public surface of Corvid files so check catches undocumented and missing symbols",
+  "kind": "feature",
+  "state": "archived",
+  "canonical_applied": true,
+  "base_commit": "320765ef6d79df72639f70c38d5d4314136f159d",
+  "created_at": 1798521865,
+  "updated_at": 1798585792,
+  "affected_specs": [
+    "exports",
+    "types",
+    "deps"
+  ],
+  "affected_paths": [
+    ".specsync/sdd.json",
+    "CONTRIBUTING.md",
+    "Cargo.toml",
+    "README.md",
+    "SCOPE.md",
+    "changelog.d/",
+    "docs/HLD.md",
+    "site/src/content/docs/",
+    "specs/deps/",
+    "specs/exports/",
+    "specs/types/",
+    "src/deps.rs",
+    "src/exports/",
+    "src/types.rs",
+    "tests/integration/languages.rs"
+  ],
+  "no_spec_change": false,
+  "no_spec_change_rationale": null,
+  "acceptance_criteria": [
+    "An undocumented public Corvid function fails check --strict, a documented one passes, and a documented one that no longer exists fails check; pub fn, struct, enum and effect names are read, and fields, methods, variants, effect ops, comments, strings and byte literals are not, each with a unit test; every existing test and the verify lane pass."
+  ],
+  "selected_artifacts": [
+    "context",
+    "requirements",
+    "plan",
+    "tasks",
+    "testing",
+    "docs",
+    "design",
+    "research"
+  ],
+  "dependencies": [],
+  "answers": {
+    "architecture_risk": "yes",
+    "constraints": "exports: blank strings and comments before matching. deps: disclose files whose imports were not read.",
+    "public_contract": "yes"
+  }
+}

@@ -11,7 +11,7 @@
 
 **Turn requirements into module contracts that fail CI when code drifts—without losing the decisions and evidence around the fix.**
 
-Rust · single binary · 34 language families · no SpecSync API key required
+Rust · single binary · 35 language families · no SpecSync API key required
 
 [Install](#install) · [Quick start](#quick-start) · [Verified change workflow](#verified-change-workflow) · [Live documentation](https://corvidlabs.xyz/spec-sync/docs/) · [Examples](#executable-examples) · [Comparisons](#how-it-compares)
 
@@ -325,13 +325,13 @@ SpecSync can stand alone or enforce the implementation layer beneath planning-or
 
 ## Supported languages
 
-SpecSync auto-detects source files and public exports across 34 language families (Lisp covers
+SpecSync auto-detects source files and public exports across 35 language families (Lisp covers
 Common Lisp, Scheme and Emacs Lisp; TypeScript covers JavaScript):
 
-TypeScript/JavaScript, Rust, Go, Python, Swift, Kotlin, Java, C#, Dart, PHP, Ruby, YAML, C, C++, Scala, Crystal, Nim, Erlang, Elixir, Perl, Common Lisp, Scheme, Emacs Lisp, Haskell, Lua, R, OCaml, Groovy, F#, Clojure, D, Objective-C, Bash, PowerShell, Vala, and GDScript.
+TypeScript/JavaScript, Rust, Go, Python, Swift, Kotlin, Java, C#, Dart, PHP, Ruby, YAML, C, C++, Scala, Crystal, Nim, Erlang, Elixir, Perl, Common Lisp, Scheme, Emacs Lisp, Haskell, Lua, R, OCaml, Groovy, F#, Clojure, D, Objective-C, Bash, PowerShell, Vala, GDScript, and Corvid.
 
 See the [detailed language profiles](site/src/data/languages.json) for 12 representative stacks and the
-[extractor source](src/exports/) for exact support, export detection, and test exclusions across all 34 families.
+[extractor source](src/exports/) for exact support, export detection, and test exclusions across all 35 families.
 GDScript, new in 6.6.0, is described in the [spec format guide](site/src/content/docs/spec-format.md#gdscript).
 
 ## Contributing

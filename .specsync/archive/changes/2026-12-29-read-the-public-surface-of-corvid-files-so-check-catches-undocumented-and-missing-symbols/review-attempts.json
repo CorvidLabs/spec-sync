@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "reviews": [
+    {
+      "schema_version": 2,
+      "change_id": "read-the-public-surface-of-corvid-files-so-check-catches-undocumented-and-missing-symbols",
+      "reviewer": "0xLeif",
+      "provenance": {
+        "schema_version": 1,
+        "provider": "github_actions_check",
+        "required_check": "SpecSync scoped review"
+      },
+      "verdict": "pass",
+      "implementation_commit": "73b208767de84e264807fb051e3e9465b028396c",
+      "contract_digest": "2d5553d4adbe4472da701251b15db27c9ab5583645bc79ca1c3bfb17c24d8ba3",
+      "execution_digest": "964a094d56ed022a80bad57be0be3714926fb98ee6ac8e248790f901ee9b43ff",
+      "workspace_digest": "4355939982f391ab170f1c61c089f5b62beec7e37162ad84fa7fa6544be2d2b2",
+      "timestamp": 1798585757,
+      "relayed_by": {
+        "decided_by": "0xLeif",
+        "words": "yes to both, build the repo overview and keep going",
+        "where": "Claude Code session, 2026-12-29, in answer to: Do you approve the change record of SpecSync pull request 1217, so that I record your approval and finish that pull request, without merging it? 0xLeif approved the record and did not say that they read the code line by line; Claude Opus 5.6 wrote it",
+        "recorded_by": "Claude Opus 5.6"
+      }
+    }
+  ]
+}

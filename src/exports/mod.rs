@@ -2,6 +2,7 @@ pub mod ast;
 mod bash;
 mod c;
 mod clojure;
+mod corvid;
 mod cpp;
 mod crystal;
 mod csharp;
@@ -526,6 +527,7 @@ fn extract_with_regex(
         Language::PowerShell => powershell::extract_exports(content),
         Language::Vala => vala::extract_exports(content),
         Language::GDScript => gdscript::extract_exports(content),
+        Language::Corvid => corvid::extract_exports(content),
     }
 }
 
@@ -604,6 +606,7 @@ fn type_level_pattern(lang: Language) -> Option<&'static regex::Regex> {
         map.insert(Language::Vala, Regex::new(r"(?m)^[^\S\n]*(?:class|interface|struct|enum)\s+(\w+)").ok());
         map.insert(Language::GDScript, // Matched against stripped source, so annotation arguments are already empty.
             Regex::new(r"(?m)(?:^|;)[^\S\n]*(?:@\w+\s*(?:\(\s*\)\s*)?)*(?:class_name|class|enum)\s+(\w+)").ok());
+        map.insert(Language::Corvid, Regex::new(r"\bpub\s+(?:struct|enum|effect)\s+(\w+)").ok());
             map
         })
         .get(&lang)
@@ -612,9 +615,13 @@ fn type_level_pattern(lang: Language) -> Option<&'static regex::Regex> {
 
 fn filter_type_level_exports(content: &str, symbols: &[String], lang: Language) -> Vec<String> {
     let type_pattern = type_level_pattern(lang);
-    // Prose such as "class player" in a GDScript comment or docstring would
+    // Prose such as "class player" in a comment or docstring would
     // otherwise promote a variable of that name to a type.
-    let stripped = (lang == Language::GDScript).then(|| gdscript::strip_non_code(content));
+    let stripped = match lang {
+        Language::GDScript => Some(gdscript::strip_non_code(content)),
+        Language::Corvid => Some(corvid::strip_non_code(content)),
+        _ => None,
+    };
     let content = stripped.as_deref().unwrap_or(content);
 
     let type_names: std::collections::HashSet<String> = match type_pattern {
@@ -1035,6 +1042,30 @@ mod scan_tests {
                         .map(String::from)
                         .to_vec()
                 )
+            );
+        }
+    }
+
+    #[test]
+    fn corvid_type_level_keeps_only_types_in_both_modes() {
+        // REQ-exports-013
+        let source = "// pub struct info\npub effect Log { fn write() }\npub struct Entry { pub at: Int }\npub enum Level { Info }\npub fn info() { }\nstruct Hidden { }\n";
+        for mode in [ParseMode::Regex, ParseMode::Ast] {
+            let scan = |level| {
+                super::scan_exported_symbols_from_content(
+                    std::path::Path::new("log.cv"),
+                    source,
+                    level,
+                    mode,
+                )
+            };
+            assert_eq!(
+                scan(ExportLevel::Type),
+                ExportScan::Parsed(["Log", "Entry", "Level"].map(String::from).to_vec())
+            );
+            assert_eq!(
+                scan(ExportLevel::Member),
+                ExportScan::Parsed(["Log", "Entry", "Level", "info"].map(String::from).to_vec())
             );
         }
     }

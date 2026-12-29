@@ -1,0 +1,70 @@
+{
+  "approvals": [
+    {
+      "gate": "definition",
+      "actor": "0xLeif",
+      "timestamp": 1798523499,
+      "digest": "2d5553d4adbe4472da701251b15db27c9ab5583645bc79ca1c3bfb17c24d8ba3",
+      "note": "relayed=claude code; decided-by=0xLeif; words=yes approve that scope and keep going; where=Claude Code session, 2026-12-28, in answer to: Do you approve that scope; recorded-by=Claude Opus 5.6",
+      "approved_scope": {
+        "schema_version": 1,
+        "change_id": "read-the-public-surface-of-corvid-files-so-check-catches-undocumented-and-missing-symbols",
+        "title": "Read the public surface of Corvid files so check catches undocumented and missing symbols",
+        "description": "Read the public surface of Corvid files so check catches undocumented and missing symbols",
+        "kind": "feature",
+        "affected_specs": [
+          "deps",
+          "exports",
+          "types"
+        ],
+        "affected_paths": [
+          ".specsync/sdd.json",
+          "CONTRIBUTING.md",
+          "Cargo.toml",
+          "README.md",
+          "SCOPE.md",
+          "changelog.d/",
+          "docs/HLD.md",
+          "site/src/content/docs/",
+          "specs/deps/",
+          "specs/exports/",
+          "specs/types/",
+          "src/deps.rs",
+          "src/exports/",
+          "src/types.rs",
+          "tests/integration/languages.rs"
+        ],
+        "no_spec_change": false,
+        "no_spec_change_rationale": null,
+        "acceptance_criteria": [
+          "An undocumented public Corvid function fails check --strict, a documented one passes, and a documented one that no longer exists fails check; pub fn, struct, enum and effect names are read, and fields, methods, variants, effect ops, comments, strings and byte literals are not, each with a unit test; every existing test and the verify lane pass."
+        ],
+        "dependencies": [],
+        "supersedes": [],
+        "answers": {
+          "architecture_risk": "yes",
+          "constraints": "exports: blank strings and comments before matching. deps: disclose files whose imports were not read.",
+          "public_contract": "yes"
+        }
+      },
+      "approved_delta_digests": {
+        "deps": "ffe697d7a3efa4eab1000d6c88810a9a559893cc411e51e990adf7121e4bd005",
+        "exports": "7100155d6ab06a364341f5c7924cee32e0c46846e0604c87b70c7a5316e6e825",
+        "types": "62aadfd610dcc0e8b8ce87d41bcd450a71c056e4fc9a97a168fff85f8bacce1a"
+      },
+      "approved_delta_bases": {
+        "exports: SPEC SECTION Public API": "4cbd658e8258c87dd326a1eb5eedeeeb8e88c532ce9272a697ac355ad62cfeb8",
+        "exports: SPEC SECTION Purpose": "7e410b165adeda36599f88fa39c6d055d25d76c5a72b1917d46125d9a94eaa16",
+        "types: SPEC SECTION Public API": "638ab8325046abe50460de3f403143f62e429342f8c571e27bf04b8884601627"
+      }
+    },
+    {
+      "gate": "finalization",
+      "actor": "specsync:finalization",
+      "timestamp": 1798585786,
+      "digest": "4a1d7e18ff9044de8d9434f6326eedb80b23ad4f3be0907609ed39eea1d55700",
+      "note": "Same-PR finalization closing digest"
+    }
+  ],
+  "reopenings": []
+}

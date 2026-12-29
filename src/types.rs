@@ -719,6 +719,7 @@ pub enum Language {
     PowerShell,
     Vala,
     GDScript,
+    Corvid,
 }
 
 impl Language {
@@ -761,6 +762,7 @@ impl Language {
             "ps1" => Some(Language::PowerShell),
             "vala" => Some(Language::Vala),
             "gd" => Some(Language::GDScript),
+            "cv" => Some(Language::Corvid),
             _ => None,
         }
     }
@@ -803,6 +805,7 @@ impl Language {
             Language::PowerShell => &["ps1"],
             Language::Vala => &["vala"],
             Language::GDScript => &["gd"],
+            Language::Corvid => &["cv"],
         }
     }
 
@@ -874,6 +877,7 @@ impl Language {
             Language::PowerShell => &["Tests.ps1", ".Tests.ps1"],
             Language::Vala => &["Test.vala", "Tests.vala"],
             Language::GDScript => &["test_", "_test.gd", "Test.gd"],
+            Language::Corvid => &[], // Tests live beside the code they test.
         }
     }
 }
@@ -887,6 +891,14 @@ mod language_extension_tests {
         // REQ-types-009
         assert_eq!(Language::from_extension("gd"), Some(Language::GDScript));
         assert_eq!(Language::GDScript.extensions(), ["gd"]);
+    }
+
+    #[test]
+    fn cv_extension_is_corvid() {
+        // REQ-types-010
+        assert_eq!(Language::from_extension("cv"), Some(Language::Corvid));
+        assert_eq!(Language::Corvid.extensions(), ["cv"]);
+        assert!(Language::Corvid.test_patterns().is_empty());
     }
 
     #[test]
